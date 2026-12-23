@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profiling Vendor — MANJAH Wedding Organizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            plum: {
+              50: "#FBF7FC",
+              100: "#F3E8F6",
+              200: "#E4CCE9",
+              800: "#4A154B",
+              900: "#350D36",
+              950: "#220723",
+            },
+            gold: "#D4AF37",
+            ink: "#1E1620",
+          },
+          fontFamily: {
+            serif: ["Georgia", "Cambria", "Times New Roman", "serif"],
+            sans: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+          },
+          boxShadow: {
+            card: "0 14px 34px -16px rgba(34, 7, 35, 0.16)",
+            cardHover: "0 24px 48px -18px rgba(34, 7, 35, 0.24)",
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Editorial card: micro-tilt tenang & lift halus */
+    .editorial-card {
+      transform: rotate(var(--rest-rot, 0deg)) translateY(0);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+      will-change: transform;
+    }
+
+    .editorial-card:hover,
+    .editorial-card:focus-within {
+      transform: rotate(0deg) translateY(-6px);
+      box-shadow: 0 24px 48px -18px rgba(34, 7, 35, 0.24);
+      border-color: rgba(74, 21, 75, 0.28);
+    }
+
+    /* Foto tajam di atas, blur + fade hanya di bagian bawah sebagai pemisah */
+    .photo-blur-frame {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .photo-blur-frame > img {
+      filter: none;
+      transform: scale(1);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .editorial-card:hover .photo-blur-frame > img,
+    .editorial-card:focus-within .photo-blur-frame > img {
+      transform: scale(1.04);
+    }
+
+    .photo-bottom-blur {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36%;
+      pointer-events: none;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.65) 45%, #000 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.65) 45%, #000 100%);
+    }
+
+    .photo-bottom-blur > img {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 13rem;
+      object-fit: cover;
+      filter: blur(10px) saturate(1.08);
+      transform: scale(1.08);
+    }
+
+    .photo-bottom-tint {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(255, 255, 255, 0.22) 55%,
+        rgba(255, 255, 255, 0.92) 100%
+      );
+    }
+
+    .modal-bottom-blur {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 32%;
+      pointer-events: none;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.7) 50%, #000 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.7) 50%, #000 100%);
+    }
+
+    .modal-bottom-blur > img {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 14rem;
+      object-fit: cover;
+      filter: blur(9px);
+      transform: scale(1.06);
+    }
+
+    /* Washi tape tipis & transparan */
+    .washi-tape {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.42), rgba(212, 175, 55, 0.72), rgba(212, 175, 55, 0.42));
+      backdrop-filter: blur(2px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .editorial-card,
+      .editorial-card:hover,
+      .editorial-card:focus-within,
+      .photo-blur-frame > img,
+      .photo-bottom-blur > img,
+      .modal-bottom-blur > img {
+        transform: none !important;
+        filter: none !important;
+        transition: none !important;
+      }
+    }
+
+    .zoom-stage {
+      cursor: zoom-in;
+      touch-action: none;
+    }
+    .zoom-stage.is-zoomed {
+      cursor: grab;
+    }
+    .zoom-stage.is-dragging {
+      cursor: grabbing;
+    }
+    .zoom-canvas {
+      transform-origin: center center;
+      transition: transform 0.18s ease-out;
+      will-change: transform;
+    }
+    .zoom-stage.is-dragging .zoom-canvas {
+      transition: none;
+    }
+  </style>
+</head>
+<body
+  data-nav-mode="default"
+  data-active-nav="vendor"
+  class="bg-plum-50/40 text-ink font-sans antialiased pb-20 md:pb-0"
+>
+  <!-- Header / Navbar Mount (diatur terpusat oleh ../assets/manjah-nav.js) -->
+  <div id="manjah-header-mount"></div>
+
+  <main>
+    <section id="vendor-profiling" class="py-16 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
+          <div class="max-w-2xl">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-plum-800 mb-2">
+              Daftar &amp; Kurasi Rekanan
+            </p>
+            <h1 class="font-serif text-3xl sm:text-5xl font-bold text-plum-950">
+              Profiling Vendor
+            </h1>
+            <p class="text-sm sm:text-base text-gray-600 mt-3">
+              Pilih kategori vendor rekanan MANJAH untuk melihat Instagram masing-masing vendor, lokasi/peta venue, dan konsultasi via WhatsApp.
+            </p>
+          </div>
+          <a
+            id="cta-hitung-estimasi"
+            href="../index.html#kalkulator"
+            class="inline-flex items-center justify-center rounded-xl border border-plum-200 bg-white hover:bg-plum-100 text-plum-950 text-xs sm:text-sm font-bold px-4 py-2.5 transition-colors shrink-0"
+          >
+            Hitung Estimasi Paket →
+          </a>
+        </div>
+
+        <!-- Tab Kategori -->
+        <div id="vendor-tabs" role="tablist" class="flex flex-wrap gap-2 pb-6 border-b border-plum-100">
+          <button type="button" data-vendor-filter="all" class="vendor-tab rounded-xl px-4 py-2 text-xs sm:text-sm font-bold bg-plum-950 text-white">Semua</button>
+          <button type="button" data-vendor-filter="mc" class="vendor-tab rounded-xl px-4 py-2 text-xs sm:text-sm font-bold bg-white text-plum-900 border border-plum-100 hover:bg-plum-100">Wedding MC</button>
+          <button type="button" data-vendor-filter="venue" class="vendor-tab rounded-xl px-4 py-2 text-xs sm:text-sm font-bold bg-white text-plum-900 border border-plum-100 hover:bg-plum-100">Venue</button>
+          <button type="button" data-vendor-filter="dekor" class="vendor-tab rounded-xl px-4 py-2 text-xs sm:text-sm font-bold bg-white text-plum-900 border border-plum-100 hover:bg-plum-100">Dekor</button>
+          <button type="button" data-vendor-filter="music" class="vendor-tab rounded-xl px-4 py-2 text-xs sm:text-sm font-bold bg-white text-plum-900 border border-plum-100 hover:bg-plum-100">Music &amp; Entertain</button>
+          <button type="button" data-vendor-filter="foto-video" class="vendor-tab rounded-xl px-4 py-2 text-xs sm:text-sm font-bold bg-white text-plum-900 border border-plum-100 hover:bg-plum-100">Foto &amp; Video Grafer</button>
+          <button type="button" data-vendor-filter="content-creator" class="vendor-tab rounded-xl px-4 py-2 text-xs sm:text-sm font-bold bg-white text-plum-900 border border-plum-100 hover:bg-plum-100">Wedding Content Creator</button>
+        </div>
+
+        <div id="vendor-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-10"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Detail Vendor -->
+  <div
+    id="manjah-vendor-modal"
+    class="fixed inset-0 z-50 hidden bg-plum-950/85 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="relative w-full max-w-2xl rounded-3xl bg-white border border-plum-100 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-4 px-6 py-4 bg-plum-950 text-white">
+        <div>
+          <p id="vendor-modal-cat" class="text-[11px] font-extrabold uppercase tracking-widest text-gold"></p>
+          <h2 id="vendor-modal-name" class="font-serif text-2xl font-bold mt-0.5"></h2>
+          <p id="vendor-modal-area" class="text-xs text-white/75 mt-0.5"></p>
+        </div>
+        <button id="vendor-modal-close" type="button" aria-label="Tutup" class="h-9 w-9 rounded-full bg-white/10 hover:bg-gold text-white hover:text-plum-950 font-bold shrink-0">✕</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <div class="space-y-2">
+          <div id="vendor-modal-zoom-stage" class="zoom-stage relative rounded-2xl overflow-hidden h-64 sm:h-72 bg-plum-950 select-none">
+            <div id="vendor-modal-zoom-canvas" class="zoom-canvas relative w-full h-full">
+              <img
+                id="vendor-modal-img"
+                src=""
+                alt=""
+                draggable="false"
+                class="w-full h-full object-cover"
+                onerror="this.style.opacity='0'"
+              />
+              <div id="vendor-modal-blur-layer" class="modal-bottom-blur" aria-hidden="true">
+                <img id="vendor-modal-img-blur" src="" alt="" draggable="false" onerror="this.style.opacity='0'" />
+                <div class="photo-bottom-tint"></div>
+              </div>
+            </div>
+
+            <button
+              id="vendor-zoom-open-btn"
+              type="button"
+              class="absolute top-3 right-3 z-10 rounded-full bg-plum-950/85 hover:bg-gold text-white hover:text-plum-950 text-xs font-bold px-3 py-1.5 backdrop-blur-sm transition-colors"
+            >
+              🔍 Zoom
+            </button>
+          </div>
+
+          <div id="vendor-zoom-controls" class="hidden flex flex-wrap items-center justify-between gap-2 rounded-xl bg-plum-50 border border-plum-100 px-3 py-2 text-xs">
+            <span class="text-plum-900 font-medium">Klik foto untuk zoom • Geser saat diperbesar</span>
+            <div class="flex items-center gap-1.5">
+              <button id="zoom-out-btn" type="button" class="rounded-lg bg-white border border-plum-200 hover:bg-plum-100 text-plum-950 font-bold px-2.5 py-1">−</button>
+              <span id="zoom-level-label" class="min-w-12 text-center font-extrabold text-plum-950">100%</span>
+              <button id="zoom-in-btn" type="button" class="rounded-lg bg-white border border-plum-200 hover:bg-plum-100 text-plum-950 font-bold px-2.5 py-1">+</button>
+              <button id="zoom-reset-btn" type="button" class="rounded-lg bg-plum-900 hover:bg-plum-950 text-white font-bold px-2.5 py-1">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <p id="vendor-modal-bio" class="text-sm text-gray-700 leading-relaxed"></p>
+
+        <div id="vendor-modal-location-box" class="hidden rounded-2xl bg-plum-50 border border-plum-100 p-4 space-y-3">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-plum-900">Alamat Lokasi</p>
+            <p id="vendor-modal-address" class="text-sm text-gray-700 mt-0.5"></p>
+          </div>
+          <div id="vendor-modal-map-wrap" class="hidden rounded-xl overflow-hidden border border-plum-200 aspect-video bg-plum-950"></div>
+          <div class="flex justify-end">
+            <a
+              id="vendor-modal-maps-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs font-bold text-plum-950 underline hover:text-plum-800"
+            >
+              Buka di Google Maps ↗
+            </a>
+          </div>
+        </div>
+
+        <ul id="vendor-modal-perks" class="grid sm:grid-cols-2 gap-2 text-xs sm:text-sm text-gray-700"></ul>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-plum-100">
+          <div>
+            <p class="text-[11px] text-gray-500">Kisaran / Skema</p>
+            <p id="vendor-modal-price" class="text-sm font-extrabold text-plum-950"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              id="vendor-modal-ig"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-xl border border-plum-200 bg-plum-50 hover:bg-plum-100 text-plum-950 text-xs sm:text-sm font-bold px-4 py-3"
+            >
+              Instagram ↗
+            </a>
+            <a
+              id="vendor-modal-wa"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-xl bg-plum-900 hover:bg-plum-950 text-white text-xs sm:text-sm font-bold px-5 py-3"
+            >
+              Konsultasi WA ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-plum-950 text-white/80 py-8 text-center text-xs">
+    <p>© MANJAH Wedding Organizer — <a href="../index.html" class="text-gold underline">Kembali ke Beranda</a></p>
+  </footer>
+
+  <!-- Bottom Nav Mount (diatur terpusat oleh ../assets/manjah-nav.js) -->
+  <div id="manjah-bottom-nav-mount"></div>
+
+  <!-- Shared Nav Script -->
+  <script src="../assets/manjah-nav.js"></script>
+
+  <script>
+    const VENDOR_PROFILES = [
+      {
+        id: "mc-1",
+        category: "mc",
+        categoryLabel: "Wedding MC",
+        name: "Studio Kata MC",
+        area: "Jabodetabek",
+        priceNote: "Flexible / Sesuai Sesi",
+        image: "../images/6.jpg",
+        igHandle: "@studiokatamc",
+        igUrl: "https://www.instagram.com/",
+        shortDesc: "Bilingual (ID/EN), hangat untuk keluarga besar, dan menjaga alur acara tetap cair.",
+        bio: "Berpengalaman memandu akad hingga resepsi dengan pacing rapi dan koordinasi WO solid.",
+        perks: ["MC Akad & Resepsi", "Bilingual (ID / EN)", "Briefing H-7", "Backup Host"],
+        waNumber: "6282261568909"
+      },
+      {
+        id: "venue-1",
+        category: "venue",
+        categoryLabel: "Venue",
+        name: "Pendopo & Glasshouse Partner",
+        area: "Jakarta Selatan & Depok",
+        priceNote: "400 – 1000 Pax",
+        image: "../images/7.jpg",
+        igHandle: "@pendopoglasshouse",
+        igUrl: "https://www.instagram.com/",
+        address: "Jl. Margonda Raya No. 100, Kemiri Muka, Kecamatan Beji, Kota Depok, Jawa Barat",
+        mapsUrl: "https://maps.google.com/?q=Margonda+Raya+Depok",
+        mapsEmbedSrc: "https://www.google.com/maps?q=Margonda+Raya+Depok&output=embed",
+        shortDesc: "Pilihan gedung, hotel, dan semi-outdoor dengan akses parkir serta alur tamu nyaman.",
+        bio: "Kurasi venue yang sudah familiar dengan standar loading crew dan jalur katering.",
+        perks: ["Ruang Akad Terpisah", "Akses Loading", "Area VIP", "Indoor / Semi-Outdoor"],
+        waNumber: "6282261568909"
+      },
+      {
+        id: "dekor-1",
+        category: "dekor",
+        categoryLabel: "Dekor",
+        name: "Loka Flora Atelier",
+        area: "Jakarta & Tangerang",
+        priceNote: "Custom & Bundling",
+        image: "../images/8.jpg",
+        igHandle: "@lokaflora.id",
+        igUrl: "https://www.instagram.com/",
+        shortDesc: "Spesialis editorial floral, pelaminan modern-tradisional, dan lighting foto-friendly.",
+        bio: "Menyesuaikan komposisi bunga, palet warna, dan prop panggung agar selaras dengan konsep.",
+        perks: ["3D Preview", "Pelaminan & Lorong", "Photobooth / Lounge", "Lighting Fokus"],
+        waNumber: "628118051426"
+      },
+      {
+        id: "music-1",
+        category: "music",
+        categoryLabel: "Music & Entertain",
+        name: "Harmoni Collective",
+        area: "Jabodetabek",
+        priceNote: "Acoustic – Full Band",
+        image: "../images/9.jpg",
+        igHandle: "@harmonimusic.id",
+        igUrl: "https://www.instagram.com/",
+        shortDesc: "Aransemen romantis untuk akad dan energik saat resepsi dengan sound balance terjaga.",
+        bio: "Formasi akustik, string, hingga band lengkap dengan vokalis sesuai mood tamu.",
+        perks: ["Soundcheck Terjadwal", "Request Lagu", "MC/Singer Support", "Opsi DJ / Sax"],
+        waNumber: "628118051426"
+      },
+      {
+        id: "foto-1",
+        category: "foto-video",
+        categoryLabel: "Foto & Video Grafer",
+        name: "Frame & Vow Visuals",
+        area: "Jabodetabek & Bandung",
+        priceNote: "Photo + Cinema",
+        image: "../images/10.jpg",
+        igHandle: "@frameandvow",
+        igUrl: "https://www.instagram.com/",
+        shortDesc: "Dokumenter emosional dengan tone warna bersih dan editorial portrait.",
+        bio: "Tim fotografer dan videografer yang terbiasa menangkap momen candid keluarga.",
+        perks: ["Candid & Editorial", "Same-Day Teaser", "Album Cetak", "Drone Opsional"],
+        waNumber: "6282261568909"
+      },
+      {
+        id: "wcc-1",
+        category: "content-creator",
+        categoryLabel: "Wedding Content Creator",
+        name: "SnapStory Bride Crew",
+        area: "Jabodetabek",
+        priceNote: "Same-Day Reels & Raw",
+        image: "../images/11.jpg",
+        igHandle: "@snapstory.bride",
+        igUrl: "https://www.instagram.com/",
+        shortDesc: "Konten vertikal siap posting (Reels/TikTok) dalam <24 jam plus file mentah.",
+        bio: "Merekam persiapan pagi, reaksi keluarga, dan detail dekor agar pasangan langsung berbagi.",
+        perks: ["3–5 Reels / TikTok", "Delivery < 24 Jam", "Full Raw Clips", "Arah Pose Cepat"],
+        waNumber: "628118051426"
+      }
+    ];
+
+    const gridEl = document.getElementById("vendor-grid");
+    const tabsEl = document.querySelectorAll(".vendor-tab");
+    const modalEl = document.getElementById("manjah-vendor-modal");
+    const closeBtn = document.getElementById("vendor-modal-close");
+    let activeFilter = "all";
+
+    function renderCards() {
+      const list = activeFilter === "all" ? VENDOR_PROFILES : VENDOR_PROFILES.filter((v) => v.category === activeFilter);
+      const tilts = ["-0.6deg", "0.5deg", "-0.4deg", "0.6deg", "-0.5deg", "0.4deg"];
+      const tapes = ["-rotate-3", "rotate-3", "-rotate-2", "rotate-2", "-rotate-3", "rotate-3"];
+
+      gridEl.innerHTML = list.map((v, idx) => {
+        const rot = tilts[idx % tilts.length];
+        const tapeRot = tapes[idx % tapes.length];
+        return `
+          <article
+            data-vendor-id="${v.id}"
+            style="--rest-rot: ${rot};"
+            class="editorial-card cursor-pointer relative rounded-3xl bg-white border border-plum-100 shadow-card flex flex-col justify-between"
+          >
+            <span
+              aria-hidden="true"
+              class="washi-tape ${tapeRot} pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 h-3.5 w-14 rounded-full z-10"
+            ></span>
+
+            <div>
+              <div class="photo-blur-frame h-52 rounded-t-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800">
+                <img
+                  src="${v.image}"
+                  alt="${v.name}"
+                  class="w-full h-full object-cover"
+                  loading="lazy"
+                  onerror="this.style.opacity='0'"
+                />
+                <div class="photo-bottom-blur" aria-hidden="true">
+                  <img src="${v.image}" alt="" loading="lazy" onerror="this.style.opacity='0'" />
+                  <div class="photo-bottom-tint"></div>
+                </div>
+                <span class="absolute top-3.5 left-3.5 z-10 rounded-full bg-plum-950/85 text-gold text-[11px] font-bold px-3 py-1 backdrop-blur-sm">
+                  ${v.categoryLabel}
+                </span>
+              </div>
+
+              <div class="p-5 sm:p-6">
+                <div class="flex items-start justify-between gap-3">
+                  <h3 class="font-serif text-xl font-bold text-plum-950 leading-snug">${v.name}</h3>
+                  <span class="text-xs font-semibold text-plum-800 shrink-0 pt-0.5">${v.area}</span>
+                </div>
+                <p class="text-sm text-gray-600 mt-2 leading-relaxed">${v.shortDesc}</p>
+                ${v.address ? `<p class="text-xs text-plum-900/80 mt-2.5 leading-relaxed">📍 ${v.address}</p>` : ""}
+                <a
+                  href="${v.igUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 text-xs font-bold text-plum-800 hover:underline mt-3"
+                >
+                  <span>IG: ${v.igHandle}</span>
+                  <span>↗</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="px-5 sm:px-6 pb-5 pt-2 flex items-center justify-between gap-3">
+              <span class="text-[11px] font-bold text-plum-900/80">${v.priceNote}</span>
+              <button type="button" data-vendor-id="${v.id}" class="vendor-detail-btn rounded-xl bg-plum-900 hover:bg-plum-950 text-white text-xs font-bold px-4 py-2 transition-colors">
+                Lihat Profil
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openVendorModal(id) {
+      const v = VENDOR_PROFILES.find((item) => item.id === id);
+      if (!v || !modalEl) return;
+
+      document.getElementById("vendor-modal-cat").textContent = v.categoryLabel;
+      document.getElementById("vendor-modal-name").textContent = v.name;
+      document.getElementById("vendor-modal-area").textContent = `Area: ${v.area}`;
+
+      const modalImg = document.getElementById("vendor-modal-img");
+      const modalBlurImg = document.getElementById("vendor-modal-img-blur");
+      modalImg.style.opacity = "1";
+      modalImg.src = v.image;
+      modalImg.alt = v.name;
+      if (modalBlurImg) {
+        modalBlurImg.style.opacity = "1";
+        modalBlurImg.src = v.image;
+      }
+
+      document.getElementById("vendor-modal-bio").textContent = v.bio;
+      document.getElementById("vendor-modal-price").textContent = v.priceNote;
+
+      const locBox = document.getElementById("vendor-modal-location-box");
+      const addrEl = document.getElementById("vendor-modal-address");
+      const mapWrap = document.getElementById("vendor-modal-map-wrap");
+      const mapsLink = document.getElementById("vendor-modal-maps-link");
+
+      if (v.address || v.mapsUrl || v.mapsEmbedSrc) {
+        locBox.classList.remove("hidden");
+        addrEl.textContent = v.address || v.area;
+        mapsLink.href = v.mapsUrl || `https://maps.google.com/?q=${encodeURIComponent(v.address || v.name)}`;
+        if (v.mapsEmbedSrc) {
+          mapWrap.classList.remove("hidden");
+          mapWrap.innerHTML = `<iframe src="${v.mapsEmbedSrc}" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;
+        } else {
+          mapWrap.classList.add("hidden");
+          mapWrap.innerHTML = "";
+        }
+      } else {
+        locBox.classList.add("hidden");
+        mapWrap.innerHTML = "";
+      }
+
+      document.getElementById("vendor-modal-perks").innerHTML = v.perks
+        .map((p) => `<li class="rounded-xl bg-plum-50 border border-plum-100 px-3 py-2 font-medium text-plum-950">✓ ${p}</li>`)
+        .join("");
+
+      const igBtn = document.getElementById("vendor-modal-ig");
+      igBtn.href = v.igUrl || "https://www.instagram.com/";
+      igBtn.textContent = `IG ${v.igHandle || ""} ↗`.trim();
+
+      const msg = encodeURIComponent(`Halo Tim MANJAH Wedding, saya ingin tanya profiling vendor *${v.name}* (${v.categoryLabel}).`);
+      document.getElementById("vendor-modal-wa").href = `https://wa.me/${v.waNumber}?text=${msg}`;
+
+      window.resetVendorZoom?.();
+      modalEl.classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+    }
+
+    function closeVendorModal() {
+      const mapWrap = document.getElementById("vendor-modal-map-wrap");
+      if (mapWrap) mapWrap.innerHTML = "";
+      window.resetVendorZoom?.();
+      modalEl?.classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    tabsEl.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        activeFilter = tab.dataset.vendorFilter || "all";
+        tabsEl.forEach((t) => {
+          const active = t === tab;
+          t.className = active
+            ? "vendor-tab rounded-xl px-4 py-2 text-xs sm:text-sm font-bold bg-plum-950 text-white"
+            : "vendor-tab rounded-xl px-4 py-2 text-xs sm:text-sm font-bold bg-white text-plum-900 border border-plum-100 hover:bg-plum-100";
+        });
+        renderCards();
+      });
+    });
+
+    closeBtn?.addEventListener("click", closeVendorModal);
+    modalEl?.addEventListener("click", (e) => { if (e.target === modalEl) closeVendorModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeVendorModal(); });
+    renderCards();
+
+    gridEl.addEventListener("click", (e) => {
+      if (e.target.closest("a[href]")) return;
+      const card = e.target.closest("article[data-vendor-id]");
+      if (!card || !gridEl.contains(card)) return;
+      openVendorModal(card.dataset.vendorId);
+    });
+
+    (function bindEstimatorCta() {
+      const cta = document.getElementById("cta-hitung-estimasi");
+      if (!cta) return;
+
+      cta.addEventListener("click", (e) => {
+        const isFileProtocol = window.location.protocol === "file:";
+        const targetHref = isFileProtocol
+          ? new URL("../index.html#kalkulator", window.location.href).href
+          : "/#kalkulator";
+
+        e.preventDefault();
+        window.location.href = targetHref;
+      });
+    })();
+
+    (function initModalZoom() {
+      const stage = document.getElementById("vendor-modal-zoom-stage");
+      const canvas = document.getElementById("vendor-modal-zoom-canvas");
+      const blurLayer = document.getElementById("vendor-modal-blur-layer");
+      const controls = document.getElementById("vendor-zoom-controls");
+      const openBtn = document.getElementById("vendor-zoom-open-btn");
+      const zoomInBtn = document.getElementById("zoom-in-btn");
+      const zoomOutBtn = document.getElementById("zoom-out-btn");
+      const zoomResetBtn = document.getElementById("zoom-reset-btn");
+      const levelLabel = document.getElementById("zoom-level-label");
+      const closeBtn = document.getElementById("vendor-modal-close");
+
+      if (!stage || !canvas) return;
+
+      let scale = 1;
+      let tx = 0;
+      let ty = 0;
+      let dragging = false;
+      let moved = false;
+      let startX = 0;
+      let startY = 0;
+
+      function clampPan() {
+        const rect = stage.getBoundingClientRect();
+        const maxX = Math.max(0, ((scale - 1) * rect.width) / 2);
+        const maxY = Math.max(0, ((scale - 1) * rect.height) / 2);
+        tx = Math.min(maxX, Math.max(-maxX, tx));
+        ty = Math.min(maxY, Math.max(-maxY, ty));
+      }
+
+      function applyTransform() {
+        clampPan();
+        canvas.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+        stage.classList.toggle("is-zoomed", scale > 1);
+        if (blurLayer) blurLayer.style.opacity = scale > 1 ? "0" : "1";
+        if (controls) controls.classList.toggle("hidden", scale <= 1 && !controls.dataset.visible);
+        if (levelLabel) levelLabel.textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      function setZoom(nextScale) {
+        scale = Math.min(3, Math.max(1, Number(nextScale.toFixed(2))));
+        if (scale === 1) {
+          tx = 0;
+          ty = 0;
+        }
+        if (controls) controls.dataset.visible = "1";
+        applyTransform();
+      }
+
+      window.resetVendorZoom = function resetVendorZoom() {
+        scale = 1;
+        tx = 0;
+        ty = 0;
+        if (controls) delete controls.dataset.visible;
+        applyTransform();
+      };
+
+      openBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setZoom(scale > 1 ? 1 : 2);
+      });
+
+      zoomInBtn?.addEventListener("click", () => setZoom(scale + 0.5));
+      zoomOutBtn?.addEventListener("click", () => setZoom(scale - 0.5));
+      zoomResetBtn?.addEventListener("click", () => window.resetVendorZoom());
+
+      stage.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        setZoom(scale + (e.deltaY < 0 ? 0.25 : -0.25));
+      }, { passive: false });
+
+      stage.addEventListener("pointerdown", (e) => {
+        if (e.target === openBtn) return;
+        if (scale <= 1) return;
+        dragging = true;
+        moved = false;
+        startX = e.clientX - tx;
+        startY = e.clientY - ty;
+        stage.classList.add("is-dragging");
+        stage.setPointerCapture(e.pointerId);
+      });
+
+      stage.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const nextX = e.clientX - startX;
+        const nextY = e.clientY - startY;
+        if (Math.abs(nextX - tx) > 3 || Math.abs(nextY - ty) > 3) moved = true;
+        tx = nextX;
+        ty = nextY;
+        applyTransform();
+      });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        stage.classList.remove("is-dragging");
+        if (stage.hasPointerCapture?.(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+      }
+
+      stage.addEventListener("pointerup", endDrag);
+      stage.addEventListener("pointercancel", endDrag);
+
+      stage.addEventListener("click", (e) => {
+        if (e.target === openBtn) return;
+        if (moved) {
+          moved = false;
+          return;
+        }
+        setZoom(scale > 1 ? 1 : 2);
+      });
+
+      closeBtn?.addEventListener("click", () => window.resetVendorZoom());
+    })();
+  </script>
+</body>
+</html>

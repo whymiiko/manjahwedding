@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MANJAH Wedding Organizer — One-Stop Wedding Planning Anti Drama</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/card.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            plum: {
+              950: '#2D051F',
+              900: '#3B0828',
+              800: '#540D3A',
+              700: '#6B134B',
+              100: '#F8ECF3',
+              50: '#FDF2F8',
+            },
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#E6CA67',
+            },
+            ink: '#1F2937',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            plum: '0 20px 45px -15px rgba(59, 8, 40, 0.28)',
+            card: '0 10px 30px -12px rgba(31, 41, 55, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes marqueeLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes marqueeRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+    .animate-marquee-left {
+      display: flex;
+      width: max-content;
+      animation: marqueeLeft 38s linear infinite;
+    }
+    .animate-marquee-right {
+      display: flex;
+      width: max-content;
+      animation: marqueeRight 44s linear infinite;
+    }
+  </style>
+</head>
+<body
+  data-nav-mode="landing"
+  data-active-nav=""
+  class="bg-plum-50/40 text-ink font-sans antialiased selection:bg-plum-800 selection:text-white overflow-x-hidden pb-20 md:pb-0"
+>
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-24 md:bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-plum-950 text-white px-4 py-3 text-sm shadow-2xl border border-white/15 items-center gap-3"
+  >
+    <span class="inline-flex h-2.5 w-2.5 rounded-full bg-gold shrink-0"></span>
+    <span id="toast-message">Estimasi diperbarui!</span>
+  </div>
+
+  <!-- Header / Navbar Mount (diatur terpusat oleh ./assets/manjah-nav.js) -->
+  <div id="manjah-header-mount"></div>
+
+  <main id="top">
+    <!-- Section 1: Hero -->
+    <section id="hero-shell" class="relative overflow-hidden bg-plum-950 text-white pt-28 pb-14 lg:pt-32 lg:pb-20">
+      <video
+        id="hero-bg-video"
+        class="hidden absolute inset-0 z-0 w-full h-full object-cover opacity-55"
+        autoplay
+        muted
+        loop
+        playsinline
+      ></video>
+
+      <div id="hero-marquee-stage" class="absolute inset-0 z-0 flex flex-col justify-center gap-4 opacity-45 overflow-hidden select-none pointer-events-none">
+        <div id="marquee-row-1" class="animate-marquee-left gap-4"></div>
+        <div id="marquee-row-2" class="animate-marquee-right gap-4"></div>
+      </div>
+
+      <div class="absolute inset-0 z-[1] bg-gradient-to-r from-[#2D051F]/95 via-[#3B0828]/82 to-[#2D051F]/70 pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div class="lg:col-span-6 space-y-6">
+            <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-plum-100">
+              <span class="h-2 w-2 rounded-full bg-gold"></span>
+              One-Stop Wedding Service • Anti-Drama Club
+            </div>
+
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.12] tracking-tight text-white">
+              Biar Kamu Fokus <span class="text-gold italic">Senyum &amp; Foto</span>, Urusan Ribet Biar Tim Manjah yang Jaga.
+            </h1>
+
+            <p class="text-base sm:text-lg text-plum-100/90 leading-relaxed max-w-xl">
+              Dari <em>planning</em> awal, kurasi vendor, ngatur <em>budget</em> biar nggak boncos, sampai eksekusi hari-H yang rapi, semua dalam satu pintu bareng WO yang santai diajak ngobrol tapi serius soal kualitas.
+            </p>
+
+            <div class="flex flex-wrap gap-3 pt-1">
+              <a
+                href="#paket"
+                class="rounded-full bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-sm px-7 py-3.5 shadow-lg transition-colors"
+              >
+                Lihat Paket &amp; Harga
+              </a>
+              <a
+                href="./form-manjah/index.html?source=Hero%20Konsultasi%20Gratis"
+                data-manjah-form-link
+                data-source="Hero Konsultasi Gratis"
+                class="rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm px-7 py-3.5 transition-colors"
+              >
+                Konsultasi Gratis
+              </a>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/15 max-w-md">
+              <div>
+                <p class="font-serif text-2xl sm:text-3xl font-bold text-gold">250+</p>
+                <p class="text-[11px] sm:text-xs text-plum-100/80">Event Terkawal</p>
+              </div>
+              <div>
+                <a
+                  href="./vendor-profiling/index.html"
+                  class="group block rounded-2xl -m-2 p-2 transition-colors hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-gold/70"
+                  aria-label="Lihat halaman Profiling Vendor MANJAH"
+                >
+                  <p class="font-serif text-3xl sm:text-4xl font-bold text-gold group-hover:underline underline-offset-4">80+</p>
+                  <p class="text-xs sm:text-sm text-plum-100 mt-1 group-hover:text-white">Vendor Partner →</p>
+                </a>
+              </div>
+              <div>
+                <p class="font-serif text-2xl sm:text-3xl font-bold text-gold">4.9/5</p>
+                <p class="text-[11px] sm:text-xs text-plum-100/80">Rating Klien</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 relative z-10 w-full">
+            <div class="grid grid-cols-12 gap-4 sm:gap-5 w-full items-stretch">
+              <div class="col-span-7 rounded-3xl overflow-hidden border border-white/20 shadow-2xl bg-plum-950/60">
+                <div class="w-full h-full min-h-[360px] sm:min-h-[440px]">
+                  <img
+                    id="bento-img-1"
+                    src="images/1.jpg"
+                    alt="Suasana resepsi pernikahan hangat bersama Manjah Wedding Organizer"
+                    class="w-full h-full object-cover object-top block"
+                    loading="eager"
+                  />
+                </div>
+              </div>
+
+              <div class="col-span-5 flex flex-col gap-4 sm:gap-5">
+                <div class="rounded-3xl overflow-hidden border border-white/20 shadow-xl bg-plum-950/60 flex-1 min-h-[170px] sm:min-h-[210px]">
+                  <img
+                    id="bento-img-2"
+                    src="images/2.jpg"
+                    alt="Momen bahagia pengantin di hari spesial"
+                    class="w-full h-full object-cover object-top block"
+                    loading="eager"
+                  />
+                </div>
+                <div class="rounded-3xl overflow-hidden border border-white/20 shadow-xl bg-plum-950/60 flex-1 min-h-[170px] sm:min-h-[210px]">
+                  <img
+                    id="bento-img-3"
+                    src="images/3.jpg"
+                    alt="Dekorasi bunga dan detail meja pernikahan"
+                    class="w-full h-full object-cover object-top block"
+                    loading="eager"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Package Finder -->
+    <section id="paket" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-widest text-plum-800 mb-2">Katalog Resmi Manjah</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-plum-950">Cari Paket yang Paling Pas Buat Kamu</h2>
+          <p class="text-gray-600 mt-2 max-w-2xl">
+            Transparan dari awal, nggak ada biaya siluman. Pilih kapasitas tamu untuk simulasi di kalkulator, lalu lanjut konsultasi paket.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:items-end gap-3">
+          <div class="inline-flex rounded-2xl bg-white p-1 border border-plum-100 shadow-sm">
+            <button
+              type="button"
+              id="mode-pax-btn"
+              onclick="switchPackageMode('pax')"
+              class="rounded-xl px-4 py-2 text-xs sm:text-sm font-bold bg-plum-950 text-white transition-all"
+            >
+              Paket Kapasitas (Pax)
+            </button>
+            <button
+              type="button"
+              id="mode-detail-btn"
+              onclick="switchPackageMode('detail')"
+              class="rounded-xl px-4 py-2 text-xs sm:text-sm font-bold text-plum-900 hover:bg-plum-50 transition-all"
+            >
+              Wedding Service
+            </button>
+          </div>
+
+          <div id="package-tabs" class="flex flex-wrap gap-2 bg-plum-100 p-1.5 rounded-2xl border border-plum-800/10">
+            <button type="button" data-filter="all" class="pkg-tab rounded-xl px-4 py-2 text-xs sm:text-sm font-bold bg-plum-800 text-white transition-all">Semua Paket</button>
+            <button type="button" data-filter="intimate" class="pkg-tab rounded-xl px-4 py-2 text-xs sm:text-sm font-bold text-plum-900 hover:bg-white/70 transition-all">Intimate</button>
+            <button type="button" data-filter="favorite" class="pkg-tab rounded-xl px-4 py-2 text-xs sm:text-sm font-bold text-plum-900 hover:bg-white/70 transition-all">Favorite</button>
+            <button type="button" data-filter="grand" class="pkg-tab rounded-xl px-4 py-2 text-xs sm:text-sm font-bold text-plum-900 hover:bg-white/70 transition-all">Grand &amp; Royal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid Paket Kapasitas (Pax): semua tombol diarahkan dulu ke #kalkulator -->
+      <div id="package-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <article data-category="intimate" class="pkg-card rounded-3xl overflow-hidden bg-white border border-plum-100 shadow-card flex flex-col">
+          <div class="relative h-52 bg-plum-900 overflow-hidden">
+            <img src="images/5.jpg" alt="Paket Intimate & Compact 400 Pax" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+            <span class="absolute top-3 left-3 rounded-full bg-white/95 text-plum-900 text-xs font-extrabold px-3 py-1 shadow-sm">Intimate &amp; Compact • 400 Pax</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-plum-800/80 mb-1">Start From</p>
+              <p class="font-serif text-3xl font-bold text-plum-900">Rp 80.500.000</p>
+              <p class="text-sm text-gray-600 italic mt-2">“Pernikahan hangat bersama keluarga &amp; sahabat terdekat—estetik, intim, tanpa riweuh.”</p>
+              <ul class="mt-4 space-y-1.5 text-sm text-ink">
+                <li>• Full planning &amp; WO day-of crew</li>
+                <li>• Kurasi vendor inti sesuai tema</li>
+                <li>• Rundown &amp; koordinasi keluarga</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectPackageAndScroll(400)" class="mt-6 w-full rounded-xl bg-plum-800 hover:bg-plum-900 text-white font-bold text-sm py-3 transition-colors">Pilih &amp; Hitung Estimasi</button>
+          </div>
+        </article>
+
+        <article data-category="favorite" class="pkg-card rounded-3xl overflow-hidden bg-white border-2 border-plum-800 shadow-plum flex flex-col">
+          <div class="relative h-52 bg-plum-900 overflow-hidden">
+            <img src="images/12.jpg" alt="Paket Favorite & Medium 500 Pax" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+            <span class="absolute top-3 left-3 rounded-full bg-gold text-plum-950 text-xs font-extrabold px-3 py-1 shadow-sm">Best Seller • 500 Pax</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-plum-800/80 mb-1">Start From</p>
+              <p class="font-serif text-3xl font-bold text-plum-900">Rp 88.500.000</p>
+              <p class="text-sm text-gray-600 italic mt-2">“Pilihan paling diminati! Seimbang antara kenyamanan tamu, visual kece, dan kapasitas acara.”</p>
+              <ul class="mt-4 space-y-1.5 text-sm text-ink">
+                <li>• VIP handling &amp; kontrol alur tamu</li>
+                <li>• Sinkronisasi vendor, MC, &amp; dokumentasi</li>
+                <li>• Technical meeting &amp; gladi bersih</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectPackageAndScroll(500)" class="mt-6 w-full rounded-xl bg-plum-800 hover:bg-plum-900 text-white font-bold text-sm py-3 transition-colors">Pilih &amp; Hitung Estimasi</button>
+          </div>
+        </article>
+
+        <article data-category="favorite" class="pkg-card rounded-3xl overflow-hidden bg-white border border-plum-100 shadow-card flex flex-col">
+          <div class="relative h-52 bg-plum-900 overflow-hidden">
+            <img src="images/9.jpg" alt="Paket Favorite & Medium 600 Pax" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+            <span class="absolute top-3 left-3 rounded-full bg-white/95 text-plum-900 text-xs font-extrabold px-3 py-1 shadow-sm">Favorite &amp; Medium • 600 Pax</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-plum-800/80 mb-1">Start From</p>
+              <p class="font-serif text-3xl font-bold text-plum-900">Rp 99.500.000</p>
+              <p class="text-sm text-gray-600 italic mt-2">“Pas banget buat kamu yang undangannya mencakup keluarga besar, bestie, plus circle kantor.”</p>
+              <ul class="mt-4 space-y-1.5 text-sm text-ink">
+                <li>• Penambahan crew sesuai skala tamu</li>
+                <li>• Kontrol antrean catering &amp; foto</li>
+                <li>• Backup plan darurat on-site</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectPackageAndScroll(600)" class="mt-6 w-full rounded-xl bg-plum-800 hover:bg-plum-900 text-white font-bold text-sm py-3 transition-colors">Pilih &amp; Hitung Estimasi</button>
+          </div>
+        </article>
+
+        <article data-category="grand" class="pkg-card rounded-3xl overflow-hidden bg-white border border-plum-100 shadow-card flex flex-col">
+          <div class="relative h-52 bg-plum-900 overflow-hidden">
+            <img src="images/15.jpg" alt="Paket Grand & Royal 800 Pax" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+            <span class="absolute top-3 left-3 rounded-full bg-white/95 text-plum-900 text-xs font-extrabold px-3 py-1 shadow-sm">Grand &amp; Royal • 800 Pax</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-plum-800/80 mb-1">Start From</p>
+              <p class="font-serif text-3xl font-bold text-plum-900">Rp 115.500.000</p>
+              <p class="text-sm text-gray-600 italic mt-2">“Perayaan megah dan berkesan untuk momen istimewa skala besar dengan presisi tinggi.”</p>
+              <ul class="mt-4 space-y-1.5 text-sm text-ink">
+                <li>• Komando multi-zona (akad, resepsi, VIP)</li>
+                <li>• Sinkronisasi lighting, sound, &amp; protokol</li>
+                <li>• Dedicated PIC pengantin &amp; orang tua</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectPackageAndScroll(800)" class="mt-6 w-full rounded-xl bg-plum-800 hover:bg-plum-900 text-white font-bold text-sm py-3 transition-colors">Pilih &amp; Hitung Estimasi</button>
+          </div>
+        </article>
+
+        <article data-category="grand" class="pkg-card rounded-3xl overflow-hidden bg-white border border-plum-100 shadow-card flex flex-col">
+          <div class="relative h-52 bg-plum-900 overflow-hidden">
+            <img src="images/6.jpg" alt="Paket Grand & Royal 1000 Pax" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+            <span class="absolute top-3 left-3 rounded-full bg-white/95 text-plum-900 text-xs font-extrabold px-3 py-1 shadow-sm">Grand &amp; Royal • 1000 Pax</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-plum-800/80 mb-1">Start From</p>
+              <p class="font-serif text-3xl font-bold text-plum-900">Rp 135.500.000</p>
+              <p class="text-sm text-gray-600 italic mt-2">“Skala royal buat tamu ribuan tanpa kehilangan kehangatan dan ketepatan waktu.”</p>
+              <ul class="mt-4 space-y-1.5 text-sm text-ink">
+                <li>• Full squad WO + koordinator lapangan</li>
+                <li>• Alur registrasi, parkir, &amp; catering rapi</li>
+                <li>• Laporan &amp; serah terima pasca-acara</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectPackageAndScroll(1000)" class="mt-6 w-full rounded-xl bg-plum-800 hover:bg-plum-900 text-white font-bold text-sm py-3 transition-colors">Pilih &amp; Hitung Estimasi</button>
+          </div>
+        </article>
+
+        <article data-category="all" class="pkg-card rounded-3xl bg-gradient-to-br from-plum-900 via-plum-800 to-plum-950 text-white p-7 shadow-plum flex flex-col justify-between">
+          <div>
+            <span class="inline-block rounded-full bg-white/15 text-gold text-xs font-bold px-3 py-1 mb-4">Custom Budget</span>
+            <h3 class="font-serif text-3xl font-bold leading-snug">Punya Budget Sendiri? Gas Diskusi.</h3>
+            <p class="text-sm text-plum-100/90 mt-3 leading-relaxed">
+              Kami siap menyesuaikan paket pernikahan tanpa mengurangi kualitas momen bahagia kamu. Isi formulir dulu untuk dapat ID Booking.
+            </p>
+            <ul class="mt-5 space-y-2 text-sm text-plum-100">
+              <li>• Simulasi prioritas dekor, catering, &amp; WO</li>
+              <li>• Penyesuaian bertahap sesuai timeline</li>
+              <li>• Konsultasi awal 100% gratis</li>
+            </ul>
+          </div>
+          <a href="./form-manjah/index.html?source=Custom%20Budget%20Konsultasi%20Gratis" data-manjah-form-link data-source="Custom Budget Konsultasi Gratis" class="mt-6 w-full text-center rounded-xl bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-sm py-3.5 transition-colors">Konsultasi Gratis</a>
+        </article>
+      </div>
+
+      <!-- Grid Wedding Service: langsung ke form-manjah/index.html -->
+      <div id="package-detail-grid" class="hidden grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <article class="rounded-3xl bg-white border border-plum-100 shadow-card overflow-hidden flex flex-col">
+          <div class="relative h-44 bg-plum-900 overflow-hidden">
+            <img src="images/16.jpg" alt="Wedding Planner MANJAH" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="rounded-full bg-plum-100 text-plum-900 text-xs font-extrabold px-3 py-1">Wedding Planner</span>
+                <span class="rounded-md bg-plum-900 text-white text-[10px] font-extrabold px-2 py-0.5 uppercase">Best Deal</span>
+              </div>
+              <p class="font-serif text-2xl font-bold text-plum-900">Rp 20.000.000</p>
+              <ul class="mt-4 space-y-1.5 text-sm text-ink">
+                <li>• Persiapan tema acara</li>
+                <li>• Budgeting, timeline, wedding checklist</li>
+                <li>• Penjadwalan &amp; pendampingan vendor</li>
+                <li>• Buku panduan &amp; rundown acara</li>
+                <li>• Technical meeting vendor &amp; keluarga</li>
+                <li>• Kepengurusan KUA</li>
+                <li>• Bebas konsultasi online</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectServiceAndGoForm('Wedding Planner', 20000000)" class="mt-6 w-full text-center rounded-xl bg-plum-800 hover:bg-plum-900 text-white font-bold text-sm py-3 transition-colors">Konsultasi Paket</button>
+          </div>
+        </article>
+
+        <article class="rounded-3xl bg-white border border-plum-100 shadow-card overflow-hidden flex flex-col">
+          <div class="relative h-44 bg-plum-900 overflow-hidden">
+            <img src="images/17.jpg" alt="Wedding On The Day MANJAH" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="rounded-full bg-plum-100 text-plum-900 text-xs font-extrabold px-3 py-1">Wedding On The Day</span>
+                <span class="rounded-md bg-plum-800 text-gold text-[10px] font-extrabold px-2 py-0.5 uppercase">Best Offer</span>
+              </div>
+              <p class="font-serif text-2xl font-bold text-plum-900">Rp 5.000.000</p>
+              <ul class="mt-4 space-y-1.5 text-sm text-ink">
+                <li>• Persiapan acara</li>
+                <li>• Koordinasi tim vendor terpilih</li>
+                <li>• Buku panduan &amp; rundown acara</li>
+                <li>• Half day / full day &amp; crew hari H</li>
+                <li>• Pre-technical &amp; technical meeting</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectServiceAndGoForm('Wedding On The Day', 5000000)" class="mt-6 w-full text-center rounded-xl bg-plum-800 hover:bg-plum-900 text-white font-bold text-sm py-3 transition-colors">Konsultasi Paket</button>
+          </div>
+        </article>
+
+        <article class="rounded-3xl bg-white border border-plum-100 shadow-card overflow-hidden flex flex-col">
+          <div class="relative h-44 bg-plum-900 overflow-hidden">
+            <img src="images/18.jpg" alt="Engagement Planner MANJAH" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="rounded-full bg-plum-100 text-plum-900 text-xs font-extrabold px-3 py-1">Engagement Planner</span>
+              </div>
+              <p class="font-serif text-2xl font-bold text-plum-900">Rp 20.000.000</p>
+              <ul class="mt-4 space-y-1.5 text-sm text-ink">
+                <li>• Dekorasi</li>
+                <li>• Dokumentasi</li>
+                <li>• Music &amp; sound system</li>
+                <li>• MC</li>
+                <li>• WO on the day</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectServiceAndGoForm('Engagement Planner', 20000000)" class="mt-6 w-full text-center rounded-xl bg-plum-800 hover:bg-plum-900 text-white font-bold text-sm py-3 transition-colors">Konsultasi Paket</button>
+          </div>
+        </article>
+
+        <article class="rounded-3xl bg-white border-2 border-plum-800 shadow-plum overflow-hidden flex flex-col">
+          <div class="relative h-44 bg-plum-900 overflow-hidden">
+            <img src="images/20.jpg" alt="All in Wedding Package MANJAH" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="rounded-full bg-gold text-plum-950 text-xs font-extrabold px-3 py-1">All in Wedding</span>
+                <span class="rounded-md bg-plum-950 text-gold text-[10px] font-extrabold px-2 py-0.5 uppercase">Best Price</span>
+              </div>
+              <p class="font-serif text-2xl font-bold text-plum-900">Rp 80.000.000</p>
+              <ul class="mt-4 space-y-1.5 text-sm text-ink">
+                <li>• Catering</li>
+                <li>• Dekorasi</li>
+                <li>• Rias dan busana</li>
+                <li>• Dokumentasi</li>
+                <li>• Musik &amp; sound system</li>
+                <li>• MC</li>
+                <li>• WO on the day</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectServiceAndGoForm('All in Wedding', 80000000)" class="mt-6 w-full text-center rounded-xl bg-plum-800 hover:bg-plum-900 text-white font-bold text-sm py-3 transition-colors">Konsultasi Paket</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 3: Anti-Drama -->
+    <section id="layanan" class="py-16 bg-white border-y border-plum-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <p class="text-xs font-extrabold uppercase tracking-widest text-plum-800 mb-2">Anti-Drama Club</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-plum-950">Masalah Klasik Nikahan? Udah Kita Beresin.</h2>
+          <p class="text-gray-600 mt-2">Kamu cukup jadi pengantin yang tenang; koordinasi teknis biar jadi urusan tim Manjah.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="rounded-3xl bg-plum-50/70 border border-plum-100 p-7">
+            <span class="inline-block rounded-lg bg-plum-800/10 text-plum-900 text-xs font-bold px-3 py-1 mb-4">Drama #1 • Rundown Molor</span>
+            <h3 class="font-bold text-lg text-plum-950 mb-2">Acara ngaret bikin tamu keburu pulang</h3>
+            <p class="text-sm text-gray-600 leading-relaxed"><strong class="text-plum-800">Solusi Manjah:</strong> <em>Time-blocking</em> ketat, <em>cue card</em> jelas buat MC &amp; keluarga, plus <em>crew</em> yang sigap di lapangan.</p>
+          </div>
+          <div class="rounded-3xl bg-plum-50/70 border border-plum-100 p-7">
+            <span class="inline-block rounded-lg bg-plum-800/10 text-plum-900 text-xs font-bold px-3 py-1 mb-4">Drama #2 • Vendor Slow Response</span>
+            <h3 class="font-bold text-lg text-plum-950 mb-2">H-3 hari chat belum dibalas, auto panik</h3>
+            <p class="text-sm text-gray-600 leading-relaxed"><strong class="text-plum-800">Solusi Manjah:</strong> <em>Checklist</em> konfirmasi mingguan &amp; H-1, kontrak jelas, serta jaringan vendor terkurasi yang siap backup.</p>
+          </div>
+          <div class="rounded-3xl bg-plum-50/70 border border-plum-100 p-7">
+            <span class="inline-block rounded-lg bg-plum-800/10 text-plum-900 text-xs font-bold px-3 py-1 mb-4">Drama #3 • Beda Selera Keluarga</span>
+            <h3 class="font-bold text-lg text-plum-950 mb-2">Tim adat vs tim estetik modern</h3>
+            <p class="text-sm text-gray-600 leading-relaxed"><strong class="text-plum-800">Solusi Manjah:</strong> Mediasi hangat saat <em>technical meeting</em>—nyatuin pakem orang tua dan impian kamu dengan elegan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Interactive Wedding Budget Estimator -->
+    <section id="kalkulator" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="rounded-3xl bg-white border border-plum-100 shadow-card p-6 sm:p-10 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-widest text-plum-800 mb-1">Kalkulator Interaktif</p>
+            <h2 class="font-serif text-3xl font-bold text-plum-950">Estimasi Paket &amp; Add-On Cepat</h2>
+            <p class="text-sm text-gray-600 mt-1">Pilih jumlah tamu dan centang add-on—lalu klik Konsultasi Paket untuk mengisi formulir &amp; mendapat ID Booking.</p>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm font-bold text-plum-950 mb-2">
+              <label for="pax-slider">Kapasitas Tamu (Pax)</label>
+              <span id="pax-display" class="text-plum-800">500 Pax</span>
+            </div>
+            <input id="pax-slider" type="range" min="400" max="1000" step="100" value="500" class="w-full accent-plum-800 cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-gray-500 mt-1">
+              <span>400</span><span>500</span><span>600</span><span>700</span><span>800</span><span>900</span><span>1000</span>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-sm font-bold text-plum-950 mb-3">Add-On Opsional</p>
+            <div class="grid sm:grid-cols-2 gap-3 text-sm">
+              <label class="flex items-center justify-between rounded-2xl border border-plum-100 px-4 py-3 cursor-pointer hover:bg-plum-50">
+                <span class="flex items-center gap-2.5">
+                  <input type="checkbox" class="addon-check accent-plum-800 h-4 w-4" data-cost="4500000" data-name="Live Band Akustik" />
+                  <span>Live Band Akustik</span>
+                </span>
+                <span class="font-semibold text-plum-800">+4,5 jt</span>
+              </label>
+
+              <label class="flex items-center justify-between rounded-2xl border border-plum-100 px-4 py-3 cursor-pointer hover:bg-plum-50">
+                <span class="flex items-center gap-2.5">
+                  <input type="checkbox" class="addon-check accent-plum-800 h-4 w-4" data-cost="3500000" data-name="Photobooth Unlimited" />
+                  <span>Photobooth Unlimited</span>
+                </span>
+                <span class="font-semibold text-plum-800">+3,5 jt</span>
+              </label>
+
+              <label class="flex items-center justify-between rounded-2xl border border-plum-100 px-4 py-3 cursor-pointer hover:bg-plum-50">
+                <span class="flex items-center gap-2.5">
+                  <input type="checkbox" class="addon-check accent-plum-800 h-4 w-4" data-cost="5000000" data-name="Konten Kreator & Reels" />
+                  <span>Konten Kreator &amp; Reels</span>
+                </span>
+                <span class="font-semibold text-plum-800">+5,0 jt</span>
+              </label>
+
+              <label class="flex items-center justify-between rounded-2xl border border-plum-100 px-4 py-3 cursor-pointer hover:bg-plum-50">
+                <span class="flex items-center gap-2.5">
+                  <input type="checkbox" class="addon-check accent-plum-800 h-4 w-4" data-cost="3000000" data-name="Extra Crew WO" />
+                  <span>Extra Crew WO</span>
+                </span>
+                <span class="font-semibold text-plum-800">+3,0 jt</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-6 sm:p-8 space-y-5 shadow-plum">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs uppercase tracking-widest text-gold font-bold">Ringkasan Estimasi</span>
+            <span id="est-tier-badge" class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">Favorite &amp; Medium</span>
+          </div>
+
+          <div>
+            <p class="text-xs text-plum-100/80">Paket Rekomendasi</p>
+            <p id="est-package-name" class="font-bold text-lg text-white">Favorite &amp; Medium (500 Pax)</p>
+          </div>
+
+          <div class="border-t border-white/15 pt-4">
+            <p class="text-xs text-plum-100/80">Perkiraan Total (Belum termasuk venue)</p>
+            <p id="est-total" class="font-serif text-4xl font-bold text-gold mt-1">Rp 88.500.000</p>
+          </div>
+
+          <div class="pt-2">
+            <a
+              id="calc-consult-btn"
+              href="./form-manjah/index.html?source=Kalkulator%20Interaktif"
+              data-calc-cta
+              class="block w-full text-center rounded-xl bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-sm py-3.5 transition-colors"
+            >
+              Konsultasi Paket
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Portofolio -->
+    <section id="portofolio" class="py-20 bg-white border-t border-plum-100 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <p class="text-xs font-extrabold uppercase tracking-widest text-plum-800 mb-2">Portofolio &amp; Cerita</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold text-plum-950">Kata Mereka Tentang Manjah</h2>
+          <p class="text-sm sm:text-base text-gray-600 mt-3">
+            Tekan tombol video untuk lihat cerita langsung dari pasangan klien.
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch py-4">
+          <article class="rounded-3xl bg-[#FBF7FC] border border-plum-100 shadow-card p-5 flex flex-col justify-between">
+            <div>
+              <div class="relative rounded-2xl overflow-hidden h-40 bg-plum-900 mb-4">
+                <img src="images/moni-1.jpg" alt="Raka & Dinda - Jakarta Selatan" class="w-full h-full object-cover" loading="lazy" />
+              </div>
+              <p class="text-sm text-gray-700 italic leading-relaxed">“Awalnya panik banget takut acara molor. Ternyata tim Manjah gercep, ramah ke orang tua, dan bikin suasana resepsi cair banget!”</p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-plum-200/80">
+              <p class="font-bold text-plum-900 text-sm">Raka &amp; Dinda • Jakarta Selatan</p>
+              <button type="button" onclick="openVideoTemplate('Raka & Dinda — Jakarta Selatan', 'tpl-yt-raka')" class="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-plum-900 hover:bg-plum-950 text-white text-xs font-bold py-2.5 transition-colors">
+                <span>▶</span><span>Tonton Video Testimoni</span>
+              </button>
+              <template id="tpl-yt-raka">
+                <iframe width="560" height="315" src="https://www.youtube.com/embed/Ynj_L5TCyws?si=w0TU2zLLZWqYVVSG4" title="YouTube video player" frameborder="0" allowfullscreen></iframe>
+              </template>
+            </div>
+          </article>
+
+          <article class="rounded-3xl bg-[#FDF7EC] border border-amber-200/70 shadow-card p-5 flex flex-col justify-between">
+            <div>
+              <div class="relative rounded-2xl overflow-hidden h-40 bg-plum-900 mb-4">
+                <img src="images/moni-2.jpg" alt="Bagas & Nadia - Depok" class="w-full h-full object-cover" loading="lazy" />
+              </div>
+              <p class="text-sm text-gray-700 italic leading-relaxed">“One-stop service beneran. Nggak perlu pusing chat vendor satu-satu, semua update transparan dan sesuai budget!”</p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-plum-200/80">
+              <p class="font-bold text-plum-900 text-sm">Bagas &amp; Nadia • Depok</p>
+              <button type="button" onclick="openVideoTemplate('Bagas & Nadia — Depok', 'tpl-yt-bagas')" class="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-plum-900 hover:bg-plum-950 text-white text-xs font-bold py-2.5 transition-colors">
+                <span>▶</span><span>Tonton Video Testimoni</span>
+              </button>
+              <template id="tpl-yt-bagas">
+                <iframe width="560" height="315" src="https://www.youtube.com/embed/mrobdVDb8B4?si=9HMaHYB-cMaPixqk4" title="YouTube video player" frameborder="0" allowfullscreen></iframe>
+              </template>
+            </div>
+          </article>
+
+          <article class="rounded-3xl bg-[#EFE8F7] border border-plum-200/70 shadow-card p-5 flex flex-col justify-between">
+            <div>
+              <div class="relative rounded-2xl overflow-hidden h-40 bg-plum-900 mb-4">
+                <img src="images/moni-3.jpg" alt="Alif & Tasya - Bekasi" class="w-full h-full object-cover" loading="lazy" />
+              </div>
+              <p class="text-sm text-gray-700 italic leading-relaxed">“WO paling seru tapi tetap profesional. Rundown tepat waktu, foto-foto aman, keluarga puas semua!”</p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-plum-200/80">
+              <p class="font-bold text-plum-900 text-sm">Alif &amp; Tasya • Bekasi</p>
+              <button type="button" onclick="openVideoTemplate('Alif & Tasya — Bekasi', 'tpl-yt-alif')" class="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-plum-900 hover:bg-plum-950 text-white text-xs font-bold py-2.5 transition-colors">
+                <span>▶</span><span>Tonton Video Testimoni</span>
+              </button>
+              <template id="tpl-yt-alif">
+                <iframe width="560" height="315" src="https://www.youtube.com/embed/jX4jySkP6FQ?si=IlCD16c8xMi1CCt4" title="YouTube video player" frameborder="0" allowfullscreen></iframe>
+              </template>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer / Kontak (Semua diarahkan isi formulir dulu) -->
+  <footer id="kontak" class="bg-plum-950 text-white pt-16 pb-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-10 pb-12 border-b border-white/15">
+    <div>
+      <h3 class="font-serif text-2xl font-bold text-gold">MANJAH Wedding Organizer</h3>
+      <p class="text-sm text-plum-100/80 mt-3 leading-relaxed">
+        One-stop wedding planning &amp; organizer yang asik diajak ngobrol, rapi di lapangan, dan anti drama club.
+      </p>
+    </div>
+
+    <div>
+      <h4 class="font-bold text-sm uppercase tracking-wider text-gold mb-3">Konsultasi &amp; Booking</h4>
+      <ul class="space-y-3 text-sm text-plum-100">
+        <li>
+          <a
+            href="./form-manjah/index.html?source=Footer%20Konsultasi%20Gratis"
+            data-manjah-form-link
+            data-source="Footer Konsultasi Gratis"
+            class="inline-flex items-center gap-2 font-semibold text-gold hover:underline transition-colors"
+          >
+            <span>Isi Formulir Konsultasi MANJAH (Dapat ID Booking) →</span>
+          </a>
+        </li>
+
+        <li>
+          <a
+            href="https://wa.me/6282261568909?text=Halo%20Mr.%20Addo%20%28Tim%20MANJAH%29%2C%20saya%20ingin%20konsultasi%20wedding."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center justify-between gap-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 px-4 py-3 transition-colors max-w-sm"
+          >
+            <span class="inline-flex items-center gap-2.5 min-w-0">
+              <svg class="h-5 w-5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.52 3.48A11.82 11.82 0 0 0 12.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.9 11.9 0 0 0 5.76 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.4zm-8.47 18.32h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.9 9.9 0 0 1-1.52-5.27c0-5.47 4.45-9.92 9.93-9.92 2.65 0 5.14 1.03 7.01 2.91a9.86 9.86 0 0 1 2.9 7.01c0 5.47-4.45 9.92-9.92 9.92zm5.44-7.43c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.12 4.52.72.31 1.28.5 1.71.64.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" />
+              </svg>
+              <span class="font-semibold text-white truncate">Mr. Addo</span>
+            </span>
+            <span class="font-mono text-sm sm:text-base font-bold text-gold tabular-nums whitespace-nowrap">0822-6156-8909</span>
+          </a>
+        </li>
+
+        <li>
+          <a
+            href="https://wa.me/628118051426?text=Halo%20Ms.%20Novi%20%28Tim%20MANJAH%29%2C%20saya%20ingin%20konsultasi%20wedding."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center justify-between gap-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 px-4 py-3 transition-colors max-w-sm"
+          >
+            <span class="inline-flex items-center gap-2.5 min-w-0">
+              <svg class="h-5 w-5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.52 3.48A11.82 11.82 0 0 0 12.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.9 11.9 0 0 0 5.76 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.4zm-8.47 18.32h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.9 9.9 0 0 1-1.52-5.27c0-5.47 4.45-9.92 9.93-9.92 2.65 0 5.14 1.03 7.01 2.91a9.86 9.86 0 0 1 2.9 7.01c0 5.47-4.45 9.92-9.92 9.92zm5.44-7.43c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.12 4.52.72.31 1.28.5 1.71.64.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" />
+              </svg>
+              <span class="font-semibold text-white truncate">Ms. Novi</span>
+            </span>
+            <span class="font-mono text-sm sm:text-base font-bold text-gold tabular-nums whitespace-nowrap">0811-805-1426</span>
+          </a>
+        </li>
+
+        <li class="text-xs text-plum-100/70 pt-0.5">
+          Disarankan isi formulir dulu agar dapat ID Booking (berlaku 7 hari), atau chat WhatsApp PIC di atas.
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="font-bold text-sm uppercase tracking-wider text-gold mb-3">Media Sosial</h4>
+      <div class="flex items-center gap-3">
+        <a
+          href="https://www.instagram.com/manjah.weddingorganizer/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram @manjah.weddingorganizer"
+          title="Instagram"
+          class="h-11 w-11 rounded-full bg-white/10 hover:bg-gold text-gold hover:text-plum-950 border border-white/15 flex items-center justify-center transition-colors"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+          </svg>
+        </a>
+        <a
+          href="https://www.tiktok.com/@manjah.wo"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="TikTok @manjah.wo"
+          title="TikTok"
+          class="h-11 w-11 rounded-full bg-white/10 hover:bg-gold text-gold hover:text-plum-950 border border-white/15 flex items-center justify-center transition-colors"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+  <p class="text-center text-xs text-plum-100/60 pt-8">© 2026 MANJAH Wedding Organizer — manjahwedding.com</p>
+  </footer>
+
+  <!-- Modal Buka ID Booking -->
+  <div id="index-booking-modal" class="fixed inset-0 z-50 hidden bg-plum-950/75 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold text-plum-950">Buka ID Booking</h3>
+        <button id="close-booking-lookup" type="button" class="h-8 w-8 rounded-full bg-plum-50 text-plum-950 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-gray-600">Masukkan kode booking (contoh: <span class="font-mono font-bold">MNJ-9K4P2A</span>) untuk membuka kembali formulir Anda.</p>
+      <div class="flex gap-2">
+        <input id="index-booking-input" type="text" placeholder="MNJ-XXXXXX" class="flex-1 rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm font-mono uppercase" />
+        <button id="submit-booking-lookup" type="button" class="rounded-2xl bg-plum-950 text-white text-xs font-bold px-4">Buka</button>
+      </div>
+      <div id="index-recent-ids" class="flex flex-wrap gap-1.5 pt-1"></div>
+    </div>
+  </div>
+
+  <!-- Pop-Up Video Testimoni -->
+  <div id="manjah-video-modal" class="fixed inset-0 z-[9999] hidden bg-plum-950/90 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="Video Testimoni Klien">
+    <div class="relative w-full max-w-3xl rounded-3xl bg-plum-950 border border-white/15 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10">
+        <p id="video-modal-title" class="text-sm sm:text-base font-bold text-white truncate">Video Testimoni</p>
+        <button type="button" id="video-modal-close" aria-label="Tutup video" class="h-9 w-9 rounded-full bg-white/10 hover:bg-gold text-white hover:text-plum-950 font-bold flex items-center justify-center transition-colors shrink-0">✕</button>
+      </div>
+      <div id="video-modal-stage" class="bg-black aspect-video w-full flex items-center justify-center"></div>
+    </div>
+  </div>
+  <body
+    data-nav-mode="landing"
+    data-active-nav=""
+    class="bg-plum-50/40 text-ink font-sans antialiased selection:bg-plum-800 selection:text-white overflow-x-hidden pb-24 md:pb-0"
+  >
+    <!-- ... -->
+
+    <!-- Bottom Nav Mount (diatur terpusat oleh ./assets/manjah-nav.js) -->
+    <div id="manjah-bottom-nav-mount"></div>
+    
+  <!-- Shared Nav Script -->
+  <script src="./assets/manjah-nav.js"></script>
+
+  <!-- Zoom Foto -->
+  <script src="./assets/zoom-foto.js"></script>
+
+  <!-- Card Cursor Tilt -->
+  <script src="./assets/card-cursor.js"></script>
+
+  <script>
+    const SNAP_KEY = "manjah_calc_snapshot_v1";
+    const STORE_KEY = "manjah_bookings_v1";
+
+    function getFormBaseUrl() {
+      if (window.location.protocol === "file:") {
+        return "file:///E:/manjahwedding.com/form-manjah/index.html";
+      }
+      return "./form-manjah/index.html";
+    }
+
+    function buildFormUrl(params = {}) {
+      const usp = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && String(v).trim() !== "") {
+          usp.set(k, String(v).trim());
+        }
+      });
+      const qs = usp.toString();
+      return `${getFormBaseUrl()}${qs ? "?" + qs : ""}`;
+    }
+
+    // Marquee Hero
+    const SHOWREEL_VIDEO_URL = "";
+    const SHOWREEL_IMAGES = [
+      "images/1.jpg", "images/2.jpg", "images/3.jpg", "images/4.jpg",
+      "images/5.jpg", "images/6.jpg", "images/7.jpg", "images/8.jpg"
+    ];
+    const row1 = document.getElementById("marquee-row-1");
+    const row2 = document.getElementById("marquee-row-2");
+    const bgVideo = document.getElementById("hero-bg-video");
+    const marqueeStage = document.getElementById("hero-marquee-stage");
+
+    function renderMarquee(images) {
+      const doubled = [...images, ...images];
+      const makeCards = (arr) =>
+        arr.map((src) => `<div class="w-64 sm:w-80 h-48 sm:h-60 rounded-2xl overflow-hidden border border-white/15 shrink-0 shadow-lg bg-plum-900"><img src="${src}" class="w-full h-full object-cover" alt="Moment Wedding Manjah" /></div>`).join("");
+      row1.innerHTML = makeCards(doubled);
+      row2.innerHTML = makeCards([...doubled].reverse());
+      if (images[0]) document.getElementById("bento-img-1").src = images[0];
+      if (images[1]) document.getElementById("bento-img-2").src = images[1];
+      if (images[2]) document.getElementById("bento-img-3").src = images[2];
+    }
+    if (SHOWREEL_VIDEO_URL) {
+      bgVideo.src = SHOWREEL_VIDEO_URL;
+      bgVideo.classList.remove("hidden");
+      marqueeStage.classList.add("hidden");
+    } else {
+      renderMarquee(SHOWREEL_IMAGES);
+    }
+
+    // Filter Paket & Mode
+    const tabs = document.querySelectorAll(".pkg-tab");
+    const cards = document.querySelectorAll(".pkg-card");
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const filter = tab.dataset.filter;
+        tabs.forEach((t) => {
+          t.classList.remove("bg-plum-800", "text-white");
+          t.classList.add("text-plum-900");
+        });
+        tab.classList.add("bg-plum-800", "text-white");
+        tab.classList.remove("text-plum-900");
+        cards.forEach((card) => {
+          const cat = card.dataset.category;
+          card.style.display = filter === "all" || cat === filter || cat === "all" ? "flex" : "none";
+        });
+      });
+    });
+
+    window.switchPackageMode = function (mode) {
+      const paxGrid = document.getElementById("package-grid");
+      const detailGrid = document.getElementById("package-detail-grid");
+      const paxTabs = document.getElementById("package-tabs");
+      const paxBtn = document.getElementById("mode-pax-btn");
+      const detailBtn = document.getElementById("mode-detail-btn");
+      const isDetail = mode === "detail";
+      paxGrid.classList.toggle("hidden", isDetail);
+      paxTabs.classList.toggle("hidden", isDetail);
+      detailGrid.classList.toggle("hidden", !isDetail);
+      paxBtn.className = isDetail ? "rounded-xl px-4 py-2 text-xs sm:text-sm font-bold text-plum-900 hover:bg-plum-50 transition-all" : "rounded-xl px-4 py-2 text-xs sm:text-sm font-bold bg-plum-950 text-white transition-all";
+      detailBtn.className = isDetail ? "rounded-xl px-4 py-2 text-xs sm:text-sm font-bold bg-plum-950 text-white transition-all" : "rounded-xl px-4 py-2 text-xs sm:text-sm font-bold text-plum-900 hover:bg-plum-50 transition-all";
+    };
+
+    // Kalkulator Budget
+    const PRICE_MAP = {
+      400: { name: "Intimate & Compact (400 Pax)", tier: "Intimate & Compact", price: 80500000 },
+      500: { name: "Favorite & Medium (500 Pax)", tier: "Favorite & Medium", price: 88500000 },
+      600: { name: "Favorite & Medium (600 Pax)", tier: "Favorite & Medium", price: 99500000 },
+      700: { name: "Favorite Plus (700 Pax)", tier: "Custom Scale", price: 108500000 },
+      800: { name: "Grand & Royal (800 Pax)", tier: "Grand & Royal", price: 115500000 },
+      900: { name: "Grand Plus (900 Pax)", tier: "Custom Scale", price: 125500000 },
+      1000: { name: "Grand & Royal (1000 Pax)", tier: "Grand & Royal", price: 135500000 },
+    };
+
+    const paxSlider = document.getElementById("pax-slider");
+    const paxDisplay = document.getElementById("pax-display");
+    const estTierBadge = document.getElementById("est-tier-badge");
+    const estPackageName = document.getElementById("est-package-name");
+    const estTotal = document.getElementById("est-total");
+    const addonChecks = document.querySelectorAll(".addon-check");
+
+    function formatRupiah(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function getEstimatorSnapshot() {
+      const pax = Number(paxSlider.value);
+      const base = PRICE_MAP[pax] || PRICE_MAP[500];
+      let addOnTotal = 0;
+      const addons = [];
+      addonChecks.forEach((chk) => {
+        if (chk.checked) {
+          const price = Number(chk.dataset.cost || 0);
+          addOnTotal += price;
+          addons.push({ name: chk.dataset.name, price });
+        }
+      });
+      return { pax, base, addons, total: base.price + addOnTotal };
+    }
+
+    function updateEstimator() {
+      const snap = getEstimatorSnapshot();
+      paxDisplay.textContent = `${snap.pax} Pax`;
+      estTierBadge.textContent = snap.base.tier;
+      estPackageName.textContent = snap.base.name;
+      estTotal.textContent = formatRupiah(snap.total);
+    }
+
+    window.selectPackageAndScroll = function (pax) {
+      paxSlider.value = String(pax);
+      updateEstimator();
+      document.getElementById("kalkulator").scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.selectServiceAndGoForm = function (serviceName, price) {
+      const snap = {
+        source: "Konsultasi Wedding Service",
+        paxName: "",
+        serviceName,
+        paket: serviceName,
+        addons: [],
+        totalEstimate: price,
+        updatedAt: new Date().toISOString(),
+      };
+      try { localStorage.setItem(SNAP_KEY, JSON.stringify(snap)); } catch (_) {}
+      window.location.href = buildFormUrl({
+        source: "Konsultasi Wedding Service",
+        pkg: serviceName,
+        service: serviceName,
+        total: price,
+      });
+    };
+
+    paxSlider.addEventListener("input", updateEstimator);
+    addonChecks.forEach((chk) => chk.addEventListener("change", updateEstimator));
+    updateEstimator();
+
+    document.querySelectorAll("[data-manjah-form-link]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        window.location.href = buildFormUrl({ source: el.dataset.source || "Konsultasi Gratis" });
+      });
+    });
+
+    document.querySelectorAll("[data-calc-cta]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        const est = getEstimatorSnapshot();
+        const snap = {
+          source: "Kalkulator Interaktif",
+          paxName: est.base.name,
+          serviceName: "",
+          paket: est.base.name,
+          addons: est.addons,
+          totalEstimate: est.total,
+          updatedAt: new Date().toISOString(),
+        };
+        try { localStorage.setItem(SNAP_KEY, JSON.stringify(snap)); } catch (_) {}
+        window.location.href = buildFormUrl({
+          source: "Kalkulator Interaktif",
+          pkg: est.base.name,
+          pax: est.base.name,
+          addons: est.addons.map((a) => a.name).join(","),
+          total: est.total,
+        });
+      });
+    });
+
+    // Modal Buka ID Booking (delegation agar tetap jalan setelah manjah-nav.js merender tombol)
+    const bookingModal = document.getElementById("index-booking-modal");
+    const bookingInput = document.getElementById("index-booking-input");
+    const recentIdsEl = document.getElementById("index-recent-ids");
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#open-booking-lookup")) {
+        try {
+          const db = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+          const ids = Object.keys(db).slice(-5).reverse();
+          recentIdsEl.innerHTML = ids.map((id) =>
+            `<button type="button" data-recent-id="${id}" class="font-mono text-[11px] rounded-full bg-plum-50 border border-plum-200 px-2.5 py-1 text-plum-950 hover:bg-plum-100">${id}</button>`
+          ).join("");
+        } catch (_) {}
+        bookingModal.classList.remove("hidden");
+        bookingInput.focus();
+      }
+    });
+    document.getElementById("close-booking-lookup").addEventListener("click", () => bookingModal.classList.add("hidden"));
+    document.getElementById("submit-booking-lookup").addEventListener("click", () => {
+      const code = bookingInput.value.trim().toUpperCase();
+      if (!code) return;
+      window.location.href = `${getFormBaseUrl()}#kode=${encodeURIComponent(code)}`;
+    });
+    recentIdsEl.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-recent-id]");
+      if (chip) window.location.href = `${getFormBaseUrl()}#kode=${encodeURIComponent(chip.dataset.recentId)}`;
+    });
+
+    // Video Modal
+    const videoModal = document.getElementById("manjah-video-modal");
+    const videoTitle = document.getElementById("video-modal-title");
+    const videoStage = document.getElementById("video-modal-stage");
+    window.openVideoTemplate = function (title, templateId) {
+      const tpl = document.getElementById(templateId);
+      videoTitle.textContent = title || "Video Testimoni";
+      videoStage.innerHTML = tpl ? tpl.innerHTML : "";
+      const iframe = videoStage.querySelector("iframe");
+      if (iframe) {
+        iframe.removeAttribute("width");
+        iframe.removeAttribute("height");
+        iframe.className = "w-full h-full border-0";
+      }
+      videoModal.classList.remove("hidden");
+    };
+    document.getElementById("video-modal-close").addEventListener("click", () => {
+      videoStage.innerHTML = "";
+      videoModal.classList.add("hidden");
+    });
+    videoModal.addEventListener("click", (e) => {
+      if (e.target === videoModal) {
+        videoStage.innerHTML = "";
+        videoModal.classList.add("hidden");
+      }
+    });
+  </script>
+</body>
+</html>

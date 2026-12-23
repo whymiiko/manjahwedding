@@ -1,0 +1,89 @@
+@keyframes manjahCardWobble {
+  0% {
+    rotate: var(--rest-rot, 0deg);
+    translate: 0 -10px;
+    scale: 1.025;
+  }
+  25% {
+    rotate: calc(var(--rest-rot, 0deg) + 2.2deg);
+    translate: 0 -14px;
+    scale: 1.03;
+  }
+  50% {
+    rotate: calc(var(--rest-rot, 0deg) - 2.2deg);
+    translate: 0 -12px;
+    scale: 1.03;
+  }
+  75% {
+    rotate: calc(var(--rest-rot, 0deg) + 1.2deg);
+    translate: 0 -13px;
+    scale: 1.028;
+  }
+  100% {
+    rotate: 0deg;
+    translate: 0 -12px;
+    scale: 1.03;
+  }
+}
+
+.manjah-interactive-card {
+  position: relative;
+  transform-style: preserve-3d;
+  rotate: var(--rest-rot, 0deg);
+  transform:
+    perspective(950px)
+    rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg));
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    rotate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+  will-change: transform, rotate, translate, scale;
+}
+
+.manjah-interactive-card:hover,
+.manjah-interactive-card:focus-within {
+  z-index: 30;
+  animation: manjahCardWobble 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-shadow: 0 28px 60px -18px rgba(34, 7, 35, 0.34);
+  border-color: rgba(212, 175, 55, 0.55);
+}
+
+/* Khusus testimoni: tumpuk tipis & miring ala referensi saat di desktop */
+@media (min-width: 768px) {
+  .testi-stack-row .manjah-interactive-card:nth-child(1) {
+    --rest-rot: -3.2deg;
+    margin-right: -0.75rem;
+  }
+  .testi-stack-row .manjah-interactive-card:nth-child(2) {
+    --rest-rot: 1.6deg;
+    z-index: 10;
+  }
+  .testi-stack-row .manjah-interactive-card:nth-child(3) {
+    --rest-rot: -2.4deg;
+    margin-left: -0.75rem;
+  }
+}
+
+/* Variasi tilt halus untuk Paket Pax & Wedding Service */
+.pkg-card-grid .manjah-interactive-card:nth-child(odd) {
+  --rest-rot: -0.7deg;
+}
+.pkg-card-grid .manjah-interactive-card:nth-child(even) {
+  --rest-rot: 0.7deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manjah-interactive-card,
+  .manjah-interactive-card:hover,
+  .manjah-interactive-card:focus-within {
+    animation: none !important;
+    rotate: none !important;
+    translate: none !important;
+    scale: 1 !important;
+    transform: none !important;
+  }
+}
