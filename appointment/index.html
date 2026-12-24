@@ -73,45 +73,18 @@
   </div>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-    <!-- Hero Strip -->
+    <!-- Hero Strip (Fokus Judul & Deskripsi) -->
     <section class="rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-6 sm:p-8 shadow-plum">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div class="space-y-2 max-w-2xl">
-          <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3.5 py-1 text-xs font-semibold text-gold">
-            <span>MANJAH Schedule &amp; Appointment</span>
-          </div>
-          <h1 class="font-serif text-3xl sm:text-4xl font-bold leading-tight">
-            Kalender Kegiatan &amp; Janji Temu
-          </h1>
-          <p class="text-sm sm:text-base text-plum-100/90">
-            Cek slot tanggal dan jam yang masih <strong>Available</strong>, lihat detail event di kalender, lalu ajukan <strong>Pra TM</strong>, <strong>Technical Meeting</strong>, atau kegiatan lainnya.
-          </p>
+      <div class="space-y-2 max-w-3xl">
+        <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3.5 py-1 text-xs font-semibold text-gold">
+          <span>MANJAH Schedule &amp; Appointment</span>
         </div>
-
-        <!-- Lookup Kode Booking (Arahkan ke cek-kode) -->
-        <div class="bg-white/10 border border-white/15 rounded-2xl p-4 w-full lg:w-96 space-y-2.5">
-          <label for="booking-code-input" class="block text-xs font-bold uppercase tracking-wider text-gold">
-            Kode Booking Aktif
-          </label>
-          <div class="flex gap-2">
-            <input
-              id="booking-code-input"
-              type="text"
-              placeholder="Contoh: MNJ-9K4P2A"
-              class="flex-1 rounded-xl bg-white text-plum-950 px-3.5 py-2 text-sm font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-gold"
-            />
-            <button
-              id="btn-load-booking"
-              type="button"
-              class="rounded-xl bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-xs px-4 py-2 transition-colors shrink-0"
-            >
-              Cek Kode
-            </button>
-          </div>
-          <div id="booking-status-pill" class="text-xs text-plum-100/85">
-            Belum ada kode booking aktif dimuat.
-          </div>
-        </div>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold leading-tight">
+          Kalender Kegiatan &amp; Janji Temu
+        </h1>
+        <p class="text-sm sm:text-base text-plum-100/90">
+          Cek slot tanggal dan jam yang masih <strong>Available</strong>, lihat detail event di kalender, lalu ajukan <strong>Pra TM</strong>, <strong>Technical Meeting</strong>, atau kegiatan lainnya.
+        </p>
       </div>
     </section>
 
@@ -222,38 +195,52 @@
           </p>
         </div>
 
-        <!-- Gate Lokal di Card Form (tanpa menutup kalender & tanpa auto-redirect) -->
-        <div id="form-booking-gate" class="rounded-2xl border-2 border-amber-300 bg-amber-50/90 p-4 space-y-3">
+        <!-- Gate Lokal + Input Kode Booking Aktif (Warning Kuning) -->
+        <div id="form-booking-gate" class="rounded-2xl border-2 border-amber-300 bg-amber-50/95 p-4 space-y-3.5">
           <div class="flex items-start gap-2.5">
-            <span class="inline-flex h-6 w-6 rounded-full bg-amber-200 text-amber-950 font-extrabold text-xs items-center justify-center shrink-0 mt-0.5">!</span>
+            <span class="inline-flex h-6 w-6 rounded-full bg-amber-300 text-amber-950 font-extrabold text-xs items-center justify-center shrink-0 mt-0.5">!</span>
             <div class="space-y-1">
               <p class="text-xs font-extrabold text-amber-950">Pengecekan Kode Booking Diperlukan</p>
               <p id="form-gate-reason" class="text-xs text-amber-900/90 leading-relaxed">
-                Anda tetap bisa melihat kalender. Untuk membuka dan mengisi form janji temu, verifikasi kode booking aktif terlebih dahulu.
+                Anda tetap bisa melihat kalender. Masukkan kode booking aktif untuk langsung membuka data di halaman cek kode, atau isi form konsultasi jika Anda lupa/belum punya kode.
               </p>
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-2">
-            <button
-              id="btn-verify-inline-code"
-              type="button"
-              class="rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold px-3.5 py-2 transition-colors"
-            >
-              Verifikasi Kode di Atas
-            </button>
-            <a
-              id="gate-link-cek-kode"
-              href="../cek-kode/index.html"
-              class="rounded-xl bg-plum-950 hover:bg-plum-800 text-gold text-xs font-extrabold px-3.5 py-2 transition-colors"
-            >
-              Buka Cek Kode
-            </a>
+          <!-- Card Input Kode Booking Aktif -->
+          <div class="rounded-xl bg-white border border-amber-200 p-3 space-y-2 shadow-sm">
+            <label for="booking-code-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-plum-900">
+              Kode Booking Aktif
+            </label>
+            <div class="flex gap-2">
+              <input
+                id="booking-code-input"
+                type="text"
+                placeholder="Contoh: MNJ-9K4P2A"
+                autocomplete="off"
+                class="flex-1 min-w-0 rounded-xl border border-plum-200 bg-plum-50/40 text-plum-950 px-3 py-2 text-xs font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold"
+              />
+              <button
+                id="btn-load-booking"
+                type="button"
+                class="rounded-xl bg-plum-950 hover:bg-plum-800 text-gold font-extrabold text-xs px-4 py-2 transition-colors shrink-0 shadow-sm"
+              >
+                Cek Kode
+              </button>
+            </div>
+            <div id="booking-status-pill" class="text-[11px] text-gray-500">
+              Belum ada kode booking aktif dimuat.
+            </div>
+          </div>
+
+          <!-- Opsi jika lupa / belum punya kode -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <span class="text-[11px] font-medium text-amber-900/90">Lupa atau belum punya kode booking?</span>
             <a
               href="../form-manjah/index.html"
-              class="rounded-xl border border-plum-200 bg-white hover:bg-plum-50 text-plum-950 text-xs font-extrabold px-3.5 py-2 transition-colors"
+              class="rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold px-3.5 py-2 transition-colors shrink-0 shadow-sm"
             >
-              Isi Form MANJAH
+              Isi Form Konsultasi
             </a>
           </div>
         </div>
@@ -1075,17 +1062,10 @@
       validateAppointmentForm();
     }
 
-    function setFormGateLock(locked, reasonText, codeForLink = "") {
+    function setFormGateLock(locked, reasonText) {
       const gateEl = document.getElementById("form-booking-gate");
       const reasonEl = document.getElementById("form-gate-reason");
-      const cekLink = document.getElementById("gate-link-cek-kode");
       const formEl = document.getElementById("appointment-form");
-
-      if (cekLink) {
-        cekLink.href = codeForLink
-          ? `../cek-kode/index.html#kode=${encodeURIComponent(codeForLink)}`
-          : "../cek-kode/index.html";
-      }
 
       if (locked) {
         gateEl.classList.remove("hidden");
@@ -1125,7 +1105,7 @@
       btn.disabled = !isValid;
 
       if (!hasValidActiveBooking) {
-        hint.textContent = "Verifikasi kode booking aktif di panel atas untuk membuka form.";
+        hint.textContent = "Masukkan kode booking aktif dan klik Cek Kode untuk membuka data.";
         hint.classList.remove("hidden");
       } else {
         hint.textContent = "Lengkapi semua kolom wajib (*) untuk mengaktifkan tombol Simpan ID & WA.";
@@ -1134,14 +1114,15 @@
       return isValid;
     }
 
-    function markBookingLocked(reason, codeForLink = "") {
+    function markBookingLocked(reason) {
       hasValidActiveBooking = false;
       activeBookingCode = "";
       try { sessionStorage.removeItem(STORE_ACTIVE_CODE_KEY); } catch (_) {}
 
       document.getElementById("booking-summary-card").classList.add("hidden");
-      document.getElementById("booking-status-pill").textContent = reason;
-      setFormGateLock(true, reason, codeForLink);
+      const pill = document.getElementById("booking-status-pill");
+      if (pill) pill.textContent = reason;
+      setFormGateLock(true, reason);
       validateAppointmentForm();
     }
 
@@ -1149,9 +1130,9 @@
       const clean = String(code || "").trim().toUpperCase();
       if (!clean) {
         const msg = silentWhenEmpty
-          ? "Belum ada kode booking aktif. Kalender tetap bisa dilihat; verifikasi kode untuk mengisi form."
-          : "Masukkan kode booking terlebih dahulu, lalu klik Cek Kode / Verifikasi.";
-        markBookingLocked(msg, "");
+          ? "Anda tetap bisa melihat kalender. Masukkan kode booking aktif untuk membuka data di halaman cek kode, atau klik Isi Form Konsultasi jika lupa/belum punya kode."
+          : "Masukkan kode booking terlebih dahulu, lalu klik Cek Kode.";
+        markBookingLocked(msg);
         return false;
       }
 
@@ -1161,16 +1142,14 @@
 
         if (!record) {
           markBookingLocked(
-            `Kode ${clean} tidak ditemukan. Klik Buka Cek Kode atau Isi Form MANJAH.`,
-            clean
+            `Kode ${clean} tidak ditemukan di penyimpanan lokal. Klik Cek Kode untuk membuka portal cek-kode, atau klik Isi Form Konsultasi.`
           );
           return false;
         }
 
         if (isBookingExpired(record)) {
           markBookingLocked(
-            `Kode ${clean} sudah kadaluarsa (> 7 hari). Klik Buka Cek Kode atau Isi Form MANJAH.`,
-            clean
+            `Kode ${clean} sudah kadaluarsa (> 7 hari). Klik Isi Form Konsultasi untuk membuat pengajuan baru.`
           );
           return false;
         }
@@ -1179,8 +1158,9 @@
         hasValidActiveBooking = true;
         try { sessionStorage.setItem(STORE_ACTIVE_CODE_KEY, clean); } catch (_) {}
 
-        setFormGateLock(false, "", clean);
-        document.getElementById("booking-code-input").value = clean;
+        setFormGateLock(false, "");
+        const inputEl = document.getElementById("booking-code-input");
+        if (inputEl) inputEl.value = clean;
         document.getElementById("summary-code").textContent = clean;
         document.getElementById("btn-edit-booking-form").href = `../form-manjah/index.html#kode=${encodeURIComponent(clean)}`;
         document.getElementById("btn-back-cek-kode").href = `../cek-kode/index.html#kode=${encodeURIComponent(clean)}`;
@@ -1204,7 +1184,8 @@
           : `<p class="text-xs text-gray-500">Data tersimpan untuk kode ${escapeHtml(clean)}.</p>`;
 
         document.getElementById("booking-summary-card").classList.remove("hidden");
-        document.getElementById("booking-status-pill").textContent = `Kode aktif: ${clean} (terverifikasi).`;
+        const pill = document.getElementById("booking-status-pill");
+        if (pill) pill.textContent = `Kode aktif: ${clean} (terverifikasi).`;
 
         const receiver = record.bookingReceiver || {};
         const couple =
@@ -1224,7 +1205,7 @@
         validateAppointmentForm();
         return true;
       } catch (_) {
-        markBookingLocked("Gagal membaca data kode booking. Klik Buka Cek Kode.", clean);
+        markBookingLocked("Gagal membaca data kode booking. Klik Cek Kode untuk membuka portal.");
         return false;
       }
     }
@@ -1321,6 +1302,17 @@
         .join("");
     }
 
+    // Redirect otomatis ke cek-kode dengan membawa kode yang diinput
+    function redirectToCekKode() {
+      const code = (document.getElementById("booking-code-input")?.value || "").trim().toUpperCase();
+      if (!code) {
+        showToast("Masukkan Kode Booking Aktif terlebih dahulu.");
+        document.getElementById("booking-code-input")?.focus();
+        return;
+      }
+      window.location.href = `../cek-kode/index.html#kode=${encodeURIComponent(code)}`;
+    }
+
     // Event Listeners
     document.getElementById("prev-month-btn").addEventListener("click", () => {
       currentMonth--;
@@ -1368,28 +1360,19 @@
     document.getElementById("appointment-form").addEventListener("input", validateAppointmentForm);
     document.getElementById("appointment-form").addEventListener("change", validateAppointmentForm);
 
-    // Tombol Cek Kode di Hero diarahkan ke ../cek-kode/index.html
-    document.getElementById("btn-load-booking").addEventListener("click", () => {
-      const code = document.getElementById("booking-code-input").value.trim().toUpperCase();
-      window.location.href = code
-        ? `../cek-kode/index.html#kode=${encodeURIComponent(code)}`
-        : "../cek-kode/index.html";
-    });
-
-    // Verifikasi kode langsung di halaman ini (tanpa auto-redirect)
-    document.getElementById("btn-verify-inline-code").addEventListener("click", () => {
-      const code = document.getElementById("booking-code-input").value.trim().toUpperCase();
-      if (loadBookingByCode(code, { silentWhenEmpty: false })) {
-        hydrateRescheduleMode();
-        renderMyAppointments();
-        showToast(`Kode ${code} aktif. Form janji temu terbuka.`);
+    // Tombol Cek Kode & Enter di input kode langsung arahkan ke tampilan data cek-kode
+    document.getElementById("btn-load-booking").addEventListener("click", redirectToCekKode);
+    document.getElementById("booking-code-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        redirectToCekKode();
       }
     });
 
     document.getElementById("appointment-form").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!hasValidActiveBooking) {
-        markBookingLocked("Verifikasi kode booking aktif terlebih dahulu sebelum mengajukan janji temu.", "");
+        markBookingLocked("Masukkan kode booking aktif dan klik Cek Kode terlebih dahulu.");
         return;
       }
       if (!validateAppointmentForm()) return;
