@@ -192,7 +192,7 @@
       <section class="lg:col-span-5 rounded-3xl bg-white border border-plum-100 shadow-card p-5 sm:p-6 space-y-5">
         <div>
           <p class="text-xs font-extrabold uppercase tracking-widest text-plum-800">Pengajuan Jadwal</p>
-          <h2 id="appt-form-heading" class="font-serif text-2xl font-bold text-plum-950">Card Janji Temu</h2>
+          <h2 id="appt-form-heading" class="font-serif text-2xl font-bold text-plum-950">Form Janji Temu</h2>
           <p class="text-xs text-gray-600 mt-1">
             Lengkapi semua kolom bertanda <span class="text-rose-600 font-bold">*</span> untuk mengaktifkan tombol <strong>Simpan ID &amp; WA</strong>.
           </p>
@@ -603,6 +603,17 @@
       "19:00 - 21:00",
     ];
 
+    const VENDOR_IG_DIRECTORY = {
+      "studio kata mc": "https://www.instagram.com/",
+      "pendopo & glasshouse partner": "https://www.instagram.com/",
+      "loka flora atelier": "https://www.instagram.com/",
+      "harmoni collective": "https://www.instagram.com/",
+      "frame & vow visuals": "https://www.instagram.com/",
+      "yogas wedding content creator": "https://www.instagram.com/yogaswcc",
+      "manjah wo": "https://www.instagram.com/manjah.wo",
+      "manjah wo (full crew)": "https://www.instagram.com/manjah.wo",
+    };
+
     const SEED_ADMIN_EVENTS = [
       {
         id: "ADM-WED-01",
@@ -613,7 +624,14 @@
         venueName: "Balai Kartini — Ruang Mawar",
         address: "Jl. Gatot Subroto Kav. 37, Kuningan, Jakarta Selatan",
         gmapsUrl: "https://maps.google.com/?q=Balai+Kartini+Jakarta+Selatan",
-        vendors: ["MANJAH WO (Full Crew)", "Rasa Catering", "Lentera Dekorasi", "Cahaya Foto & Film", "Harmoni MC"],
+        vendors: [
+          { name: "MANJAH WO (Full Crew)", igUrl: "https://www.instagram.com/manjah.wo" },
+          { name: "Rasa Catering", igUrl: "https://www.instagram.com/" },
+          { name: "Lentera Dekorasi", igUrl: "https://www.instagram.com/" },
+          { name: "Cahaya Foto & Film", igUrl: "https://www.instagram.com/" },
+          { name: "Harmoni MC", igUrl: "https://www.instagram.com/" },
+          { name: "Yogas Wedding Content Creator", igUrl: "https://www.instagram.com/yogaswcc" },
+        ],
         status: "approved",
       },
       {
@@ -637,7 +655,12 @@
         venueName: "Gedung Serbaguna Senayan",
         address: "Jl. Asia Afrika, Gelora, Jakarta Pusat",
         gmapsUrl: "https://maps.google.com/?q=Gelora+Bung+Karno+Jakarta",
-        vendors: ["MANJAH WO", "Dekorasi Kirana", "Sound & Lighting Pro", "MC Adat"],
+        vendors: [
+          { name: "MANJAH WO", igUrl: "https://www.instagram.com/manjah.wo" },
+          { name: "Dekorasi Kirana", igUrl: "https://www.instagram.com/" },
+          { name: "Sound & Lighting Pro", igUrl: "https://www.instagram.com/" },
+          { name: "MC Adat", igUrl: "https://www.instagram.com/" },
+        ],
         status: "approved",
       },
     ];
@@ -645,6 +668,73 @@
     let activeBookingCode = "";
     let hasValidActiveBooking = false;
     let rescheduleId = new URLSearchParams(window.location.search).get("reschedule") || "";
+
+    function resolveVendorIgInfo(vendor) {
+      let name = "";
+      let rawIg = "";
+
+      if (typeof vendor === "string") {
+        name = vendor.trim();
+      } else if (vendor && typeof vendor === "object") {
+        name = String(vendor.name || vendor.label || "Vendor").trim();
+        rawIg = String(vendor.igUrl || vendor.instagram || vendor.handle || "").trim();
+      }
+
+      if (!rawIg && name) {
+        const key = name.toLowerCase();
+        if (VENDOR_IG_DIRECTORY[key]) {
+          rawIg = VENDOR_IG_DIRECTORY[key];
+        } else {
+          const match = name.match(/@([a-z0-9._]+)/i);
+          if (match) rawIg = match[1];
+        }
+      }
+
+      let handle = "";
+      let igUrl = "";
+
+      if (rawIg) {
+        const urlMatch = rawIg.match(/instagram\.com\/([^/?#]+)/i);
+        if (urlMatch && urlMatch[1]) {
+          const slug = urlMatch[1].trim();
+          if (slug && slug.toLowerCase() !== "accounts" && slug.toLowerCase() !== "explore") {
+            handle = `@${slug.replace(/^@/, "")}`;
+            igUrl = `https://www.instagram.com/${encodeURIComponent(slug.replace(/^@/, ""))}/`;
+          }
+        } else if (/^https?:\/\//i.test(rawIg)) {
+          igUrl = rawIg;
+        } else {
+          const slug = rawIg.replace(/^@/, "").trim();
+          if (slug) {
+            handle = `@${slug}`;
+            igUrl = `https://www.instagram.com/${encodeURIComponent(slug)}/`;
+          }
+        }
+      }
+
+      return { name: name || "Vendor", handle, igUrl };
+    }
+
+    function renderVendorListHtml(vendors = []) {
+      if (!Array.isArray(vendors) || !vendors.length) {
+        return "<li>Belum tercatat</li>";
+      }
+      return vendors
+        .map((v) => {
+          const info = resolveVendorIgInfo(v);
+          const igHtml = info.igUrl && info.handle
+            ? `<a href="${escapeHtml(info.igUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-plum-800 hover:underline shrink-0">${escapeHtml(info.handle)} ↗</a>`
+            : `<span class="text-gray-400 text-[11px] shrink-0">IG belum diatur</span>`;
+
+          return `
+            <li class="flex flex-wrap items-center justify-between gap-2 py-0.5">
+              <span>${escapeHtml(info.name)}</span>
+              ${igHtml}
+            </li>
+          `;
+        })
+        .join("");
+    }
 
     function escapeHtml(str = "") {
       return String(str)
@@ -899,8 +989,8 @@
           </div>
           <div class="rounded-2xl border border-plum-100 p-4 space-y-2">
             <p class="text-xs font-extrabold uppercase text-plum-800">Vendor Terlibat</p>
-            <ul class="list-disc list-inside text-xs space-y-1 text-ink">
-              ${(ev.vendors || []).map((v) => `<li>${escapeHtml(v)}</li>`).join("") || "<li>Belum tercatat</li>"}
+            <ul class="list-disc list-inside text-xs space-y-1.5 text-ink">
+              ${renderVendorListHtml(ev.vendors)}
             </ul>
           </div>
         `;
@@ -929,8 +1019,8 @@
           </div>
           <div class="rounded-2xl border border-plum-100 p-4 space-y-2">
             <p class="text-xs font-extrabold uppercase text-plum-800">Vendor Terlibat</p>
-            <ul class="list-disc list-inside text-xs space-y-1 text-ink">
-              ${(ev.vendors || []).map((v) => `<li>${escapeHtml(v)}</li>`).join("") || "<li>Koordinasi tim MANJAH &amp; vendor inti</li>"}
+            <ul class="list-disc list-inside text-xs space-y-1.5 text-ink">
+              ${renderVendorListHtml(ev.vendors)}
             </ul>
           </div>
         `;
