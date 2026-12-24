@@ -285,21 +285,16 @@
 
       bottomMount.innerHTML = `
         <nav
-          id="manjah-bottom-nav"
           aria-label="Navigasi mobile bawah"
-          class="${bottomNavClasses}"
+          class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-plum-100 pb-[env(safe-area-inset-bottom)]"
         >
           <div class="grid grid-cols-6 gap-0.5 px-1.5 py-1.5 text-[10px] font-semibold">
             ${mobileItems
               .map((item) => {
                 const isActive = activeNav === item.key;
-                const cls = isTransparentHeroNav
-                  ? isActive
-                    ? "bg-plum-950/65 text-gold font-bold backdrop-blur-sm"
-                    : "text-white hover:bg-white/10"
-                  : isActive
-                    ? "bg-plum-950 text-gold font-bold"
-                    : "text-plum-900 hover:bg-plum-50";
+                const cls = isActive
+                  ? "bg-plum-950 text-gold font-bold"
+                  : "text-plum-900 hover:bg-plum-50";
                 const extraAttr = item.isForm ? `data-manjah-form-link data-source="Mobile Nav Formulir"` : "";
                 const currentAttr = isActive ? `aria-current="page"` : "";
                 return `

@@ -108,6 +108,10 @@
           <input id="rec-name" type="text" required placeholder="Nama sesuai KTP" class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800" />
         </div>
         <div>
+          <label for="rec-email" class="block text-xs font-bold text-plum-950 mb-1">Email Aktif <span class="text-rose-600">*</span></label>
+          <input id="rec-email" type="email" required placeholder="nama@email.com" class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800" />
+        </div>
+        <div>
           <label for="rec-wa" class="block text-xs font-bold text-plum-950 mb-1">No. WhatsApp Aktif <span class="text-rose-600">*</span></label>
           <input id="rec-wa" type="tel" required placeholder="08xxxxxxxxxx" class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800" />
         </div>
@@ -115,7 +119,7 @@
           <label for="rec-domicile" class="block text-xs font-bold text-plum-950 mb-1">Domisili / Area Jangkauan <span class="text-rose-600">*</span></label>
           <input id="rec-domicile" type="text" required placeholder="Contoh: Jakarta Selatan / Depok / Bekasi" class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800" />
         </div>
-        <div>
+        <div class="sm:col-span-2">
           <label for="rec-ig" class="block text-xs font-bold text-plum-950 mb-1">Username Instagram</label>
           <input id="rec-ig" type="text" placeholder="@username" class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800" />
         </div>
@@ -151,10 +155,6 @@
             <input id="pro-nik" type="text" placeholder="16 digit NIK" class="w-full rounded-2xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
           </div>
           <div>
-            <label for="pro-email" class="block text-xs font-bold text-plum-950 mb-1">Email Aktif <span class="text-rose-600">*</span></label>
-            <input id="pro-email" type="email" placeholder="nama@email.com" class="w-full rounded-2xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
-          </div>
-          <div>
             <label for="pro-role" class="block text-xs font-bold text-plum-950 mb-1">Posisi Utama yang Umumnya Dijalankan <span class="text-rose-600">*</span></label>
             <select id="pro-role" class="w-full rounded-2xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm">
               <option value="Leader">Leader</option>
@@ -172,7 +172,7 @@
             <label for="pro-photo" class="block text-xs font-bold text-plum-950 mb-1">Foto Diri Saat Bertugas <span class="text-rose-600">*</span></label>
             <input id="pro-photo" type="file" accept="image/*" class="w-full rounded-2xl border border-plum-200 bg-white px-3 py-2 text-xs" />
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label for="pro-salary" class="block text-xs font-bold text-plum-950 mb-1">Ekspektasi Salary / Fee per Event <span class="text-rose-600">*</span></label>
             <input id="pro-salary" type="text" placeholder="Contoh: Rp 1.200.000 - Rp 1.800.000 / hari" class="w-full rounded-2xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
           </div>
@@ -190,7 +190,7 @@
 
       <div class="flex flex-col sm:flex-row gap-3">
         <button type="submit" class="flex-1 rounded-2xl bg-plum-950 hover:bg-plum-800 text-white font-extrabold text-sm py-3.5 transition-colors shadow-lg">
-          Kirim Aplikasi &amp; Lanjut Email MANJAH ↗
+          Kirim Aplikasi &amp; Terbitkan ID Pendaftaran ↗
         </button>
       </div>
 
@@ -201,6 +201,10 @@
   <div id="manjah-bottom-nav-mount"></div>
   <script src="../assets/manjah-nav.js"></script>
   <script>
+    const RECRUITMENT_EMAIL_ENDPOINT = ""; // Isi URL Web App Apps Script / API email otomatis bila sudah siap
+    const MANJAH_RECRUITMENT_EMAIL = "manjah.weddingorganizer@gmail.com";
+    const MANJAH_WA_NUMBER = "6285697581592";
+
     (function fixRecruitmentNavPaths() {
       const mounts = [
         document.getElementById("manjah-header-mount"),
@@ -239,7 +243,6 @@
       el.addEventListener("change", syncTrackUI);
     });
 
-    // Baca ?track=newbie atau ?track=pro dari URL
     const urlTrack = new URLSearchParams(window.location.search).get("track");
     if (urlTrack === "pro" || urlTrack === "newbie") {
       const radio = document.querySelector(`input[name="freelancerTrack"][value="${urlTrack}"]`);
@@ -247,64 +250,160 @@
     }
     syncTrackUI();
 
-    document.getElementById("recruitment-form").addEventListener("submit", (e) => {
+    function generateRegistrationId(track) {
+      const prefix = track === "pro" ? "MNH-PRO" : "MNH-NEW";
+      const now = new Date();
+      const ymd = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0"),
+      ].join("");
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `${prefix}-${ymd}-${rand}`;
+    }
+
+    function buildMailtoUrl(to, subject, body) {
+      return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
+    document.getElementById("recruitment-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const track = document.querySelector('input[name="freelancerTrack"]:checked')?.value || "newbie";
       const name = document.getElementById("rec-name").value.trim();
+      const email = document.getElementById("rec-email").value.trim();
       const wa = document.getElementById("rec-wa").value.trim();
       const domicile = document.getElementById("rec-domicile").value.trim();
       const ig = document.getElementById("rec-ig").value.trim();
       const notes = document.getElementById("rec-notes").value.trim();
 
       const resBox = document.getElementById("rec-result");
-      if (!name || !wa || !domicile) {
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      if (!name || !emailValid || !wa || !domicile) {
         resBox.className = "rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-900 font-semibold";
-        resBox.textContent = "Mohon lengkapi Nama Lengkap, No. WhatsApp, dan Domisili.";
+        resBox.textContent = "Mohon lengkapi Nama Lengkap, Email Aktif yang valid, No. WhatsApp, dan Domisili.";
         resBox.classList.remove("hidden");
         return;
       }
 
+      const registrationId = generateRegistrationId(track);
+      let detailLines = [];
       let summaryText = "";
+
       if (track === "newbie") {
         const role = document.getElementById("newbie-role").value;
         const photoFile = document.getElementById("newbie-fullbody-photo").files[0]?.name || "(belum dipilih)";
+        detailLines = [
+          `ID Pendaftaran: ${registrationId}`,
+          `Jalur: Freelancer Newbie`,
+          `Nama: ${name}`,
+          `Email: ${email}`,
+          `WA: ${wa}`,
+          `Domisili: ${domicile}`,
+          `IG: ${ig || "-"}`,
+          `Posisi Diminati: ${role}`,
+          `File Foto Seluruh Badan: ${photoFile}`,
+          ...(notes ? [`Catatan: ${notes}`] : []),
+        ];
         summaryText =
-          `Halo Tim MANJAH, saya ingin mendaftar *Freelancer Newbie*:\n` +
-          `- Nama: ${name}\n- WA: ${wa}\n- Domisili: ${domicile}\n- IG: ${ig || "-"}\n` +
+          `Halo Tim MANJAH, saya ingin mendaftar *Freelancer Newbie* (ID: ${registrationId}):\n` +
+          `- Nama: ${name}\n- Email: ${email}\n- WA: ${wa}\n- Domisili: ${domicile}\n- IG: ${ig || "-"}\n` +
           `- Posisi Diminati: ${role}\n- File Foto Seluruh Badan: ${photoFile}\n` +
           (notes ? `- Catatan: ${notes}\n` : "");
       } else {
         const nik = document.getElementById("pro-nik").value.trim();
-        const email = document.getElementById("pro-email").value.trim();
         const role = document.getElementById("pro-role").value;
         const exp = document.getElementById("pro-exp-years").value.trim();
         const salary = document.getElementById("pro-salary").value.trim();
         const portfolio = document.getElementById("pro-portfolio").value.trim();
         const photoFile = document.getElementById("pro-photo").files[0]?.name || "(belum dipilih)";
 
-        if (!nik || !email || !exp || !salary || !portfolio) {
+        if (!nik || !exp || !salary || !portfolio) {
           resBox.className = "rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-900 font-semibold";
-          resBox.textContent = "Untuk Freelancer Pro, lengkapi NIK, Email, Pengalaman, Foto Bertugas, Portofolio, dan Ekspektasi Salary.";
+          resBox.textContent = "Untuk Freelancer Pro, lengkapi NIK, Pengalaman, Foto Bertugas, Portofolio, dan Ekspektasi Salary.";
           resBox.classList.remove("hidden");
           return;
         }
 
+        detailLines = [
+          `ID Pendaftaran: ${registrationId}`,
+          `Jalur: Freelancer Pro`,
+          `Nama: ${name} (NIK: ${nik})`,
+          `Email: ${email}`,
+          `WA: ${wa}`,
+          `Domisili: ${domicile}`,
+          `IG: ${ig || "-"}`,
+          `Posisi Utama: ${role}`,
+          `Pengalaman: ${exp}`,
+          `File Foto Bertugas: ${photoFile}`,
+          `Portofolio: ${portfolio}`,
+          `Ekspektasi Salary: ${salary}`,
+          ...(notes ? [`Catatan: ${notes}`] : []),
+        ];
         summaryText =
-          `Halo Tim MANJAH, saya ingin mendaftar *Freelancer Pro*:\n` +
-          `- Nama: ${name} (NIK: ${nik})\n- WA: ${wa} | Email: ${email}\n- Domisili: ${domicile}\n- IG: ${ig || "-"}\n` +
+          `Halo Tim MANJAH, saya ingin mendaftar *Freelancer Pro* (ID: ${registrationId}):\n` +
+          `- Nama: ${name} (NIK: ${nik})\n- Email: ${email} | WA: ${wa}\n- Domisili: ${domicile}\n- IG: ${ig || "-"}\n` +
           `- Posisi Utama: ${role}\n- Pengalaman: ${exp}\n- File Foto Bertugas: ${photoFile}\n` +
           `- Portofolio: ${portfolio}\n- Ekspektasi Salary: ${salary}\n` +
           (notes ? `- Catatan: ${notes}\n` : "");
       }
 
-      const waUrl = `https://wa.me/6282261568909?text=${encodeURIComponent(summaryText)}`;
-      resBox.className = "rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs sm:text-sm text-emerald-950 space-y-2";
+      const payload = {
+        registrationId,
+        track,
+        applicantEmail: email,
+        adminEmail: MANJAH_RECRUITMENT_EMAIL,
+        submittedAt: new Date().toISOString(),
+        bodyText: detailLines.join("\n"),
+      };
+
+      localStorage.setItem(`manjah_recruitment_${registrationId}`, JSON.stringify(payload));
+
+      let autoSent = false;
+      if (RECRUITMENT_EMAIL_ENDPOINT) {
+        try {
+          const resp = await fetch(RECRUITMENT_EMAIL_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          autoSent = resp.ok;
+        } catch (_) {
+          autoSent = false;
+        }
+      }
+
+      const subject = `[MANJAH Squad] Pendaftaran ${track.toUpperCase()} — ${registrationId}`;
+      const adminMailto = buildMailtoUrl(MANJAH_RECRUITMENT_EMAIL, subject, payload.bodyText);
+      const applicantMailto = buildMailtoUrl(
+        email,
+        `Konfirmasi ID Pendaftaran MANJAH Squad — ${registrationId}`,
+        `Halo ${name},\n\nTerima kasih telah mendaftar. ID Pendaftaran Anda: ${registrationId}\n\n${payload.bodyText}`
+      );
+      const waUrl = `https://wa.me/${MANJAH_WA_NUMBER}?text=${encodeURIComponent(summaryText)}`;
+
+      resBox.className = "rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs sm:text-sm text-emerald-950 space-y-2.5";
       resBox.innerHTML = `
-        <p class="font-extrabold">Aplikasi siap dikirim ke HR/PIC MANJAH.</p>
-        <p class="text-xs text-gray-600">Catatan: File foto/portofolio yang dipilih di browser perlu dilampirkan ulang di chat WhatsApp.</p>
-        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 text-xs">
-          Buka WhatsApp Sekarang ↗
-        </a>
+        <p class="font-extrabold">ID Pendaftaran Anda: <span class="font-mono underline">${registrationId}</span></p>
+        <p class="text-xs text-emerald-900">
+          ${
+            autoSent
+              ? `Formulir telah dikirim ke <strong>${MANJAH_RECRUITMENT_EMAIL}</strong> dan salinan ID dikirim ke <strong>${email}</strong>.`
+              : `Endpoint email otomatis belum terpasang di browser. Gunakan tombol di bawah untuk mengirim ke <strong>${MANJAH_RECRUITMENT_EMAIL}</strong>, membuka draft konfirmasi ke <strong>${email}</strong>, atau lanjut ke WhatsApp.`
+          }
+        </p>
+        <p class="text-xs text-gray-600">Catatan: File foto/portofolio yang dipilih di browser perlu dilampirkan ulang jika mengirim lewat email/WhatsApp.</p>
+        <div class="flex flex-wrap gap-2">
+          <a href="${adminMailto}" class="inline-flex items-center gap-1.5 rounded-xl bg-plum-950 hover:bg-plum-800 text-white font-bold px-3.5 py-2 text-xs">
+            Kirim ke MANJAH Email ↗
+          </a>
+          <a href="${applicantMailto}" class="inline-flex items-center gap-1.5 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-950 font-bold px-3.5 py-2 text-xs">
+            Salinan ID ke Email Saya ↗
+          </a>
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-2 text-xs">
+            Buka WhatsApp (${MANJAH_WA_NUMBER}) ↗
+          </a>
+        </div>
       `;
       resBox.classList.remove("hidden");
     });

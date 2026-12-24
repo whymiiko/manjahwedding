@@ -137,14 +137,14 @@
   </style>
 </head>
 <body
-  data-nav-mode="default"
+  data-nav-mode="landing"
   data-active-nav="crew"
   data-nav-transparent="true"
   class="bg-plum-50/45 text-ink font-sans antialiased selection:bg-plum-800 selection:text-white overflow-x-hidden pb-24 md:pb-8"
 >
   <div id="manjah-header-mount" class="relative z-40"></div>
 
-  <header class="relative min-h-[82vh] sm:min-h-[88vh] flex items-center overflow-hidden bg-plum-950 text-white">
+  <header data-hero-video-nav class="relative min-h-[82vh] sm:min-h-[88vh] flex items-center overflow-hidden bg-plum-950 text-white">
     <video
       id="hero-crew-video"
       class="crew-hero-video"
@@ -162,7 +162,7 @@
     <div class="absolute inset-0 bg-gradient-to-r from-plum-950/82 via-plum-950/48 to-plum-900/20"></div>
     <div class="absolute inset-0 bg-gradient-to-t from-plum-950/88 via-transparent to-plum-950/35"></div>
 
-    <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16">
+    <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-24 pb-16">
       <div class="grid lg:grid-cols-12 gap-8 items-end">
         <div class="lg:col-span-8 space-y-5">
           <div class="inline-flex items-center gap-2 rounded-full bg-white/12 border border-gold/45 px-4 py-1.5 text-xs font-bold text-gold backdrop-blur-sm">
@@ -226,13 +226,13 @@
           Tim Di Balik Layar • MANJAH Squad
         </p>
 
-        <div class="inline-flex items-center justify-center gap-2 flex-wrap">
+        <div class="flex flex-wrap items-center justify-center gap-2">
           <h2 class="font-serif text-3xl sm:text-4xl font-bold text-plum-950">
             Crew MANJAH Bulan Ini
           </h2>
 
-          <!-- Info Transparansi Freelancer Profesional (Icon i + Hover Tooltip) -->
-          <div class="relative inline-flex items-center group align-middle" data-tooltip-wrap>
+          <!-- Info Transparansi Freelancer Profesional (Responsif Mobile & Desktop) -->
+          <div class="relative inline-flex items-center group shrink-0" data-tooltip-wrap>
             <button
               type="button"
               aria-label="Catatan transparansi tim freelancer"
@@ -245,16 +245,26 @@
             <div
               id="transparency-tooltip"
               role="tooltip"
-              class="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 data-[open=true]:opacity-100 data-[open=true]:translate-y-0 data-[open=true]:pointer-events-auto transition-all duration-200 absolute top-full right-0 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 mt-2.5 z-30 w-72 sm:w-96 rounded-2xl bg-plum-950 text-plum-100 border border-gold/40 p-4 text-xs leading-relaxed text-left shadow-2xl"
+              class="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 data-[open=true]:opacity-100 data-[open=true]:translate-y-0 data-[open=true]:pointer-events-auto transition-all duration-200 fixed sm:absolute inset-x-4 sm:inset-x-auto top-24 sm:top-full sm:left-1/2 sm:-translate-x-1/2 sm:mt-2.5 z-50 sm:z-30 max-w-sm sm:w-96 mx-auto rounded-2xl bg-plum-950 text-plum-100 border border-gold/40 p-4 text-xs leading-relaxed text-left shadow-2xl"
             >
-              <p class="font-extrabold text-gold mb-1">Catatan Transparansi</p>
-              Tim belakang layar MANJAH bukan pegawai eksklusif satu pintu saja, melainkan <strong class="text-white">para freelancer profesional</strong> lintas spesialisasi yang terkurasi dan berpengalaman di dunia <em class="italic">wedding organizer</em>, bekerja dengan standar SOP &amp; Leader MANJAH.
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <p class="font-extrabold text-gold">Catatan Transparansi</p>
+                <button
+                  type="button"
+                  data-tooltip-close
+                  aria-label="Tutup catatan transparansi"
+                  class="sm:hidden text-plum-100/75 hover:text-white text-xs font-bold px-1"
+                >
+                  ✕
+                </button>
+              </div>
+              Tim belakang layar MANJAH bukan pegawai eksklusif satu pintu saja, melainkan <strong class="text-white">para freelancer profesional</strong> lintas spesialisasi yang terkurasi dan berpengalaman di dunia <em class="italic">wedding organizer</em>—bekerja dengan standar SOP &amp; Leader MANJAH.
             </div>
           </div>
         </div>
 
         <p class="text-sm sm:text-base text-plum-950/85 leading-relaxed">
-          Kenali lebih dekat wajah-wajah MANJAH yang siap menjaga setiap detail acara tetap tenang. <strong>Klik foto untuk memperbesar</strong> dan melihat detail wajah crew yang mendampingi hari bahagia Anda.
+          Kenali lebih dekat wajah-wajah hangat yang siap menjaga setiap detail acara tetap tenang—<strong>klik foto stiker untuk memperbesar</strong> dan melihat detail wajah crew yang mendampingi hari Anda.
         </p>
       </div>
 
@@ -386,27 +396,40 @@
   <script src="../assets/manjah-nav.js"></script>
 
   <script>
-    
     (function initTransparencyTooltip() {
-        const wrap = document.querySelector("[data-tooltip-wrap]");
-        if (!wrap) return;
-        const btn = wrap.querySelector("button");
-        const tip = wrap.querySelector("#transparency-tooltip");
+      const wrap = document.querySelector("[data-tooltip-wrap]");
+      if (!wrap) return;
+      const btn = wrap.querySelector("button");
+      const tip = wrap.querySelector("#transparency-tooltip");
+      const closeBtn = wrap.querySelector("[data-tooltip-close]");
 
-        btn?.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const isOpen = tip?.dataset.open === "true";
-            if (tip) tip.dataset.open = String(!isOpen);
-            btn.setAttribute("aria-expanded", String(!isOpen));
-        });
+      const setOpen = (open) => {
+        if (!tip) return;
+        tip.dataset.open = String(open);
+        btn?.setAttribute("aria-expanded", String(open));
+      };
 
-        document.addEventListener("click", (e) => {
-            if (!wrap.contains(e.target) && tip) {
-            tip.dataset.open = "false";
-            btn?.setAttribute("aria-expanded", "false");
-            }
-        });
-        })();
+      btn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = tip?.dataset.open === "true";
+        setOpen(!isOpen);
+      });
+
+      closeBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setOpen(false);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) {
+          setOpen(false);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") setOpen(false);
+      });
+    })();
 
     (function fixCrewNavPaths() {
       const mounts = [
