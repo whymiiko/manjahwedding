@@ -72,39 +72,6 @@
     <span id="toast-message">Berhasil diperbarui.</span>
   </div>
 
-  <!-- Guard Overlay: Muncul jika kode booking tidak ada / kadaluarsa -->
-  <div
-    id="booking-guard-modal"
-    class="fixed inset-0 z-[105] hidden bg-plum-950/85 backdrop-blur-sm p-4 flex items-center justify-center"
-  >
-    <div class="w-full max-w-md rounded-3xl bg-white p-6 sm:p-7 shadow-2xl space-y-4 text-center">
-      <div class="mx-auto h-12 w-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl font-extrabold">
-        !
-      </div>
-      <div class="space-y-1.5">
-        <h2 class="font-serif text-2xl font-bold text-plum-950">Kode Booking Aktif Diperlukan</h2>
-        <p id="guard-reason-text" class="text-xs sm:text-sm text-gray-600 leading-relaxed">
-          Untuk mengajukan janji temu, Anda harus memiliki Kode Booking aktif dari Formulir MANJAH.
-        </p>
-      </div>
-      <div class="grid sm:grid-cols-2 gap-2.5 pt-2">
-        <a
-          id="guard-btn-cek-kode"
-          href="../cek-kode/index.html"
-          class="rounded-2xl bg-plum-950 hover:bg-plum-800 text-gold font-extrabold text-xs py-3 px-4 transition-colors"
-        >
-          Buka Cek Kode
-        </a>
-        <a
-          href="../form-manjah/index.html"
-          class="rounded-2xl border border-plum-200 bg-white hover:bg-plum-50 text-plum-950 font-extrabold text-xs py-3 px-4 transition-colors"
-        >
-          Isi Form MANJAH
-        </a>
-      </div>
-    </div>
-  </div>
-
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
     <!-- Hero Strip -->
     <section class="rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-6 sm:p-8 shadow-plum">
@@ -142,7 +109,7 @@
             </button>
           </div>
           <div id="booking-status-pill" class="text-xs text-plum-100/85">
-            Memeriksa status kode booking...
+            Belum ada kode booking aktif dimuat.
           </div>
         </div>
       </div>
@@ -255,6 +222,42 @@
           </p>
         </div>
 
+        <!-- Gate Lokal di Card Form (tanpa menutup kalender & tanpa auto-redirect) -->
+        <div id="form-booking-gate" class="rounded-2xl border-2 border-amber-300 bg-amber-50/90 p-4 space-y-3">
+          <div class="flex items-start gap-2.5">
+            <span class="inline-flex h-6 w-6 rounded-full bg-amber-200 text-amber-950 font-extrabold text-xs items-center justify-center shrink-0 mt-0.5">!</span>
+            <div class="space-y-1">
+              <p class="text-xs font-extrabold text-amber-950">Pengecekan Kode Booking Diperlukan</p>
+              <p id="form-gate-reason" class="text-xs text-amber-900/90 leading-relaxed">
+                Anda tetap bisa melihat kalender. Untuk membuka dan mengisi form janji temu, verifikasi kode booking aktif terlebih dahulu.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button
+              id="btn-verify-inline-code"
+              type="button"
+              class="rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold px-3.5 py-2 transition-colors"
+            >
+              Verifikasi Kode di Atas
+            </button>
+            <a
+              id="gate-link-cek-kode"
+              href="../cek-kode/index.html"
+              class="rounded-xl bg-plum-950 hover:bg-plum-800 text-gold text-xs font-extrabold px-3.5 py-2 transition-colors"
+            >
+              Buka Cek Kode
+            </a>
+            <a
+              href="../form-manjah/index.html"
+              class="rounded-xl border border-plum-200 bg-white hover:bg-plum-50 text-plum-950 text-xs font-extrabold px-3.5 py-2 transition-colors"
+            >
+              Isi Form MANJAH
+            </a>
+          </div>
+        </div>
+
         <!-- Banner Mode Reschedule -->
         <div id="reschedule-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-950 flex items-center justify-between gap-3">
           <div>
@@ -266,7 +269,7 @@
           </a>
         </div>
 
-        <form id="appointment-form" class="space-y-4" novalidate>
+        <form id="appointment-form" class="space-y-4 opacity-50 pointer-events-none select-none transition-opacity" novalidate>
           <!-- Kategori -->
           <div>
             <label for="appt-category" class="block text-xs font-bold text-plum-950 mb-1">
@@ -1040,7 +1043,6 @@
       }
     });
 
-    // Sync UI Kategori & Mode + Validasi Ketat (termasuk Guard Kode Aktif)
     function getActiveMode() {
       const cat = document.getElementById("appt-category").value;
       if (cat === "Technical Meeting") return "Offline";
@@ -1069,8 +1071,31 @@
       onlineWrap.classList.toggle("hidden", isOffline);
       offlineWrap.classList.toggle("hidden", !isOffline);
 
-      if (isOffline) initApptMapIfNeeded();
+      if (isOffline && hasValidActiveBooking) initApptMapIfNeeded();
       validateAppointmentForm();
+    }
+
+    function setFormGateLock(locked, reasonText, codeForLink = "") {
+      const gateEl = document.getElementById("form-booking-gate");
+      const reasonEl = document.getElementById("form-gate-reason");
+      const cekLink = document.getElementById("gate-link-cek-kode");
+      const formEl = document.getElementById("appointment-form");
+
+      if (cekLink) {
+        cekLink.href = codeForLink
+          ? `../cek-kode/index.html#kode=${encodeURIComponent(codeForLink)}`
+          : "../cek-kode/index.html";
+      }
+
+      if (locked) {
+        gateEl.classList.remove("hidden");
+        if (reasonText) reasonEl.textContent = reasonText;
+        formEl.classList.add("opacity-50", "pointer-events-none", "select-none");
+      } else {
+        gateEl.classList.add("hidden");
+        formEl.classList.remove("opacity-50", "pointer-events-none", "select-none");
+        if (getActiveMode() === "Offline") initApptMapIfNeeded();
+      }
     }
 
     function validateAppointmentForm() {
@@ -1100,7 +1125,7 @@
       btn.disabled = !isValid;
 
       if (!hasValidActiveBooking) {
-        hint.textContent = "Kode booking aktif diperlukan. Silakan cek kode atau isi Form MANJAH terlebih dahulu.";
+        hint.textContent = "Verifikasi kode booking aktif di panel atas untuk membuka form.";
         hint.classList.remove("hidden");
       } else {
         hint.textContent = "Lengkapi semua kolom wajib (*) untuk mengaktifkan tombol Simpan ID & WA.";
@@ -1109,53 +1134,43 @@
       return isValid;
     }
 
-    // Guard & Load Booking Aktif
-    function triggerBookingGuard(reason, redirectUrl) {
+    function markBookingLocked(reason, codeForLink = "") {
       hasValidActiveBooking = false;
       activeBookingCode = "";
       try { sessionStorage.removeItem(STORE_ACTIVE_CODE_KEY); } catch (_) {}
 
       document.getElementById("booking-summary-card").classList.add("hidden");
       document.getElementById("booking-status-pill").textContent = reason;
-      document.getElementById("guard-reason-text").textContent = reason;
-      document.getElementById("booking-guard-modal").classList.remove("hidden");
+      setFormGateLock(true, reason, codeForLink);
       validateAppointmentForm();
-
-      if (redirectUrl) {
-        setTimeout(() => {
-          window.location.href = redirectUrl;
-        }, 2500);
-      }
     }
 
-    function loadBookingByCode(code) {
+    function loadBookingByCode(code, { silentWhenEmpty = false } = {}) {
       const clean = String(code || "").trim().toUpperCase();
       if (!clean) {
-        triggerBookingGuard(
-          "Belum ada kode booking aktif. Anda akan diarahkan ke Formulir MANJAH.",
-          "../form-manjah/index.html"
-        );
+        const msg = silentWhenEmpty
+          ? "Belum ada kode booking aktif. Kalender tetap bisa dilihat; verifikasi kode untuk mengisi form."
+          : "Masukkan kode booking terlebih dahulu, lalu klik Cek Kode / Verifikasi.";
+        markBookingLocked(msg, "");
         return false;
       }
 
       try {
         const db = JSON.parse(localStorage.getItem(STORE_BOOKINGS_KEY) || "{}");
         const record = db[clean];
-        const card = document.getElementById("booking-summary-card");
-        const pill = document.getElementById("booking-status-pill");
 
         if (!record) {
-          triggerBookingGuard(
-            `Kode ${clean} tidak ditemukan. Silakan cek kode atau isi Formulir MANJAH kembali.`,
-            `../cek-kode/index.html#kode=${encodeURIComponent(clean)}`
+          markBookingLocked(
+            `Kode ${clean} tidak ditemukan. Klik Buka Cek Kode atau Isi Form MANJAH.`,
+            clean
           );
           return false;
         }
 
         if (isBookingExpired(record)) {
-          triggerBookingGuard(
-            `Kode ${clean} sudah kadaluarsa (> 7 hari). Silakan periksa di halaman Cek Kode atau isi Formulir MANJAH baru.`,
-            `../cek-kode/index.html#kode=${encodeURIComponent(clean)}`
+          markBookingLocked(
+            `Kode ${clean} sudah kadaluarsa (> 7 hari). Klik Buka Cek Kode atau Isi Form MANJAH.`,
+            clean
           );
           return false;
         }
@@ -1164,7 +1179,7 @@
         hasValidActiveBooking = true;
         try { sessionStorage.setItem(STORE_ACTIVE_CODE_KEY, clean); } catch (_) {}
 
-        document.getElementById("booking-guard-modal").classList.add("hidden");
+        setFormGateLock(false, "", clean);
         document.getElementById("booking-code-input").value = clean;
         document.getElementById("summary-code").textContent = clean;
         document.getElementById("btn-edit-booking-form").href = `../form-manjah/index.html#kode=${encodeURIComponent(clean)}`;
@@ -1188,8 +1203,8 @@
               .join("")
           : `<p class="text-xs text-gray-500">Data tersimpan untuk kode ${escapeHtml(clean)}.</p>`;
 
-        card.classList.remove("hidden");
-        pill.textContent = `Kode aktif: ${clean} (terverifikasi).`;
+        document.getElementById("booking-summary-card").classList.remove("hidden");
+        document.getElementById("booking-status-pill").textContent = `Kode aktif: ${clean} (terverifikasi).`;
 
         const receiver = record.bookingReceiver || {};
         const couple =
@@ -1209,12 +1224,11 @@
         validateAppointmentForm();
         return true;
       } catch (_) {
-        triggerBookingGuard("Gagal membaca data kode booking.", "../cek-kode/index.html");
+        markBookingLocked("Gagal membaca data kode booking. Klik Buka Cek Kode.", clean);
         return false;
       }
     }
 
-    // Muat Mode Reschedule (?reschedule=APT-...)
     function hydrateRescheduleMode() {
       if (!rescheduleId) return;
       const target = getUserAppointments().find((a) => a.id === rescheduleId);
@@ -1362,10 +1376,20 @@
         : "../cek-kode/index.html";
     });
 
+    // Verifikasi kode langsung di halaman ini (tanpa auto-redirect)
+    document.getElementById("btn-verify-inline-code").addEventListener("click", () => {
+      const code = document.getElementById("booking-code-input").value.trim().toUpperCase();
+      if (loadBookingByCode(code, { silentWhenEmpty: false })) {
+        hydrateRescheduleMode();
+        renderMyAppointments();
+        showToast(`Kode ${code} aktif. Form janji temu terbuka.`);
+      }
+    });
+
     document.getElementById("appointment-form").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!hasValidActiveBooking) {
-        triggerBookingGuard("Kode booking aktif diperlukan sebelum mengajukan janji temu.", "../cek-kode/index.html");
+        markBookingLocked("Verifikasi kode booking aktif terlebih dahulu sebelum mengajukan janji temu.", "");
         return;
       }
       if (!validateAppointmentForm()) return;
@@ -1492,7 +1516,7 @@
       showToast("Janji temu disetujui (demo) dan tampil di kalender.");
     });
 
-    // Init + Guard Wajib Kode Booking Aktif
+    // Init: Kalender selalu terbuka; form dikunci sampai kode booking terverifikasi
     syncCategoryModeUI();
 
     const hashMatch = window.location.hash.match(/kode=([A-Z0-9-]+)/i);
@@ -1500,7 +1524,11 @@
     const sessionCode = sessionStorage.getItem(STORE_ACTIVE_CODE_KEY);
     const initialCode = ((hashMatch && hashMatch[1]) || queryCode || sessionCode || "").toUpperCase();
 
-    const ok = loadBookingByCode(initialCode);
+    if (initialCode) {
+      document.getElementById("booking-code-input").value = initialCode;
+    }
+
+    const ok = loadBookingByCode(initialCode, { silentWhenEmpty: true });
     if (ok) {
       hydrateRescheduleMode();
     }

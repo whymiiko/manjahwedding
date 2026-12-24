@@ -4,18 +4,38 @@
   if (!headerMount && !bottomMount) return;
 
   const pathname = window.location.pathname.replace(/\\/g, "/");
-  const isSubfolder = /\/(form-manjah|vendor-profiling|appointment|cek-kode)\//i.test(pathname);
-  const rootPrefix = isSubfolder ? "../" : "";
+  const scriptEl =
+    document.currentScript ||
+    document.querySelector('script[src*="manjah-nav.js"]');
+
+  function getProjectRootUrl() {
+    if (scriptEl && scriptEl.src) {
+      try {
+        const scriptUrl = new URL(scriptEl.src, window.location.href);
+        return new URL("../", scriptUrl);
+      } catch (_) {}
+    }
+    const isSubfolder = /\/(form-manjah|vendor-profiling|appointment|cek-kode)\//i.test(pathname);
+    return new URL(isSubfolder ? "../" : "./", window.location.href);
+  }
+
+  function resolveFromRoot(relPath) {
+    const cleanRel = String(relPath || "").replace(/^\/+/, "");
+    return new URL(cleanRel, getProjectRootUrl()).href;
+  }
+
+  const rootUrlObj = getProjectRootUrl();
+  const currentDirUrlObj = new URL("./", window.location.href);
+  const rootPrefix = rootUrlObj.href === currentDirUrlObj.href ? "" : "../";
 
   const isFileProtocol = window.location.protocol === "file:";
   const formHref = isFileProtocol
-    ? "file:///E:/manjahwedding.com/form-manjah/index.html"
+    ? resolveFromRoot("form-manjah/index.html")
     : `${rootPrefix}form-manjah/index.html`;
 
   const mode = document.body.dataset.navMode || "default"; // "landing" | "form" | "default"
   const activeNav = document.body.dataset.activeNav || "";
 
-  // Struktur menu desktop bergaya dropdown seperti referensi
   const navTree = [
     {
       key: "layanan",
@@ -47,9 +67,9 @@
       href: formHref,
       isForm: true,
     },
-    { 
-      key: "janji", 
-      label: "Janji Temu", 
+    {
+      key: "janji",
+      label: "Janji Temu",
       href: `${rootPrefix}appointment/index.html`,
     },
     {
@@ -163,7 +183,6 @@
       </header>
     `;
 
-    // Interaksi dropdown desktop (klik, klik di luar, Esc, dan sinkronisasi mode paket di index.html)
     const dropdowns = Array.from(headerMount.querySelectorAll("[data-nav-dropdown]"));
     const closeAllDropdowns = (exceptEl = null) => {
       dropdowns.forEach((dd) => {
@@ -212,18 +231,6 @@
     });
   }
 
-  // // Bottom Nav Mobile tetap standar 6-grid seperti yang sudah ada
-  // if (bottomMount) {
-  //   const mobileItems = [
-  //     { key: "layanan", label: "Layanan", href: `${rootPrefix}index.html#layanan`, icon: `<path d="M4 6h16M4 12h16M4 18h10"/>` },
-  //     { key: "paket", label: "Paket", href: `${rootPrefix}index.html#paket`, icon: `<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 16l9 5 9-5"/>` },
-  //     { key: "kalkulator", label: "Kalkulator", href: `${rootPrefix}index.html#kalkulator`, icon: `<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4M14 14h2"/>` },
-  //     { key: "vendor", label: "Vendor", href: `${rootPrefix}vendor-profiling/index.html`, icon: `<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/>` },
-  //     { key: "formulir", label: "Formulir", href: formHref, icon: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>`, isForm: true },
-  //     { key: "kontak", label: "Kontak", href: `${rootPrefix}index.html#kontak`, icon: `<path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>` },
-  //   ];
-
-  // Bottom Nav Mobile tetap standar 6-grid seperti yang sudah ada
   if (bottomMount) {
     const mobileItems = [
       { key: "paket", label: "Paket", href: `${rootPrefix}index.html#paket`, icon: `<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 16l9 5 9-5"/>` },
@@ -263,10 +270,28 @@
 
   document.dispatchEvent(new CustomEvent("manjah:nav-ready"));
 
-  document.addEventListener("click", (e) => {
-  const btn = e.target.closest("#open-lookup-btn");
-  if (!btn) return;
-  e.preventDefault();
-  window.location.href = `${rootPrefix}cek-kode/index.html`;
-  });
+  document.addEventListener(
+    "click",
+    (e) => {
+      const btn = e.target.closest("#open-lookup-btn");
+      if (!btn) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      const targetUrl = new URL(resolveFromRoot("cek-kode/index.html"));
+      const code =
+        (document.getElementById("booking-code-input")?.value || "")
+          .trim()
+          .toUpperCase() ||
+        (sessionStorage.getItem("manjah_active_booking_code") || "")
+          .trim()
+          .toUpperCase();
+
+      if (code) {
+        targetUrl.hash = `kode=${encodeURIComponent(code)}`;
+      }
+      window.location.href = targetUrl.href;
+    },
+    true
+  );
 })();
