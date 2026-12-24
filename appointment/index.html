@@ -138,8 +138,8 @@
 
           <!-- Legenda -->
           <div class="flex flex-wrap gap-3 text-xs font-semibold">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-plum-100 text-plum-900 px-3 py-1">
-              <span class="h-2 w-2 rounded-full bg-plum-800"></span> Wedding
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-100 text-rose-900 px-3 py-1">
+              <span class="h-2 w-2 rounded-full bg-rose-600"></span> Wedding
             </span>
             <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 text-amber-900 px-3 py-1">
               <span class="h-2 w-2 rounded-full bg-amber-600"></span> Pra TM
@@ -147,8 +147,11 @@
             <span class="inline-flex items-center gap-1.5 rounded-full bg-sky-100 text-sky-900 px-3 py-1">
               <span class="h-2 w-2 rounded-full bg-sky-600"></span> Technical Meeting
             </span>
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-900 px-3 py-1">
-              <span class="h-2 w-2 rounded-full bg-emerald-600"></span> Janji Temu Disetujui / Lainnya
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-purple-100 text-purple-900 px-3 py-1">
+              <span class="h-2 w-2 rounded-full bg-purple-600"></span> Agenda Lainnya
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1">
+              <span class="h-2 w-2 rounded-full bg-emerald-500"></span> Kosong
             </span>
           </div>
 
@@ -735,7 +738,7 @@
     let selectedDateKey = toDateKey(today);
 
     function badgeClassForCategory(cat) {
-      if (cat === "Wedding") return "bg-plum-100 text-plum-900 border-plum-200";
+      if (cat === "Wedding") return "bg-rose-100 text-rose-900 border-rose-200";
       if (cat === "Pra Technical Meeting") return "bg-amber-100 text-amber-900 border-amber-200";
       if (cat === "Technical Meeting") return "bg-sky-100 text-sky-900 border-sky-200";
       return "bg-emerald-100 text-emerald-900 border-emerald-200";
@@ -781,7 +784,7 @@
           >
             <div class="flex items-center justify-between w-full">
               <span class="text-xs font-extrabold ${isToday && !isSelected ? "text-plum-800 underline" : ""}">${day}</span>
-              ${dayEvents.length === 0 ? `<span class="text-[9px] font-bold ${isSelected ? "text-gold" : "text-emerald-700"}">Avail</span>` : ""}
+              ${dayEvents.length === 0 ? `<span class="h-2 w-2 rounded-full bg-emerald-500 shrink-0" title="Masih kosong" aria-label="Masih kosong"></span>` : ""}
             </div>
             <div class="space-y-1 w-full mt-1">
               ${dayEvents
