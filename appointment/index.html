@@ -11,6 +11,16 @@
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
+  <!-- Leaflet Map (untuk pilih lokasi pertemuan offline) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
   <script>
     tailwind.config = {
       theme: {
@@ -105,7 +115,7 @@
       </div>
     </section>
 
-    <!-- Ringkasan Booking Tersimpan (Muncul jika kode booking aktif ditemukan) -->
+    <!-- Ringkasan Booking Tersimpan -->
     <section id="booking-summary-card" class="hidden rounded-3xl bg-white border-2 border-plum-800/20 shadow-card p-6 sm:p-8 space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-plum-100 pb-4">
         <div>
@@ -208,11 +218,12 @@
           <p class="text-xs font-extrabold uppercase tracking-widest text-plum-800">Pengajuan Jadwal</p>
           <h2 class="font-serif text-2xl font-bold text-plum-950">Card Janji Temu</h2>
           <p class="text-xs text-gray-600 mt-1">
-            Setelah disetujui tim admin MANJAH, jadwal akan tampil di kalender publik.
+            Lengkapi semua kolom bertanda <span class="text-rose-600 font-bold">*</span> untuk mengaktifkan tombol <strong>Simpan ID &amp; WA</strong>.
           </p>
         </div>
 
-        <form id="appointment-form" class="space-y-4">
+        <form id="appointment-form" class="space-y-4" novalidate>
+          <!-- Kategori -->
           <div>
             <label for="appt-category" class="block text-xs font-bold text-plum-950 mb-1">
               Kategori Janji Temu <span class="text-rose-600">*</span>
@@ -225,6 +236,20 @@
             </select>
           </div>
 
+          <!-- Kolom Nama Kegiatan (Muncul saat pilih Kegiatan Lainnya) -->
+          <div id="appt-custom-activity-wrap" class="hidden">
+            <label for="appt-custom-activity" class="block text-xs font-bold text-plum-950 mb-1">
+              Nama Kegiatan <span class="text-rose-600">*</span>
+            </label>
+            <input
+              id="appt-custom-activity"
+              type="text"
+              placeholder="Contoh: Survey Venue / Food Tasting / Fitting Busana"
+              class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800"
+            />
+          </div>
+
+          <!-- Tanggal & Jam -->
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
               <label for="appt-date" class="block text-xs font-bold text-plum-950 mb-1">
@@ -246,6 +271,7 @@
             </div>
           </div>
 
+          <!-- Mode Pertemuan -->
           <div id="appt-mode-wrap">
             <label class="block text-xs font-bold text-plum-950 mb-1.5">
               Mode Pertemuan <span class="text-rose-600">*</span>
@@ -262,51 +288,170 @@
             </div>
           </div>
 
-          <div id="appt-location-wrap">
-            <label id="appt-location-label" for="appt-location" class="block text-xs font-bold text-plum-950 mb-1">
-              Link Meeting / Platform <span class="text-rose-600">*</span>
+          <!-- Lokasi Online -->
+          <div id="appt-online-wrap">
+            <label for="appt-online-link" class="block text-xs font-bold text-plum-950 mb-1">
+              Link Meeting / Platform Online <span class="text-rose-600">*</span>
             </label>
             <input
-              id="appt-location"
+              id="appt-online-link"
               type="text"
-              required
-              placeholder="Contoh: Google Meet / Zoom atau Nama Gedung & Alamat"
+              placeholder="Contoh: Google Meet / Zoom (atau tulis: Minta link dari MANJAH)"
               class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800"
             />
           </div>
 
-          <div class="grid sm:grid-cols-2 gap-3">
+          <!-- Lokasi Offline (Peta + GMap seperti bagian Gedung) -->
+          <div id="appt-offline-wrap" class="hidden rounded-2xl border border-plum-200 bg-plum-50/40 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-plum-900">
+                Lokasi Pertemuan Offline <span class="text-rose-600">*</span>
+              </p>
+              <a
+                id="appt-gmaps-preview"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hidden text-[11px] font-bold text-plum-800 underline"
+              >
+                Buka di Google Maps ↗
+              </a>
+            </div>
+
+            <!-- Search Lokasi di Peta -->
+            <div class="flex gap-2">
+              <input
+                id="appt-map-search"
+                type="text"
+                placeholder="Cari gedung / kafe / alamat di peta..."
+                class="flex-1 rounded-xl border border-plum-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-plum-800"
+              />
+              <button
+                id="btn-appt-map-search"
+                type="button"
+                class="rounded-xl bg-plum-950 hover:bg-plum-800 text-white text-xs font-bold px-3.5 py-2 transition-colors shrink-0"
+              >
+                Cari Peta
+              </button>
+            </div>
+
+            <!-- Container Peta Leaflet -->
+            <div id="appt-leaflet-map" class="w-full h-48 rounded-xl border border-plum-200 overflow-hidden z-10"></div>
+            <p id="appt-map-coords" class="text-[11px] text-gray-500">
+              Klik pada peta atau cari nama tempat untuk menandai pin lokasi.
+            </p>
+
+            <!-- Nama Lokasi & Alamat -->
+            <div>
+              <label for="appt-location-name" class="block text-xs font-bold text-plum-950 mb-1">
+                Nama Gedung / Tempat <span class="text-rose-600">*</span>
+              </label>
+              <input
+                id="appt-location-name"
+                type="text"
+                placeholder="Contoh: Balai Kartini / Kantor MANJAH"
+                class="w-full rounded-xl border border-plum-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800"
+              />
+            </div>
+
+            <div>
+              <label for="appt-location-address" class="block text-xs font-bold text-plum-950 mb-1">
+                Alamat Lengkap <span class="text-rose-600">*</span>
+              </label>
+              <textarea
+                id="appt-location-address"
+                rows="2"
+                placeholder="Alamat otomatis terisi dari pin peta atau ketik manual"
+                class="w-full rounded-xl border border-plum-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-plum-800"
+              ></textarea>
+            </div>
+
+            <div>
+              <label for="appt-gmaps-url" class="block text-xs font-bold text-plum-950 mb-1">
+                Link Google Maps (Opsional / Otomatis dari Pin)
+              </label>
+              <input
+                id="appt-gmaps-url"
+                type="url"
+                placeholder="https://maps.google.com/..."
+                class="w-full rounded-xl border border-plum-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-plum-800"
+              />
+            </div>
+          </div>
+
+          <!-- Card Data Penerima Kode Booking (Nama, WA, Email) -->
+          <div class="rounded-2xl border border-plum-200 bg-plum-50/50 p-4 space-y-3">
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider text-plum-900">Data Penerima Kode Booking</p>
+              <p class="text-[11px] text-gray-500">Digunakan untuk konfirmasi jadwal &amp; pengiriman ID Janji Temu.</p>
+            </div>
+
             <div>
               <label for="appt-name" class="block text-xs font-bold text-plum-950 mb-1">
                 Nama Klien / Pasangan <span class="text-rose-600">*</span>
               </label>
-              <input id="appt-name" type="text" required placeholder="Contoh: Nina & Boy" class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800" />
+              <input
+                id="appt-name"
+                type="text"
+                required
+                placeholder="Contoh: Nina & Boy"
+                class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800"
+              />
             </div>
-            <div>
-              <label for="appt-phone" class="block text-xs font-bold text-plum-950 mb-1">
-                No. WhatsApp <span class="text-rose-600">*</span>
-              </label>
-              <input id="appt-phone" type="tel" required placeholder="0812xxxxxxxx" class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800" />
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="appt-phone" class="block text-xs font-bold text-plum-950 mb-1">
+                  No. WhatsApp <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  id="appt-phone"
+                  type="tel"
+                  required
+                  placeholder="0812xxxxxxxx"
+                  class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800"
+                />
+              </div>
+              <div>
+                <label for="appt-email" class="block text-xs font-bold text-plum-950 mb-1">
+                  Email Aktif <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  id="appt-email"
+                  type="email"
+                  required
+                  placeholder="nama@email.com"
+                  class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800"
+                />
+              </div>
             </div>
           </div>
 
+          <!-- Catatan -->
           <div>
             <label for="appt-notes" class="block text-xs font-bold text-plum-950 mb-1">
               Catatan / Agenda Tambahan
             </label>
-            <textarea id="appt-notes" rows="3" placeholder="Vendor yang ingin dibahas, jumlah keluarga hadir, dll." class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800"></textarea>
+            <textarea id="appt-notes" rows="2" placeholder="Vendor yang ingin dibahas, jumlah keluarga hadir, dll." class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800"></textarea>
           </div>
 
-          <button
-            id="btn-submit-appt"
-            type="submit"
-            class="w-full rounded-2xl bg-plum-950 hover:bg-plum-800 text-white font-extrabold text-sm py-3.5 transition-colors shadow-lg"
-          >
-            Ajukan Janji Temu via WhatsApp ↗
-          </button>
+          <!-- Tombol Simpan ID & WA (Locked sampai valid) -->
+          <div class="space-y-1.5">
+            <button
+              id="btn-submit-appt"
+              type="submit"
+              disabled
+              class="w-full rounded-2xl bg-plum-950 hover:bg-plum-800 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-extrabold text-sm py-3.5 transition-colors shadow-lg"
+            >
+              Simpan ID &amp; WA ↗
+            </button>
+            <p id="form-validation-hint" class="text-[11px] text-center text-rose-600 font-medium">
+              Lengkapi semua kolom wajib (*) untuk mengaktifkan tombol Simpan ID &amp; WA.
+            </p>
+          </div>
         </form>
 
-        <!-- Riwayat Pengajuan User (Lokal + Simulasi Persetujuan Admin) -->
+        <!-- Riwayat Pengajuan User -->
         <div class="pt-4 border-t border-plum-100 space-y-2.5">
           <div class="flex items-center justify-between">
             <p class="text-xs font-extrabold uppercase tracking-wider text-plum-800">Pengajuan Anda (Lokal)</p>
@@ -337,8 +482,12 @@
   <div id="wa-picker-modal" class="fixed inset-0 z-[96] hidden bg-plum-950/75 backdrop-blur-sm p-4 flex items-center justify-center">
     <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-serif text-xl font-bold text-plum-950">Kirim Pengajuan ke Tim MANJAH</h3>
+        <h3 class="font-serif text-xl font-bold text-plum-950">ID Tersimpan — Pilih PIC WhatsApp</h3>
         <button id="close-wa-modal" type="button" class="h-8 w-8 rounded-full bg-plum-50 text-plum-950 font-bold">✕</button>
+      </div>
+      <div class="rounded-2xl bg-plum-50 border border-plum-200 px-4 py-2.5 text-xs flex items-center justify-between">
+        <span class="text-plum-900 font-semibold">ID Janji Temu:</span>
+        <span id="saved-appt-id-badge" class="font-mono font-extrabold text-plum-950">-</span>
       </div>
       <p class="text-xs text-gray-600">
         Pengajuan tersimpan dengan status <strong>Menunggu Persetujuan Admin</strong>. Pilih PIC WhatsApp untuk konfirmasi:
@@ -356,12 +505,56 @@
     </div>
   </div>
 
-  <div 
-    id="manjah-bottom-nav-mount">
-  </div>
+  <!-- Bottom Nav Mount -->
+  <div id="manjah-bottom-nav-mount"></div>
 
   <!-- Shared Nav Script -->
   <script src="../assets/manjah-nav.js"></script>
+
+  <!-- Auto-fix path logo & link nav di subfolder appointment (aman walau manjah-nav.js belum diupdate) -->
+  <script>
+    (function fixAppointmentNavPaths() {
+      const containers = [
+        document.getElementById("manjah-header-mount"),
+        document.getElementById("manjah-bottom-nav-mount"),
+      ].filter(Boolean);
+
+      containers.forEach((root) => {
+        root.querySelectorAll("img").forEach((img) => {
+          const src = img.getAttribute("src") || "";
+          if (src && !src.startsWith("../") && !src.startsWith("http") && !src.startsWith("/") && !src.startsWith("data:")) {
+            img.setAttribute("src", `../${src}`);
+            img.style.display = "";
+          }
+        });
+        root.querySelectorAll("a[href]").forEach((a) => {
+          const href = a.getAttribute("href") || "";
+          if (
+            href &&
+            !href.startsWith("../") &&
+            !href.startsWith("http") &&
+            !href.startsWith("#") &&
+            !href.startsWith("file:") &&
+            !href.startsWith("mailto:") &&
+            !href.startsWith("tel:")
+          ) {
+            a.setAttribute("href", `../${href}`);
+          }
+        });
+      });
+
+      // Hubungkan tombol "Buka ID Booking" di header ke input kode booking di halaman ini
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("#open-lookup-btn")) {
+          const input = document.getElementById("booking-code-input");
+          if (input) {
+            input.scrollIntoView({ behavior: "smooth", block: "center" });
+            setTimeout(() => input.focus(), 300);
+          }
+        }
+      });
+    })();
+  </script>
 
   <script>
     const STORE_BOOKINGS_KEY = "manjah_bookings_v1";
@@ -386,7 +579,7 @@
         venueName: "Balai Kartini — Ruang Mawar",
         address: "Jl. Gatot Subroto Kav. 37, Kuningan, Jakarta Selatan",
         gmapsUrl: "https://maps.google.com/?q=Balai+Kartini+Jakarta+Selatan",
-        vendors: ["MANJAH WO (Full Crew)", "Rasa Catering", "Lentera Dekorasi", " Cahaya Foto & Film", "Harmoni MC"],
+        vendors: ["MANJAH WO (Full Crew)", "Rasa Catering", "Lentera Dekorasi", "Cahaya Foto & Film", "Harmoni MC"],
         status: "approved",
       },
       {
@@ -470,11 +663,14 @@
         .map((a) => ({
           id: a.id,
           category: a.category,
-          title: `${a.category} — ${a.clientName}`,
+          title: `${a.customActivity || a.category} — ${a.clientName}`,
           date: a.date,
           timeSlot: a.timeSlot,
           mode: a.mode,
-          location: a.location,
+          venueName: a.locationName || "",
+          address: a.locationAddress || "",
+          location: a.locationSummary || a.location || "",
+          gmapsUrl: a.gmapsUrl || "",
           notes: a.notes,
           bookingCode: a.bookingCode || "",
           status: "approved",
@@ -634,6 +830,7 @@
       }
 
       document.getElementById("appt-date").value = selectedDateKey;
+      validateAppointmentForm();
     }
 
     function openEventModal(eventId) {
@@ -669,7 +866,9 @@
               isOnline
                 ? `<p class="text-xs text-amber-950">Keterangan: <strong>Online</strong></p>
                    ${ev.meetingLink ? `<a href="${escapeHtml(ev.meetingLink)}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs font-bold text-plum-950 underline">Link Meeting ↗</a>` : ""}`
-                : `<p class="text-xs text-amber-950">Lokasi: <strong>${escapeHtml(ev.location || ev.address || "-")}</strong></p>`
+                : `<p class="text-xs text-amber-950">Lokasi: <strong>${escapeHtml(ev.venueName || ev.location || "-")}</strong></p>
+                   ${ev.address ? `<p class="text-xs text-gray-600">${escapeHtml(ev.address)}</p>` : ""}
+                   ${ev.gmapsUrl ? `<a href="${escapeHtml(ev.gmapsUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs font-bold text-plum-950 underline">Buka di Google Maps ↗</a>` : ""}`
             }
           </div>
         `;
@@ -693,7 +892,9 @@
           <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-1.5">
             <p class="text-xs font-extrabold uppercase text-emerald-900">Detail Kegiatan</p>
             <p class="text-xs text-ink">Mode: <strong>${escapeHtml(ev.mode || "-")}</strong></p>
-            <p class="text-xs text-ink">Lokasi/Link: <strong>${escapeHtml(ev.location || "-")}</strong></p>
+            <p class="text-xs text-ink">Lokasi/Link: <strong>${escapeHtml(ev.venueName || ev.location || "-")}</strong></p>
+            ${ev.address ? `<p class="text-xs text-gray-600">${escapeHtml(ev.address)}</p>` : ""}
+            ${ev.gmapsUrl ? `<a href="${escapeHtml(ev.gmapsUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs font-bold text-emerald-900 underline">Buka di Google Maps ↗</a>` : ""}
             ${ev.notes ? `<p class="text-xs text-gray-600 mt-1">${escapeHtml(ev.notes)}</p>` : ""}
           </div>
         `;
@@ -701,6 +902,152 @@
 
       document.getElementById("modal-event-body").innerHTML = bodyHtml;
       document.getElementById("event-detail-modal").classList.remove("hidden");
+    }
+
+    // Leaflet Map untuk Lokasi Offline
+    let apptMap = null;
+    let apptMarker = null;
+
+    function initApptMapIfNeeded() {
+      if (typeof L === "undefined") return;
+      const mapEl = document.getElementById("appt-leaflet-map");
+      if (!mapEl) return;
+
+      if (!apptMap) {
+        const defaultLat = -6.2088;
+        const defaultLng = 106.8456;
+        apptMap = L.map(mapEl).setView([defaultLat, defaultLng], 12);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap contributors",
+        }).addTo(apptMap);
+
+        apptMap.on("click", async (e) => {
+          setMapPin(e.latlng.lat, e.latlng.lng, true);
+        });
+      }
+
+      setTimeout(() => apptMap && apptMap.invalidateSize(), 150);
+    }
+
+    async function setMapPin(lat, lng, reverseLookup = false) {
+      if (!apptMap) return;
+      if (apptMarker) {
+        apptMarker.setLatLng([lat, lng]);
+      } else {
+        apptMarker = L.marker([lat, lng], { draggable: true }).addTo(apptMap);
+        apptMarker.on("dragend", () => {
+          const pos = apptMarker.getLatLng();
+          setMapPin(pos.lat, pos.lng, true);
+        });
+      }
+      apptMap.setView([lat, lng], 15);
+
+      const gmapsLink = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+      document.getElementById("appt-gmaps-url").value = gmapsLink;
+      const preview = document.getElementById("appt-gmaps-preview");
+      preview.href = gmapsLink;
+      preview.classList.remove("hidden");
+      document.getElementById("appt-map-coords").textContent = `Pin lokasi: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+
+      if (reverseLookup) {
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+          const data = await res.json();
+          if (data && data.display_name) {
+            document.getElementById("appt-location-address").value = data.display_name;
+            if (!document.getElementById("appt-location-name").value.trim()) {
+              document.getElementById("appt-location-name").value = data.name || data.display_name.split(",")[0];
+            }
+          }
+        } catch (_) {}
+      }
+      validateAppointmentForm();
+    }
+
+    document.getElementById("btn-appt-map-search").addEventListener("click", async () => {
+      const q = document.getElementById("appt-map-search").value.trim();
+      if (!q) return;
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+        const items = await res.json();
+        if (!items || !items.length) {
+          showToast("Lokasi tidak ditemukan di peta. Coba kata kunci lain.");
+          return;
+        }
+        const hit = items[0];
+        const lat = parseFloat(hit.lat);
+        const lng = parseFloat(hit.lon);
+        document.getElementById("appt-location-name").value = hit.name || q;
+        document.getElementById("appt-location-address").value = hit.display_name || q;
+        setMapPin(lat, lng, false);
+        showToast("Lokasi ditemukan dan ditandai di peta.");
+      } catch (_) {
+        showToast("Gagal mencari lokasi. Silakan isi alamat manual.");
+      }
+    });
+
+    // Sync UI Kategori & Mode + Validasi Ketat
+    function getActiveMode() {
+      const cat = document.getElementById("appt-category").value;
+      if (cat === "Technical Meeting") return "Offline";
+      return document.querySelector('input[name="apptMode"]:checked')?.value || "Online";
+    }
+
+    function syncCategoryModeUI() {
+      const cat = document.getElementById("appt-category").value;
+      const customWrap = document.getElementById("appt-custom-activity-wrap");
+      const modeWrap = document.getElementById("appt-mode-wrap");
+      const onlineWrap = document.getElementById("appt-online-wrap");
+      const offlineWrap = document.getElementById("appt-offline-wrap");
+
+      customWrap.classList.toggle("hidden", cat !== "Kegiatan Lainnya");
+
+      if (cat === "Technical Meeting") {
+        modeWrap.classList.add("hidden");
+        const offlineRadio = document.querySelector('input[name="apptMode"][value="Offline"]');
+        if (offlineRadio) offlineRadio.checked = true;
+      } else {
+        modeWrap.classList.remove("hidden");
+      }
+
+      const mode = getActiveMode();
+      const isOffline = mode === "Offline";
+      onlineWrap.classList.toggle("hidden", isOffline);
+      offlineWrap.classList.toggle("hidden", !isOffline);
+
+      if (isOffline) {
+        initApptMapIfNeeded();
+      }
+      validateAppointmentForm();
+    }
+
+    function validateAppointmentForm() {
+      const cat = document.getElementById("appt-category").value;
+      const customActivity = document.getElementById("appt-custom-activity").value.trim();
+      const date = document.getElementById("appt-date").value.trim();
+      const time = document.getElementById("appt-time").value.trim();
+      const mode = getActiveMode();
+
+      const onlineLink = document.getElementById("appt-online-link").value.trim();
+      const locName = document.getElementById("appt-location-name").value.trim();
+      const locAddr = document.getElementById("appt-location-address").value.trim();
+
+      const clientName = document.getElementById("appt-name").value.trim();
+      const phone = document.getElementById("appt-phone").value.trim();
+      const email = document.getElementById("appt-email").value.trim();
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      const categoryOk = cat !== "Kegiatan Lainnya" || customActivity.length >= 2;
+      const locationOk = mode === "Online" ? onlineLink.length >= 2 : (locName.length >= 2 && locAddr.length >= 5);
+      const contactOk = clientName.length >= 2 && phone.length >= 8 && emailValid;
+
+      const isValid = Boolean(date && time && categoryOk && locationOk && contactOk);
+
+      const btn = document.getElementById("btn-submit-appt");
+      const hint = document.getElementById("form-validation-hint");
+      btn.disabled = !isValid;
+      hint.classList.toggle("hidden", isValid);
+      return isValid;
     }
 
     // Booking Code Lookup & Summary
@@ -748,35 +1095,14 @@
         if (couple && !document.getElementById("appt-name").value) {
           document.getElementById("appt-name").value = couple;
         }
-        if (data.phone && !document.getElementById("appt-phone").value) {
-          document.getElementById("appt-phone").value = data.phone;
+        if ((data.phone || data.wa) && !document.getElementById("appt-phone").value) {
+          document.getElementById("appt-phone").value = data.phone || data.wa;
         }
+        if (data.email && !document.getElementById("appt-email").value) {
+          document.getElementById("appt-email").value = data.email;
+        }
+        validateAppointmentForm();
       } catch (_) {}
-    }
-
-    function syncCategoryModeUI() {
-      const cat = document.getElementById("appt-category").value;
-      const modeWrap = document.getElementById("appt-mode-wrap");
-      const locLabel = document.getElementById("appt-location-label");
-      const locInput = document.getElementById("appt-location");
-
-      if (cat === "Technical Meeting") {
-        modeWrap.classList.add("hidden");
-        const offlineRadio = document.querySelector('input[name="apptMode"][value="Offline"]');
-        if (offlineRadio) offlineRadio.checked = true;
-        locLabel.innerHTML = `Gedung / Lokasi Offline <span class="text-rose-600">*</span>`;
-        locInput.placeholder = "Contoh: Gedung Serbaguna / Venue Acara";
-      } else {
-        modeWrap.classList.remove("hidden");
-        const mode = document.querySelector('input[name="apptMode"]:checked')?.value || "Online";
-        if (mode === "Online") {
-          locLabel.innerHTML = `Link / Platform Online <span class="text-rose-600">*</span>`;
-          locInput.placeholder = "Contoh: Google Meet / Zoom";
-        } else {
-          locLabel.innerHTML = `Lokasi Pertemuan Offline <span class="text-rose-600">*</span>`;
-          locInput.placeholder = "Contoh: Kantor MANJAH / Kafe / Venue";
-        }
-      }
     }
 
     function renderMyAppointments() {
@@ -792,15 +1118,16 @@
         .reverse()
         .map((item) => {
           const isApproved = item.status === "approved";
+          const titleLabel = item.customActivity ? `${item.category}: ${item.customActivity}` : item.category;
           return `
             <div class="rounded-2xl border border-plum-100 p-3 text-xs space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-plum-950">${escapeHtml(item.category)} — ${escapeHtml(item.clientName)}</span>
+                <span class="font-bold text-plum-950">${escapeHtml(titleLabel)} — ${escapeHtml(item.clientName)}</span>
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                   isApproved ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
                 }">${isApproved ? "Disetujui" : "Menunggu Persetujuan"}</span>
               </div>
-              <p class="text-gray-600">${escapeHtml(item.date)} • ${escapeHtml(item.timeSlot)} • ${escapeHtml(item.mode)} (${escapeHtml(item.location)})</p>
+              <p class="text-gray-600">${escapeHtml(item.date)} • ${escapeHtml(item.timeSlot)} • ${escapeHtml(item.mode)} (${escapeHtml(item.locationSummary || item.location || "-")})</p>
               ${
                 !isApproved
                   ? `<button type="button" data-approve-appt="${escapeHtml(item.id)}" class="rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-2.5 py-1 text-[10px]">Setujui (Demo Admin)</button>`
@@ -812,7 +1139,7 @@
         .join("");
     }
 
-    // Events
+    // Event Listeners
     document.getElementById("prev-month-btn").addEventListener("click", () => {
       currentMonth--;
       if (currentMonth < 0) { currentMonth = 11; currentYear--; }
@@ -840,9 +1167,9 @@
     document.getElementById("time-slots-container").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-pick-slot]");
       if (!btn) return;
-      const slot = btn.dataset.pickSlot;
-      document.getElementById("appt-time").value = slot;
-      showToast(`Slot ${slot} dipilih.`);
+      document.getElementById("appt-time").value = btn.dataset.pickSlot;
+      validateAppointmentForm();
+      showToast(`Slot ${btn.dataset.pickSlot} dipilih.`);
     });
 
     document.getElementById("selected-date-events").addEventListener("click", (e) => {
@@ -856,18 +1183,28 @@
 
     document.getElementById("appt-category").addEventListener("change", syncCategoryModeUI);
     document.querySelectorAll('input[name="apptMode"]').forEach((r) => r.addEventListener("change", syncCategoryModeUI));
+    document.getElementById("appointment-form").addEventListener("input", validateAppointmentForm);
+    document.getElementById("appointment-form").addEventListener("change", validateAppointmentForm);
 
     document.getElementById("appointment-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!validateAppointmentForm()) return;
+
       const category = document.getElementById("appt-category").value;
+      const customActivity = category === "Kegiatan Lainnya" ? document.getElementById("appt-custom-activity").value.trim() : "";
       const date = document.getElementById("appt-date").value;
       const timeSlot = document.getElementById("appt-time").value;
-      const mode = category === "Technical Meeting"
-        ? "Offline"
-        : (document.querySelector('input[name="apptMode"]:checked')?.value || "Online");
-      const location = document.getElementById("appt-location").value.trim();
+      const mode = getActiveMode();
+
+      const onlineLink = document.getElementById("appt-online-link").value.trim();
+      const locationName = document.getElementById("appt-location-name").value.trim();
+      const locationAddress = document.getElementById("appt-location-address").value.trim();
+      const gmapsUrl = document.getElementById("appt-gmaps-url").value.trim();
+      const locationSummary = mode === "Online" ? onlineLink : `${locationName} — ${locationAddress}`;
+
       const clientName = document.getElementById("appt-name").value.trim();
       const phone = document.getElementById("appt-phone").value.trim();
+      const email = document.getElementById("appt-email").value.trim();
       const notes = document.getElementById("appt-notes").value.trim();
       const bookingCode = document.getElementById("booking-code-input").value.trim().toUpperCase();
 
@@ -881,12 +1218,17 @@
         id: `APT-${Date.now().toString(36).toUpperCase()}`,
         bookingCode,
         category,
+        customActivity,
         date,
         timeSlot,
         mode,
-        location,
+        locationName: mode === "Offline" ? locationName : "",
+        locationAddress: mode === "Offline" ? locationAddress : "",
+        gmapsUrl: mode === "Offline" ? gmapsUrl : "",
+        locationSummary,
         clientName,
         phone,
+        email,
         notes,
         status: "pending",
         createdAt: new Date().toISOString(),
@@ -897,14 +1239,20 @@
       saveUserAppointments(list);
       renderMyAppointments();
 
+      document.getElementById("saved-appt-id-badge").textContent = record.id;
+
       const text = encodeURIComponent(
         `Halo Tim MANJAH, saya ingin mengajukan Janji Temu:\n` +
-        `- ID Pengajuan: ${record.id}\n` +
+        `- ID Janji Temu: ${record.id}\n` +
         (bookingCode ? `- Kode Booking: ${bookingCode}\n` : "") +
-        `- Kategori: ${category}\n` +
+        `- Kategori: ${category}${customActivity ? ` (${customActivity})` : ""}\n` +
         `- Tanggal & Jam: ${date} (${timeSlot})\n` +
-        `- Mode/Lokasi: ${mode} — ${location}\n` +
-        `- Nama: ${clientName} (${phone})\n` +
+        `- Mode: ${mode}\n` +
+        `- Lokasi/Link: ${locationSummary}\n` +
+        (mode === "Offline" && gmapsUrl ? `- Google Maps: ${gmapsUrl}\n` : "") +
+        `- Nama: ${clientName}\n` +
+        `- WhatsApp: ${phone}\n` +
+        `- Email: ${email}\n` +
         (notes ? `- Catatan: ${notes}\n` : "")
       );
 
