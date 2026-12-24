@@ -4,7 +4,7 @@
   if (!headerMount && !bottomMount) return;
 
   const pathname = window.location.pathname.replace(/\\/g, "/");
-  const isSubfolder = /\/(form-manjah|vendor-profiling)\//i.test(pathname);
+  const isSubfolder = /\/(form-manjah|vendor-profiling|appointment|cek-kode)\//i.test(pathname);
   const rootPrefix = isSubfolder ? "../" : "";
 
   const isFileProtocol = window.location.protocol === "file:";
@@ -262,4 +262,11 @@
   }
 
   document.dispatchEvent(new CustomEvent("manjah:nav-ready"));
+
+  document.addEventListener("click", (e) => {
+  const btn = e.target.closest("#open-lookup-btn");
+  if (!btn) return;
+  e.preventDefault();
+  window.location.href = `${rootPrefix}cek-kode/index.html`;
+  });
 })();

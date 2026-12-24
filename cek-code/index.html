@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cek Kode Booking — MANJAH Wedding Organizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            plum: {
+              950: '#2D051F',
+              900: '#3B0828',
+              800: '#540D3A',
+              700: '#6B134B',
+              100: '#F8ECF3',
+              50: '#FDF2F8',
+            },
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#E6CA67',
+            },
+            ink: '#1F2937',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            plum: '0 20px 45px -15px rgba(59, 8, 40, 0.25)',
+            card: '0 10px 30px -12px rgba(31, 41, 55, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body
+  data-nav-mode="default"
+  data-active-nav="formulir"
+  class="bg-plum-50/40 text-ink font-sans antialiased selection:bg-plum-800 selection:text-white overflow-x-hidden pb-24 md:pb-8"
+>
+  <div id="manjah-header-mount"></div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+    <!-- Card Input Kode -->
+    <section class="rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-6 sm:p-8 shadow-plum space-y-5">
+      <div class="space-y-1.5">
+        <span class="inline-flex items-center rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-semibold text-gold">
+          MANJAH Booking Portal
+        </span>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold">Cek Kode Booking</h1>
+        <p class="text-sm text-plum-100/90 max-w-2xl">
+          Masukkan kode booking aktif untuk melihat ringkasan formulir pernikahan dan jadwal janji temu Anda.
+        </p>
+      </div>
+
+      <form id="check-code-form" class="flex flex-col sm:flex-row gap-3">
+        <input
+          id="code-input"
+          type="text"
+          required
+          placeholder="Contoh: MNJ-9K4P2A"
+          class="flex-1 rounded-2xl bg-white text-plum-950 px-4 py-3 text-base font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-gold"
+        />
+        <button
+          type="submit"
+          class="rounded-2xl bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-sm px-6 py-3 transition-colors shrink-0"
+        >
+          Cek Kode Booking
+        </button>
+      </form>
+
+      <div id="code-feedback" class="text-xs text-plum-100/85">
+        Belum ada kode yang dicek.
+      </div>
+    </section>
+
+    <!-- Status Kadaluarsa / Tidak Ditemukan -->
+    <section id="expired-panel" class="hidden rounded-3xl bg-white border-2 border-rose-200 shadow-card p-6 sm:p-8 space-y-4">
+      <div class="inline-flex items-center rounded-full bg-rose-100 text-rose-800 px-3 py-1 text-xs font-extrabold">
+        Kode Kadaluarsa / Tidak Aktif
+      </div>
+      <h2 class="font-serif text-2xl font-bold text-plum-950">Kode Booking Tidak Dapat Digunakan</h2>
+      <p id="expired-reason" class="text-sm text-gray-600">
+        Kode booking sudah kadaluarsa atau tidak ditemukan. Silakan isi Formulir MANJAH kembali untuk menerbitkan kode baru sebelum mengajukan janji temu.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a
+          href="../form-manjah/index.html"
+          class="rounded-2xl bg-plum-950 hover:bg-plum-800 text-white text-sm font-bold px-5 py-3 transition-colors"
+        >
+          Isi Form MANJAH Sekarang →
+        </a>
+        <button
+          id="btn-auto-redirect-form"
+          type="button"
+          class="rounded-2xl border border-plum-200 text-plum-900 hover:bg-plum-50 text-sm font-bold px-4 py-3 transition-colors"
+        >
+          Batal Auto-Redirect
+        </button>
+      </div>
+    </section>
+
+    <!-- Preview Aktif: Form Manjah + Janji Temu -->
+    <section id="active-panel" class="hidden space-y-6">
+      <div class="rounded-3xl bg-white border border-plum-100 shadow-card p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-plum-100 pb-4">
+          <div>
+            <span class="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1">
+              Kode Aktif: <span id="active-code-badge" class="font-mono ml-1">-</span>
+            </span>
+            <h2 class="font-serif text-2xl font-bold text-plum-950 mt-2">Preview Formulir MANJAH</h2>
+            <p id="active-expiry-text" class="text-xs text-gray-500 mt-0.5">-</p>
+          </div>
+          <a
+            id="btn-edit-form"
+            href="../form-manjah/index.html"
+            class="rounded-xl bg-plum-950 hover:bg-plum-800 text-white text-xs font-bold px-4 py-2.5 transition-colors shrink-0"
+          >
+            ✎ Edit Formulir MANJAH
+          </a>
+        </div>
+        <div id="form-preview-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-sm"></div>
+      </div>
+
+      <div class="rounded-3xl bg-white border border-plum-100 shadow-card p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-plum-100 pb-4">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-plum-800">Status Jadwal</p>
+            <h2 class="font-serif text-2xl font-bold text-plum-950">Janji Temu Terikat Kode</h2>
+          </div>
+          <div id="appt-actions" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="appt-preview-box" class="space-y-3 text-sm"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="manjah-bottom-nav-mount"></div>
+  <script src="../assets/manjah-nav.js"></script>
+
+  <script>
+    const STORE_BOOKINGS_KEY = "manjah_bookings_v1";
+    const STORE_USER_APPTS_KEY = "manjah_user_appointments_v1";
+    const STORE_ACTIVE_CODE_KEY = "manjah_active_booking_code";
+
+    let redirectTimer = null;
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getBookingRecord(code) {
+      try {
+        const db = JSON.parse(localStorage.getItem(STORE_BOOKINGS_KEY) || "{}");
+        return db[code] || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function isBookingExpired(record) {
+      if (!record) return true;
+      const exp = record.expiresAt || record.expiredAt;
+      if (!exp) return false;
+      const ts = typeof exp === "number" ? exp : Date.parse(exp);
+      return Number.isFinite(ts) && Date.now() > ts;
+    }
+
+    function getAppointmentsForCode(code) {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORE_USER_APPTS_KEY) || "[]");
+        return list.filter((item) => String(item.bookingCode || "").toUpperCase() === code);
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function showExpired(reason, autoRedirect = true) {
+      clearTimeout(redirectTimer);
+      sessionStorage.removeItem(STORE_ACTIVE_CODE_KEY);
+      document.getElementById("active-panel").classList.add("hidden");
+      document.getElementById("expired-panel").classList.remove("hidden");
+      document.getElementById("expired-reason").textContent = reason;
+
+      if (autoRedirect) {
+        redirectTimer = setTimeout(() => {
+          window.location.href = "../form-manjah/index.html";
+        }, 3500);
+      }
+    }
+
+    function renderActiveCode(code, record) {
+      clearTimeout(redirectTimer);
+      sessionStorage.setItem(STORE_ACTIVE_CODE_KEY, code);
+
+      document.getElementById("expired-panel").classList.add("hidden");
+      document.getElementById("active-panel").classList.remove("hidden");
+      document.getElementById("active-code-badge").textContent = code;
+      document.getElementById("btn-edit-form").href = `../form-manjah/index.html#kode=${encodeURIComponent(code)}`;
+
+      const exp = record.expiresAt || record.expiredAt;
+      document.getElementById("active-expiry-text").textContent = exp
+        ? `Masa berlaku sampai: ${new Date(exp).toLocaleString("id-ID")}`
+        : "Status: Aktif";
+
+      const data = record.data || record;
+      const entries = Object.entries(data)
+        .filter(([, v]) => v !== "" && v !== null && v !== undefined && typeof v !== "object")
+        .slice(0, 12);
+
+      document.getElementById("form-preview-grid").innerHTML = entries.length
+        ? entries
+            .map(
+              ([k, v]) => `
+                <div class="rounded-2xl bg-plum-50/70 border border-plum-100 p-3.5">
+                  <p class="text-[11px] font-bold uppercase text-plum-800">${escapeHtml(k)}</p>
+                  <p class="font-semibold text-plum-950 mt-0.5 break-words">${escapeHtml(String(v))}</p>
+                </div>
+              `
+            )
+            .join("")
+        : `<p class="text-xs text-gray-500">Data formulir tersimpan untuk kode ${escapeHtml(code)}.</p>`;
+
+      const appts = getAppointmentsForCode(code);
+      const actionsEl = document.getElementById("appt-actions");
+      const boxEl = document.getElementById("appt-preview-box");
+
+      if (!appts.length) {
+        actionsEl.innerHTML = `
+          <a
+            href="../appointment/index.html#kode=${encodeURIComponent(code)}"
+            class="rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 transition-colors"
+          >
+            + Ajukan Janji Temu
+          </a>
+        `;
+        boxEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-plum-200 bg-plum-50/40 p-5 text-center space-y-2">
+            <p class="font-bold text-plum-950">Belum ada janji temu yang terikat pada kode ini.</p>
+            <p class="text-xs text-gray-600">Klik <strong>Ajukan Janji Temu</strong> untuk memilih tanggal dan slot jam.</p>
+          </div>
+        `;
+      } else {
+        const latest = appts[appts.length - 1];
+        actionsEl.innerHTML = `
+          <a
+            href="../appointment/index.html?reschedule=${encodeURIComponent(latest.id)}#kode=${encodeURIComponent(code)}"
+            class="rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2.5 transition-colors"
+          >
+            ↻ Edit / Reschedule Tanggal
+          </a>
+        `;
+        boxEl.innerHTML = appts
+          .slice()
+          .reverse()
+          .map(
+            (a) => `
+              <div class="rounded-2xl border border-plum-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs font-bold text-plum-800">${escapeHtml(a.id)}</span>
+                    <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                      a.status === "approved" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                    }">${a.status === "approved" ? "Disetujui" : "Menunggu Persetujuan"}</span>
+                  </div>
+                  <p class="font-bold text-plum-950">${escapeHtml(a.customActivity || a.category)} — ${escapeHtml(a.clientName)}</p>
+                  <p class="text-xs text-gray-600">${escapeHtml(a.date)} • ${escapeHtml(a.timeSlot)} • ${escapeHtml(a.mode)} (${escapeHtml(a.locationSummary || a.location || "-")})</p>
+                </div>
+                <a
+                  href="../appointment/index.html?reschedule=${encodeURIComponent(a.id)}#kode=${encodeURIComponent(code)}"
+                  class="rounded-xl border border-plum-200 hover:bg-plum-50 text-plum-950 text-xs font-bold px-3.5 py-2 shrink-0 text-center"
+                >
+                  Reschedule
+                </a>
+              </div>
+            `
+          )
+          .join("");
+      }
+    }
+
+    function runCheck(rawCode, autoRedirect = true) {
+      const code = String(rawCode || "").trim().toUpperCase();
+      const feedback = document.getElementById("code-feedback");
+      if (!code) return;
+
+      const record = getBookingRecord(code);
+      if (!record) {
+        feedback.textContent = `Kode ${code} tidak ditemukan. Mengarahkan ke Form MANJAH...`;
+        showExpired(`Kode booking ${code} tidak ditemukan di penyimpanan.`, autoRedirect);
+        return;
+      }
+
+      if (isBookingExpired(record)) {
+        feedback.textContent = `Kode ${code} sudah kadaluarsa. Mengarahkan ke Form MANJAH...`;
+        showExpired(`Kode booking ${code} sudah melewati masa berlaku.`, autoRedirect);
+        return;
+      }
+
+      feedback.textContent = `Kode ${code} aktif. Preview dimuat.`;
+      renderActiveCode(code, record);
+    }
+
+    document.getElementById("check-code-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runCheck(document.getElementById("code-input").value, true);
+    });
+
+    document.getElementById("btn-auto-redirect-form").addEventListener("click", () => {
+      clearTimeout(redirectTimer);
+      document.getElementById("expired-reason").textContent += " (Auto-redirect dibatalkan.)";
+    });
+
+    const hashCode = (window.location.hash.match(/kode=([A-Z0-9-]+)/i) || [])[1];
+    const queryCode = new URLSearchParams(window.location.search).get("kode");
+    const savedCode = sessionStorage.getItem(STORE_ACTIVE_CODE_KEY);
+    const initial = (hashCode || queryCode || savedCode || "").toUpperCase();
+    if (initial) {
+      document.getElementById("code-input").value = initial;
+      runCheck(initial, false);
+    }
+  </script>
+</body>
+</html>

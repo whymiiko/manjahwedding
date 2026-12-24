@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir MANJAH — Booking Deck</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            plum: {
+              50: "#FBF7FC",
+              100: "#F3E8F6",
+              200: "#E4CCE9",
+              800: "#4A154B",
+              900: "#350D36",
+              950: "#220723",
+            },
+            gold: "#D4AF37",
+            ink: "#1E1620",
+          },
+          fontFamily: {
+            serif: ["Georgia", "Cambria", "Times New Roman", "serif"],
+            sans: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+          },
+          boxShadow: {
+            deck: "0 18px 44px -22px rgba(34, 7, 35, 0.25)",
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body
+  data-nav-mode="form"
+  data-active-nav="formulir"
+  class="min-h-screen pb-24 md:pb-8 bg-[radial-gradient(circle_at_top_left,#F3E8F6_0%,#FBF7FC_45%,#FFFFFF_100%)] text-ink font-sans antialiased"
+>
+  <!-- Modal Persetujuan PDP (Sebelum Masuk Card 01) -->
+  <div id="pdp-gate-modal" class="fixed inset-0 z-[100] bg-plum-950/85 backdrop-blur-sm p-4 flex items-center justify-center overflow-y-auto">
+    <div class="w-full max-w-xl rounded-3xl bg-white border border-plum-100 p-6 sm:p-7 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center gap-3">
+        <div class="relative h-12 w-12 rounded-full overflow-hidden border border-plum-200 bg-plum-950 text-gold font-serif font-bold flex items-center justify-center shrink-0">
+          <span class="text-base select-none">M</span>
+          <img
+            src="../images/logo.png"
+            alt="Logo MANJAH"
+            class="absolute inset-0 w-full h-full object-cover"
+            onerror="this.style.display='none'"
+          />
+        </div>
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">Perlindungan Data Pribadi (PDP)</p>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-plum-950">Persetujuan Pemrosesan Data Formulir Konsultasi MANJAH</h2>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+        Sebelum mengisi Formulir Konsultasi, mohon setujui pemrosesan data berikut untuk pembuatan Kode Booking dan konsultasi wedding:
+      </p>
+
+      <ul class="rounded-2xl bg-plum-50/80 border border-plum-100 p-4 space-y-1.5 text-xs sm:text-sm text-ink list-disc pl-5">
+        <li>Data penerima kode booking (nama, nomor WA, email) untuk pengiriman ID Booking</li>
+        <li>Identitas, kontak, dan opsional Instagram CPW &amp; CPP</li>
+        <li>Pilihan kapasitas tamu (Pax), add-on, layanan, tanggal/kota acara, venue, catering, dan consent</li>
+        <li>Masa berlaku Kode Booking adalah <strong>1 minggu (7 hari)</strong>; jika kedaluwarsa, aktivasi ulang dilakukan oleh Admin MANJAH</li>
+      </ul>
+
+      <div class="space-y-2.5 pt-1 text-xs sm:text-sm">
+        <label class="flex items-start gap-2.5 cursor-pointer text-ink">
+          <input id="pdp-agree-check" type="checkbox" class="mt-1 h-4 w-4 accent-plum-950 rounded" />
+          <span>Saya telah membaca, memahami pemberitahuan PDP, dan menyetujui pemrosesan data saya oleh MANJAH Wedding Organizer.</span>
+        </label>
+
+        <label id="pdp-dont-show-label" class="flex items-start gap-2.5 cursor-not-allowed text-gray-400 select-none">
+          <input id="pdp-dont-show-check" type="checkbox" disabled class="mt-1 h-4 w-4 accent-plum-950 rounded disabled:opacity-50" />
+          <span>Jangan tampilkan pertanyaan ini lagi pada kunjungan berikutnya <span class="text-xs">(aktif setelah menyetujui PDP)</span></span>
+        </label>
+      </div>
+
+      <p id="pdp-error-msg" class="hidden rounded-xl bg-red-50 border border-red-200 px-3.5 py-2 text-xs font-semibold text-red-700">
+        Centang persetujuan PDP terlebih dahulu untuk melanjutkan.
+      </p>
+
+      <div class="grid sm:grid-cols-2 gap-2.5 pt-2">
+        <button id="pdp-allow-btn" type="button" class="w-full rounded-2xl bg-plum-950 hover:bg-plum-900 text-gold font-extrabold text-sm py-3 transition-colors">
+          Izinkan
+        </button>
+        <button id="pdp-cancel-btn" type="button" class="w-full rounded-2xl border border-plum-200 bg-white hover:bg-plum-50 text-plum-950 font-bold text-sm py-3 transition-colors">
+          Batalkan (Kembali ke Beranda)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header / Navbar Mount (diatur terpusat oleh ../assets/manjah-nav.js) -->
+  <div id="manjah-header-mount"></div>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-5">
+    <!-- Hero Strip + Stepper -->
+    <section class="rounded-3xl bg-plum-950 text-white p-5 sm:p-6 shadow-deck flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-gold">
+          <span>✨</span>
+          <span id="active-booking-badge">Draft Baru</span>
+        </div>
+        <h1 class="font-serif text-2xl sm:text-3xl font-bold mt-2">Formulir Konsultasi MANJAH</h1>
+        <p id="curhat-context-info" class="text-xs text-plum-100/85 mt-1">
+          Kode Booking berlaku 1 minggu (7 hari). Jika kedaluwarsa, hubungi Admin MANJAH untuk aktivasi ulang.
+        </p>
+      </div>
+
+      <div id="step-pills" class="flex flex-wrap gap-1.5 shrink-0">
+        <button type="button" data-step="0" class="step-pill rounded-full px-3 py-1.5 text-xs font-bold bg-gold text-plum-950">1. Booking*</button>
+        <button type="button" data-step="1" class="step-pill rounded-full px-3 py-1.5 text-xs font-bold bg-white/10 text-white hover:bg-white/20">2. CPW &amp; CPP*</button>
+        <button type="button" data-step="2" class="step-pill rounded-full px-3 py-1.5 text-xs font-bold bg-white/10 text-white hover:bg-white/20">3. Pax*</button>
+        <button type="button" data-step="3" class="step-pill rounded-full px-3 py-1.5 text-xs font-bold bg-white/10 text-white hover:bg-white/20">4. Service</button>
+        <button type="button" data-step="4" class="step-pill rounded-full px-3 py-1.5 text-xs font-bold bg-white/10 text-white hover:bg-white/20">5. Acara*</button>
+      </div>
+    </section>
+
+    <!-- Banner Status Kadaluarsa + Simulasi Reaktivasi Admin -->
+    <div id="expired-banner" class="hidden rounded-3xl bg-amber-50 border border-amber-300 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-amber-950">
+        <p class="font-extrabold">Kode Booking Kadaluarsa (Lewat 1 Minggu)</p>
+        <p class="mt-0.5">Kode ini tidak dapat digunakan untuk submit/edit sampai diaktifkan kembali oleh Admin MANJAH.</p>
+      </div>
+      <button id="admin-reactivate-btn" type="button" class="rounded-xl bg-plum-950 hover:bg-plum-900 text-gold text-xs font-extrabold px-4 py-2.5 shrink-0">
+        Aktivasi Ulang (Admin +7 Hari)
+      </button>
+    </div>
+
+    <!-- Grid: Card Deck + Live Summary -->
+    <div class="grid lg:grid-cols-12 gap-5 items-start">
+      <form id="curhat-manjah-form" novalidate class="lg:col-span-8 space-y-4">
+        <input type="hidden" id="curhat-source" name="source" value="Website MANJAH" />
+        <input type="hidden" id="curhat-wa-target" name="waTarget" value="6282261568909" />
+        <input type="hidden" id="booking-id-hidden" name="bookingId" value="" />
+
+        <!-- CARD 01 -->
+        <section data-card="0" class="deck-card rounded-3xl bg-white border border-plum-100 p-5 sm:p-6 shadow-deck space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">Card 01 • Semua Wajib</span>
+              <h2 class="font-serif text-xl font-bold text-plum-950">Data Penerima Kode Booking</h2>
+            </div>
+            <span class="rounded-full bg-plum-50 border border-plum-200 px-3 py-1 text-[11px] font-bold text-plum-900">Masa Berlaku 7 Hari</span>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label for="booking-name" class="block text-[11px] font-bold text-plum-950 mb-1">Nama Penerima <span class="text-red-600">*</span></label>
+              <input id="booking-name" name="bookingName" type="text" required placeholder="Nama penerima" class="w-full rounded-2xl border border-plum-200 bg-plum-50/40 px-4 py-3 text-sm" />
+            </div>
+            <div>
+              <label for="booking-wa" class="block text-[11px] font-bold text-plum-950 mb-1">Nomor WA <span class="text-red-600">*</span></label>
+              <input id="booking-wa" name="bookingWa" type="tel" required placeholder="0812xxxx / 62812xxxx" class="w-full rounded-2xl border border-plum-200 bg-plum-50/40 px-4 py-3 text-sm" />
+            </div>
+            <div>
+              <label for="booking-email" class="block text-[11px] font-bold text-plum-950 mb-1">Email <span class="text-red-600">*</span></label>
+              <input id="booking-email" name="bookingEmail" type="email" required placeholder="email@contoh.com" class="w-full rounded-2xl border border-plum-200 bg-plum-50/40 px-4 py-3 text-sm" />
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 02 -->
+        <section data-card="1" class="deck-card hidden rounded-3xl bg-white border border-plum-100 p-5 sm:p-6 shadow-deck space-y-4">
+          <h2 class="font-serif text-xl font-bold text-plum-950">Identitas, Kontak &amp; IG CPW / CPP</h2>
+          <div class="rounded-2xl bg-plum-50/60 border border-plum-100 p-4 space-y-3">
+            <p class="text-xs font-extrabold text-plum-950">CPW (Wanita)</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="curhat-cpw-full" class="block text-[11px] font-bold text-plum-950 mb-1">Nama Lengkap CPW <span class="text-red-600">*</span></label>
+                <input id="curhat-cpw-full" name="cpwFull" type="text" required placeholder="Nama lengkap CPW" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="curhat-cpw-nick" class="block text-[11px] font-bold text-plum-950 mb-1">Panggilan CPW <span class="text-red-600">*</span></label>
+                <input id="curhat-cpw-nick" name="cpwNick" type="text" required placeholder="Panggilan CPW" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label for="curhat-cpw-wa" class="block text-[11px] font-bold text-plum-950 mb-1">WA CPW <span class="text-red-600">*</span></label>
+                <input id="curhat-cpw-wa" name="cpwWa" type="tel" required placeholder="0812xxxx" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="curhat-cpw-email" class="block text-[11px] font-bold text-plum-950 mb-1">Email CPW <span class="text-red-600">*</span></label>
+                <input id="curhat-cpw-email" name="cpwEmail" type="email" required placeholder="cpw@email.com" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="curhat-cpw-ig" class="block text-[11px] font-bold text-plum-950 mb-1">Instagram CPW <span class="text-gray-400 font-normal">(Opsional)</span></label>
+                <input id="curhat-cpw-ig" name="cpwIg" type="text" placeholder="@ig_cpw" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-plum-50/60 border border-plum-100 p-4 space-y-3">
+            <p class="text-xs font-extrabold text-plum-950">CPP (Pria)</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="curhat-cpp-full" class="block text-[11px] font-bold text-plum-950 mb-1">Nama Lengkap CPP <span class="text-red-600">*</span></label>
+                <input id="curhat-cpp-full" name="cppFull" type="text" required placeholder="Nama lengkap CPP" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="curhat-cpp-nick" class="block text-[11px] font-bold text-plum-950 mb-1">Panggilan CPP <span class="text-red-600">*</span></label>
+                <input id="curhat-cpp-nick" name="cppNick" type="text" required placeholder="Panggilan CPP" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label for="curhat-cpp-wa" class="block text-[11px] font-bold text-plum-950 mb-1">WA CPP <span class="text-red-600">*</span></label>
+                <input id="curhat-cpp-wa" name="cppWa" type="tel" required placeholder="0812xxxx" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="curhat-cpp-email" class="block text-[11px] font-bold text-plum-950 mb-1">Email CPP <span class="text-red-600">*</span></label>
+                <input id="curhat-cpp-email" name="cppEmail" type="email" required placeholder="cpp@email.com" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="curhat-cpp-ig" class="block text-[11px] font-bold text-plum-950 mb-1">Instagram CPP <span class="text-gray-400 font-normal">(Opsional)</span></label>
+                <input id="curhat-cpp-ig" name="cppIg" type="text" placeholder="@ig_cpp" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 03 -->
+        <section data-card="2" class="deck-card hidden rounded-3xl bg-white border border-plum-100 p-5 sm:p-6 shadow-deck space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-serif text-xl font-bold text-plum-950">Wedding Pax &amp; Add-On</h2>
+            <span id="pax-subtotal-label" class="rounded-full bg-plum-950 text-gold px-3 py-1 text-xs font-bold">Rp 135.500.000</span>
+          </div>
+          <div>
+            <label for="wedding-pax-select" class="block text-[11px] font-bold text-plum-950 mb-1">Paket Kapasitas Tamu <span class="text-red-600">*</span></label>
+            <select id="wedding-pax-select" name="weddingPax" required class="w-full rounded-2xl border border-plum-200 bg-plum-50/40 px-4 py-3 text-sm font-medium">
+              <option value="">Pilih paket kapasitas tamu</option>
+              <option value="Intimate (200 Pax)" data-price="45000000">Intimate (200 Pax) — Rp 45.000.000</option>
+              <option value="Classic (400 Pax)" data-price="72000000">Classic (400 Pax) — Rp 72.000.000</option>
+              <option value="Favorite & Medium (500 Pax)" data-price="88500000">Favorite &amp; Medium (500 Pax) — Rp 88.500.000</option>
+              <option value="Elegance (600 Pax)" data-price="95000000">Elegance (600 Pax) — Rp 95.000.000</option>
+              <option value="Royal (800 Pax)" data-price="115000000">Royal (800 Pax) — Rp 115.000.000</option>
+              <option value="Grand & Royal (1000 Pax)" data-price="135500000" selected>Grand &amp; Royal (1000 Pax) — Rp 135.500.000</option>
+            </select>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-2 text-xs">
+            <label class="flex items-center justify-between rounded-2xl border border-plum-200 px-3.5 py-2.5 cursor-pointer">
+              <span class="flex items-center gap-2"><input type="checkbox" name="addons" value="Live Band Akustik" data-price="4500000" class="accent-plum-900" />Live Band Akustik</span>
+              <span class="font-bold text-plum-900">+4,5 jt</span>
+            </label>
+            <label class="flex items-center justify-between rounded-2xl border border-plum-200 px-3.5 py-2.5 cursor-pointer">
+              <span class="flex items-center gap-2"><input type="checkbox" name="addons" value="Photobooth Unlimited" data-price="3500000" class="accent-plum-900" />Photobooth Unlimited</span>
+              <span class="font-bold text-plum-900">+3,5 jt</span>
+            </label>
+            <label class="flex items-center justify-between rounded-2xl border border-plum-200 px-3.5 py-2.5 cursor-pointer">
+              <span class="flex items-center gap-2"><input type="checkbox" name="addons" value="Konten Kreator & Reels" data-price="5000000" class="accent-plum-900" />Konten Kreator &amp; Reels</span>
+              <span class="font-bold text-plum-900">+5,0 jt</span>
+            </label>
+            <label class="flex items-center justify-between rounded-2xl border border-plum-200 px-3.5 py-2.5 cursor-pointer">
+              <span class="flex items-center gap-2"><input type="checkbox" name="addons" value="Extra Crew WO" data-price="3000000" class="accent-plum-900" />Extra Crew WO</span>
+              <span class="font-bold text-plum-900">+3,0 jt</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- CARD 04 -->
+        <section data-card="3" class="deck-card hidden rounded-3xl bg-white border border-plum-100 p-5 sm:p-6 shadow-deck space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-serif text-xl font-bold text-plum-950">Wedding Service</h2>
+            <span id="service-subtotal-label" class="rounded-full bg-plum-50 border border-plum-200 px-3 py-1 text-xs font-bold text-plum-950">Rp 0</span>
+          </div>
+          <select id="wedding-service-select" name="weddingService" class="w-full rounded-2xl border border-plum-200 bg-plum-50/40 px-4 py-3 text-sm font-medium">
+            <option value="" data-price="0">Skip / Tidak memilih Wedding Service</option>
+            <option value="Wedding Planner" data-price="20000000">Wedding Planner — Rp 20.000.000</option>
+            <option value="Wedding On The Day" data-price="5000000">Wedding On The Day — Rp 5.000.000</option>
+            <option value="Engagement Planner" data-price="20000000">Engagement Planner — Rp 20.000.000</option>
+            <option value="All in Wedding" data-price="80000000">All in Wedding — Rp 80.000.000</option>
+          </select>
+        </section>
+
+        <!-- CARD 05: ACARA, VENUE, CATERING & CONSENT (SEMUA WAJIB) -->
+        <section data-card="4" class="deck-card hidden rounded-3xl bg-white border border-plum-100 p-5 sm:p-6 shadow-deck space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">Card 05 • Semua Wajib</span>
+              <h2 class="font-serif text-xl font-bold text-plum-950">Acara, Venue, Catering &amp; Consent</h2>
+            </div>
+            <span class="text-[11px] text-gray-500"><span class="text-red-600 font-bold">*</span> Wajib diisi</span>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label for="curhat-date" class="block text-[11px] font-bold text-plum-950 mb-1">Tanggal Acara <span class="text-red-600">*</span></label>
+              <input id="curhat-date" name="eventDate" type="date" required class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="curhat-city" class="block text-[11px] font-bold text-plum-950 mb-1">Kota / Area <span class="text-red-600">*</span></label>
+              <input id="curhat-city" name="eventCity" type="text" required placeholder="Kota / area" class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="curhat-theme" class="block text-[11px] font-bold text-plum-950 mb-1">Tema Impian <span class="text-red-600">*</span></label>
+              <input id="curhat-theme" name="weddingTheme" type="text" required placeholder="Tema impian" class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <!-- Blok Venue -->
+          <div class="rounded-2xl bg-plum-50/70 border border-plum-100 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-plum-950">Pilihan Venue <span class="text-red-600">*</span></span>
+              <span class="text-[11px] text-plum-800/80">Rekanan MANJAH, Venue Lain, atau Belum Fix</span>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-2">
+              <label class="flex items-center gap-2 rounded-xl border border-plum-200 bg-white px-3 py-2.5 text-xs font-bold text-plum-950 cursor-pointer">
+                <input type="radio" name="venueOption" value="Rekanan MANJAH" checked class="accent-plum-950" />
+                <span>Rekanan MANJAH</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl border border-plum-200 bg-white px-3 py-2.5 text-xs font-bold text-plum-950 cursor-pointer">
+                <input type="radio" name="venueOption" value="Venue Lain" class="accent-plum-950" />
+                <span>Venue Lain</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl border border-plum-200 bg-white px-3 py-2.5 text-xs font-bold text-plum-950 cursor-pointer">
+                <input type="radio" name="venueOption" value="Belum fix (Minta Rekomendasi)" class="accent-plum-950" />
+                <span>Belum fix (Minta Rekomendasi)</span>
+              </label>
+            </div>
+
+            <!-- Rekanan MANJAH -->
+            <div id="venue-rekanan-box" class="space-y-1.5">
+              <label for="curhat-venue-vendor" class="block text-[11px] font-bold text-plum-950">Pilih Venue Rekanan MANJAH <span class="text-red-600">*</span></label>
+              <select id="curhat-venue-vendor" name="venueVendor" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm">
+                <option value="Pendopo & Glasshouse Partner (Jaksel & Depok)">Pendopo &amp; Glasshouse Partner (Jaksel &amp; Depok)</option>
+                <option value="Ballroom Rekanan MANJAH (400–1000 Pax)">Ballroom Rekanan MANJAH (400–1000 Pax)</option>
+                <option value="Garden & Resort Partner (Bogor & Sentul)">Garden &amp; Resort Partner (Bogor &amp; Sentul)</option>
+              </select>
+            </div>
+
+            <!-- Venue Lain (Nama + Search Google Maps + Pin Peta) -->
+            <div id="venue-lain-box" class="hidden space-y-3 pt-1">
+              <div>
+                <label for="venue-custom-name" class="block text-[11px] font-bold text-plum-950 mb-1">Nama Venue <span class="text-red-600">*</span></label>
+                <input id="venue-custom-name" name="venueCustomName" type="text" placeholder="Contoh: Balai Kartini / Gedung Serbaguna" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="venue-map-search" class="block text-[11px] font-bold text-plum-950 mb-1">Cari Lokasi di Google Maps &amp; Pin <span class="text-red-600">*</span></label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="venue-map-search" type="text" placeholder="Ketik nama gedung/jalan lalu klik Cari..." class="flex-1 rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+                  <button id="venue-map-search-btn" type="button" class="rounded-xl bg-plum-950 hover:bg-plum-900 text-gold text-xs font-extrabold px-4 py-2.5 shrink-0">
+                    Cari Lokasi
+                  </button>
+                </div>
+                <div id="venue-search-results" class="hidden rounded-xl border border-plum-200 bg-white divide-y divide-plum-100 max-h-40 overflow-y-auto text-xs"></div>
+              </div>
+
+              <div id="venue-map-canvas" class="h-52 w-full rounded-xl border border-plum-200 overflow-hidden z-0"></div>
+
+              <div class="grid sm:grid-cols-1 gap-2">
+                <div>
+                  <label for="venue-custom-address" class="block text-[11px] font-bold text-plum-950 mb-1">Alamat Venue (Otomatis Terisi dari Pin / Bisa Diedit) <span class="text-red-600">*</span></label>
+                  <textarea id="venue-custom-address" name="venueCustomAddress" rows="2" placeholder="Alamat akan otomatis terisi setelah memilih hasil pencarian atau menggeser pin peta..." class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm"></textarea>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span id="venue-pin-coords" class="font-mono text-plum-800">Pin belum dipasang</span>
+                  <a id="venue-gmaps-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden font-bold text-plum-950 underline">Buka di Google Maps ↗</a>
+                </div>
+                <input type="hidden" id="venue-pin-lat" name="venuePinLat" value="" />
+                <input type="hidden" id="venue-pin-lng" name="venuePinLng" value="" />
+              </div>
+            </div>
+
+            <!-- Belum Fix -->
+            <div id="venue-rekomendasi-box" class="hidden rounded-xl bg-white border border-plum-200 p-3 text-xs text-plum-950">
+              Tim MANJAH akan menyiapkan rekomendasi venue sesuai kapasitas Pax, kota/area, dan tema impian Anda.
+            </div>
+          </div>
+
+          <!-- Blok Catering -->
+          <div class="rounded-2xl bg-plum-50/70 border border-plum-100 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-plum-950">Pilihan Catering <span class="text-red-600">*</span></span>
+              <span class="text-[11px] text-plum-800/80">Rekanan MANJAH, Pilihan Sendiri, atau Belum Fix</span>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-2">
+              <label class="flex items-center gap-2 rounded-xl border border-plum-200 bg-white px-3 py-2.5 text-xs font-bold text-plum-950 cursor-pointer">
+                <input type="radio" name="cateringOption" value="Rekanan MANJAH" checked class="accent-plum-950" />
+                <span>Rekanan MANJAH</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl border border-plum-200 bg-white px-3 py-2.5 text-xs font-bold text-plum-950 cursor-pointer">
+                <input type="radio" name="cateringOption" value="Catering Pilihan Sendiri" class="accent-plum-950" />
+                <span>Catering Pilihan Sendiri</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl border border-plum-200 bg-white px-3 py-2.5 text-xs font-bold text-plum-950 cursor-pointer">
+                <input type="radio" name="cateringOption" value="Belum fix (Minta Rekomendasi)" class="accent-plum-950" />
+                <span>Belum fix (Minta Rekomendasi)</span>
+              </label>
+            </div>
+
+            <!-- Rekanan MANJAH -->
+            <div id="catering-rekanan-box" class="space-y-1.5">
+              <label for="curhat-catering-vendor" class="block text-[11px] font-bold text-plum-950">Pilih Catering Rekanan MANJAH <span class="text-red-600">*</span></label>
+              <select id="curhat-catering-vendor" name="cateringVendor" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm">
+                <option value="Catering Rekanan MANJAH — Buffet & Pondok Nusantara">Catering Rekanan MANJAH — Buffet &amp; Pondok Nusantara</option>
+                <option value="Catering Rekanan MANJAH — Premium Ballroom">Catering Rekanan MANJAH — Premium Ballroom</option>
+              </select>
+            </div>
+
+            <!-- Catering Pilihan Sendiri -->
+            <div id="catering-sendiri-box" class="hidden grid sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label for="catering-custom-name" class="block text-[11px] font-bold text-plum-950 mb-1">Nama Catering <span class="text-red-600">*</span></label>
+                <input id="catering-custom-name" name="cateringCustomName" type="text" placeholder="Nama vendor catering" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="catering-custom-ig" class="block text-[11px] font-bold text-plum-950 mb-1">Instagram Catering <span class="text-red-600">*</span></label>
+                <input id="catering-custom-ig" name="cateringCustomIg" type="text" placeholder="@nama_catering" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+
+            <!-- Belum Fix -->
+            <div id="catering-rekomendasi-box" class="hidden rounded-xl bg-white border border-plum-200 p-3 text-xs text-plum-950">
+              Tim MANJAH akan memberikan rekomendasi catering rekanan sesuai menu adat &amp; jumlah Pax.
+            </div>
+          </div>
+
+          <div>
+            <label for="curhat-notes" class="block text-[11px] font-bold text-plum-950 mb-1">Catatan Acara <span class="text-red-600">*</span></label>
+            <textarea id="curhat-notes" name="notes" rows="2" required placeholder="Catatan adat, MC, VIP, request khusus..." class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm"></textarea>
+          </div>
+
+          <label class="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+            <input id="curhat-consent" type="checkbox" required class="mt-0.5 accent-plum-900" />
+            <span>Setuju data disimpan dalam ID Booking (masa berlaku 1 minggu) untuk konsultasi WA Tim MANJAH. <span class="text-red-600 font-bold">*</span></span>
+          </label>
+        </section>
+
+        <!-- Deck Nav -->
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <button id="prev-card-btn" type="button" class="rounded-2xl border border-plum-200 bg-white hover:bg-plum-50 text-plum-950 text-xs font-bold px-4 py-3">← Prev Card</button>
+          <div class="flex items-center gap-2">
+            <button id="next-card-btn" type="button" class="rounded-2xl bg-plum-100 hover:bg-plum-200 text-plum-950 text-xs font-extrabold px-5 py-3">Next Card →</button>
+            <button
+              id="submit-booking-btn"
+              type="submit"
+              disabled
+              aria-disabled="true"
+              class="rounded-2xl bg-plum-950 hover:bg-plum-900 text-gold text-xs font-extrabold px-5 py-3 shadow-deck opacity-45 cursor-not-allowed transition-opacity"
+            >
+              Simpan ID &amp; WA ↗
+            </button>
+            <button
+              id="btn-go-appointment"
+              type="button"
+              disabled
+              class="w-full sm:w-auto rounded-2xl border-2 border-plum-950 bg-white hover:bg-plum-50 disabled:opacity-45 disabled:cursor-not-allowed text-plum-950 font-extrabold text-sm px-5 py-3.5 transition-colors"
+            >
+              📅 Janji Temu
+            </button>
+          </div>
+        </div>
+
+        <p id="mandatory-hint" class="text-[11px] text-plum-800/85 font-medium"></p>
+        <p id="curhat-error" class="hidden rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700"></p>
+        <div id="curhat-saved-box" class="hidden rounded-2xl bg-plum-950 text-white p-4 space-y-1.5">
+          <p class="text-xs font-bold text-gold">ID Booking Tersimpan: <span id="saved-id-text" class="font-mono text-sm"></span></p>
+          <p id="saved-expiry-text" class="text-[11px] text-plum-100/90"></p>
+          <p id="saved-link-preview" class="font-mono text-[11px] text-plum-100/80 break-all"></p>
+        </div>
+      </form>
+
+      <!-- Live Summary Card -->
+      <aside class="lg:col-span-4 rounded-3xl bg-plum-950 text-white p-5 shadow-deck space-y-4 lg:sticky lg:top-24">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-gold">Live Summary</span>
+          <span id="summary-id-pill" class="font-mono text-[11px] rounded-full bg-white/10 px-2.5 py-0.5">NEW</span>
+        </div>
+
+        <div class="space-y-2.5 text-xs border-y border-white/15 py-3">
+          <div class="flex justify-between gap-2">
+            <span class="text-plum-100/75">Pax (Wajib)</span>
+            <span id="summary-pax-line" class="font-bold text-right">Grand &amp; Royal (1000 Pax)</span>
+          </div>
+          <div class="flex flex-col items-start gap-1.5">
+            <div class="w-full flex items-center justify-between gap-2">
+              <span class="text-plum-100/75">Add-On</span>
+              <span id="summary-addons-subtotal" class="font-mono text-[11px] text-gold font-bold">Rp 0</span>
+            </div>
+            <div id="summary-addons-line" class="w-full text-left text-plum-100/90">-</div>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-plum-100/75">Service (Opsional)</span>
+            <span id="summary-service-line" class="font-bold text-right">Tidak dipilih</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-plum-100/75">Venue</span>
+            <span id="summary-venue-line" class="font-semibold text-right text-plum-100/90">Rekanan MANJAH</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-plum-100/75">Catering</span>
+            <span id="summary-catering-line" class="font-semibold text-right text-plum-100/90">Rekanan MANJAH</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-plum-100/75">Masa Berlaku</span>
+            <span id="summary-expiry-line" class="font-semibold text-gold text-right">7 Hari (setelah dibuat)</span>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-[11px] text-plum-100/75">Total Perkiraan (Belum termasuk venue)</span>
+          <p id="summary-total-price" class="font-serif text-2xl font-bold text-gold tabular-nums">Rp 135.500.000</p>
+          <p id="summary-total-note" class="text-[11px] text-plum-100/65 mt-0.5"></p>
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="text-[11px] font-bold text-plum-100/80">ID Booking Tersimpan</span>
+          <div id="saved-ids-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Bottom Nav Mount (diatur terpusat oleh ../assets/manjah-nav.js) -->
+  <div id="manjah-bottom-nav-mount"></div>
+
+  <!-- Modal Buka Ulang ID Booking -->
+  <div id="lookup-modal" class="fixed inset-0 z-50 hidden bg-plum-950/75 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-deck space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold text-plum-950">Buka ID Booking</h3>
+        <button id="close-lookup-btn" type="button" class="h-8 w-8 rounded-full bg-plum-50 text-plum-950 font-bold">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="lookup-input" type="text" placeholder="Contoh: MNJ-9K4P2A" class="flex-1 rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm font-mono uppercase" />
+        <button id="lookup-submit-btn" type="button" class="rounded-2xl bg-plum-950 text-white text-xs font-bold px-4">Muat</button>
+      </div>
+      <p id="lookup-msg" class="text-xs text-red-600 hidden"></p>
+    </div>
+  </div>
+
+  <!-- Modal Pilih Tujuan WhatsApp (Mr. Addo / Ms. Novi) -->
+  <div id="wa-choice-modal" class="fixed inset-0 z-[110] hidden bg-plum-950/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-deck space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">ID Booking Tersimpan</p>
+          <h3 class="font-serif text-xl font-bold text-plum-950">Kirim Ringkasan ke WhatsApp</h3>
+          <p id="wa-choice-booking-id" class="font-mono text-xs text-plum-800 mt-0.5"></p>
+        </div>
+        <button id="close-wa-choice-btn" type="button" class="h-8 w-8 rounded-full bg-plum-50 text-plum-950 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button
+          type="button"
+          data-wa-phone="6282261568909"
+          data-wa-label="Mr. Addo"
+          class="wa-target-btn w-full rounded-2xl bg-plum-950 hover:bg-plum-900 text-white p-4 text-left flex items-center justify-between gap-3 transition-colors"
+        >
+          <div>
+            <div class="text-sm font-extrabold text-gold">Mr. Addo</div>
+            <div class="text-xs text-plum-100/85 tabular-nums">0822-6156-8909</div>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-white/10 text-gold">Kirim WA ↗</span>
+        </button>
+
+        <button
+          type="button"
+          data-wa-phone="628118051426"
+          data-wa-label="Ms. Novi"
+          class="wa-target-btn w-full rounded-2xl border border-plum-200 bg-plum-50/70 hover:bg-plum-100 text-plum-950 p-4 text-left flex items-center justify-between gap-3 transition-colors"
+        >
+          <div>
+            <div class="text-sm font-extrabold">Ms. Novi</div>
+            <div class="text-xs text-plum-800 tabular-nums">0811-805-1426</div>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-plum-950 text-gold">Kirim WA ↗</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Nav Script -->
+  <script src="../assets/manjah-nav.js"></script>
+
+  <script>
+    (function initBookingDeck() {
+      const STORE_KEY = "manjah_bookings_v1";
+      const PDP_KEY = "manjah_pdp_consent_v1";
+      const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+      // Gerbang PDP sebelum Card 01
+      const pdpModal = document.getElementById("pdp-gate-modal");
+      const pdpAgree = document.getElementById("pdp-agree-check");
+      const pdpDontShow = document.getElementById("pdp-dont-show-check");
+      const pdpDontShowLabel = document.getElementById("pdp-dont-show-label");
+      const pdpAllowBtn = document.getElementById("pdp-allow-btn");
+      const pdpCancelBtn = document.getElementById("pdp-cancel-btn");
+      const pdpError = document.getElementById("pdp-error-msg");
+
+      function syncDontShowState() {
+        const agreed = pdpAgree.checked;
+        pdpDontShow.disabled = !agreed;
+        if (!agreed) pdpDontShow.checked = false;
+        pdpDontShowLabel.classList.toggle("cursor-not-allowed", !agreed);
+        pdpDontShowLabel.classList.toggle("text-gray-400", !agreed);
+        pdpDontShowLabel.classList.toggle("cursor-pointer", agreed);
+        pdpDontShowLabel.classList.toggle("text-ink", agreed);
+      }
+
+      pdpAgree.addEventListener("change", () => {
+        pdpError.classList.add("hidden");
+        syncDontShowState();
+      });
+
+      pdpAllowBtn.addEventListener("click", () => {
+        if (!pdpAgree.checked) {
+          pdpError.classList.remove("hidden");
+          return;
+        }
+        try {
+          localStorage.setItem(PDP_KEY, JSON.stringify({
+            agreed: true,
+            dontShowAgain: Boolean(pdpDontShow.checked),
+            agreedAt: new Date().toISOString(),
+          }));
+        } catch (_) {}
+        pdpModal.classList.add("hidden");
+      });
+
+      pdpCancelBtn.addEventListener("click", () => {
+        window.location.href = "../index.html";
+      });
+
+      try {
+        const pdpSaved = JSON.parse(localStorage.getItem(PDP_KEY) || "null");
+        if (pdpSaved?.agreed && pdpSaved?.dontShowAgain) {
+          pdpModal.classList.add("hidden");
+        }
+      } catch (_) {}
+
+      const pdpLogo = document.querySelector("#pdp-gate-modal img");
+      if (pdpLogo && window.location.protocol === "file:") {
+        pdpLogo.src = "file:///E:/manjahwedding.com/images/logo.png";
+      }
+
+      const form = document.getElementById("curhat-manjah-form");
+      const cards = Array.from(document.querySelectorAll(".deck-card"));
+      const pills = Array.from(document.querySelectorAll(".step-pill"));
+      const prevBtn = document.getElementById("prev-card-btn");
+      const nextBtn = document.getElementById("next-card-btn");
+      const submitBtn = document.getElementById("submit-booking-btn");
+      const mandatoryHint = document.getElementById("mandatory-hint");
+
+      const paxSelect = document.getElementById("wedding-pax-select");
+      const serviceSelect = document.getElementById("wedding-service-select");
+      const addonCheckboxes = Array.from(form.querySelectorAll('input[name="addons"]'));
+      const sumPaxEl = document.getElementById("summary-pax-line");
+      const sumAddonsEl = document.getElementById("summary-addons-line");
+      const sumAddonsSubtotalEl = document.getElementById("summary-addons-subtotal");
+      const sumSvcEl = document.getElementById("summary-service-line");
+      const sumVenueEl = document.getElementById("summary-venue-line");
+      const sumCateringEl = document.getElementById("summary-catering-line");
+      const sumExpiryEl = document.getElementById("summary-expiry-line");
+      const sumTotalEl = document.getElementById("summary-total-price");
+      const sumTotalNoteEl = document.getElementById("summary-total-note");
+      const sumIdPill = document.getElementById("summary-id-pill");
+      const badgeEl = document.getElementById("active-booking-badge");
+      const savedIdsList = document.getElementById("saved-ids-list");
+
+      // Venue & Map elements
+      const venueRekananBox = document.getElementById("venue-rekanan-box");
+      const venueLainBox = document.getElementById("venue-lain-box");
+      const venueRekomendasiBox = document.getElementById("venue-rekomendasi-box");
+      const venueVendorSelect = document.getElementById("curhat-venue-vendor");
+      const venueCustomName = document.getElementById("venue-custom-name");
+      const venueMapSearch = document.getElementById("venue-map-search");
+      const venueMapSearchBtn = document.getElementById("venue-map-search-btn");
+      const venueSearchResults = document.getElementById("venue-search-results");
+      const venueCustomAddress = document.getElementById("venue-custom-address");
+      const venuePinLat = document.getElementById("venue-pin-lat");
+      const venuePinLng = document.getElementById("venue-pin-lng");
+      const venuePinCoords = document.getElementById("venue-pin-coords");
+      const venueGmapsLink = document.getElementById("venue-gmaps-link");
+
+      // Catering elements
+      const cateringRekananBox = document.getElementById("catering-rekanan-box");
+      const cateringSendiriBox = document.getElementById("catering-sendiri-box");
+      const cateringRekomendasiBox = document.getElementById("catering-rekomendasi-box");
+      const cateringVendorSelect = document.getElementById("curhat-catering-vendor");
+      const cateringCustomName = document.getElementById("catering-custom-name");
+      const cateringCustomIg = document.getElementById("catering-custom-ig");
+
+      const expiredBanner = document.getElementById("expired-banner");
+      const adminReactivateBtn = document.getElementById("admin-reactivate-btn");
+      const errorEl = document.getElementById("curhat-error");
+      const savedBox = document.getElementById("curhat-saved-box");
+      const savedIdText = document.getElementById("saved-id-text");
+      const savedExpiryText = document.getElementById("saved-expiry-text");
+      const savedLinkPreview = document.getElementById("saved-link-preview");
+      const bookingIdHidden = document.getElementById("booking-id-hidden");
+
+      const waChoiceModal = document.getElementById("wa-choice-modal");
+      const waChoiceBookingId = document.getElementById("wa-choice-booking-id");
+      const closeWaChoiceBtn = document.getElementById("close-wa-choice-btn");
+
+      let currentStep = 0;
+      let activeBookingExpired = false;
+      let calcUrlTotal = 0;
+      let manualPricingEdited = false;
+      let pendingWaMessage = "";
+      let mapInstance = null;
+      let mapMarker = null;
+
+      const norm = (s) =>
+        String(s || "")
+          .toLowerCase()
+          .replace(/&/g, " ")
+          .replace(/[^a-z0-9]+/g, " ")
+          .trim();
+
+      const formatRp = (n) => "Rp " + Math.max(0, Number(n || 0)).toLocaleString("id-ID");
+      const formatDateId = (iso) => new Date(iso).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+      const readStore = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (_) { return {}; } };
+      const writeStore = (o) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (_) {} };
+
+      function getVenueOption() {
+        return form.querySelector('input[name="venueOption"]:checked')?.value || "Rekanan MANJAH";
+      }
+
+      function getCateringOption() {
+        return form.querySelector('input[name="cateringOption"]:checked')?.value || "Rekanan MANJAH";
+      }
+
+      function initVenueMap() {
+        if (mapInstance || typeof L === "undefined") return;
+        const defaultLat = -6.4025; // Depok
+        const defaultLng = 106.7942;
+        mapInstance = L.map("venue-map-canvas").setView([defaultLat, defaultLng], 12);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap",
+          maxZoom: 19,
+        }).addTo(mapInstance);
+
+        mapInstance.on("click", (e) => {
+          setVenuePin(e.latlng.lat, e.latlng.lng, true);
+        });
+      }
+
+      async function reverseGeocode(lat, lng) {
+        try {
+          const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`;
+          const res = await fetch(url, { headers: { Accept: "application/json" } });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data?.display_name && !venueCustomAddress.dataset.userEdited) {
+            venueCustomAddress.value = data.display_name;
+          }
+        } catch (_) {}
+      }
+
+      function setVenuePin(lat, lng, shouldReverse = false) {
+        const fixedLat = Number(lat).toFixed(6);
+        const fixedLng = Number(lng).toFixed(6);
+        venuePinLat.value = fixedLat;
+        venuePinLng.value = fixedLng;
+        venuePinCoords.textContent = `Pin: ${fixedLat}, ${fixedLng}`;
+        venueGmapsLink.href = `https://www.google.com/maps/search/?api=1&query=${fixedLat},${fixedLng}`;
+        venueGmapsLink.classList.remove("hidden");
+
+        if (mapInstance && typeof L !== "undefined") {
+          if (!mapMarker) {
+            mapMarker = L.marker([Number(fixedLat), Number(fixedLng)], { draggable: true }).addTo(mapInstance);
+            mapMarker.on("dragend", () => {
+              const pos = mapMarker.getLatLng();
+              delete venueCustomAddress.dataset.userEdited;
+              setVenuePin(pos.lat, pos.lng, true);
+            });
+          } else {
+            mapMarker.setLatLng([Number(fixedLat), Number(fixedLng)]);
+          }
+          mapInstance.setView([Number(fixedLat), Number(fixedLng)], 16);
+        }
+
+        if (shouldReverse) reverseGeocode(fixedLat, fixedLng);
+        syncSubmitLockState();
+      }
+
+      venueCustomAddress?.addEventListener("input", () => {
+        venueCustomAddress.dataset.userEdited = "1";
+      });
+
+      venueMapSearchBtn?.addEventListener("click", async () => {
+        const q = (venueMapSearch?.value || "").trim();
+        if (!q) return;
+        venueSearchResults.innerHTML = `<div class="p-2.5 text-gray-500">Mencari lokasi...</div>`;
+        venueSearchResults.classList.remove("hidden");
+        try {
+          const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=${encodeURIComponent(q)}`;
+          const res = await fetch(url, { headers: { Accept: "application/json" } });
+          const list = await res.json();
+          if (!Array.isArray(list) || !list.length) {
+            venueSearchResults.innerHTML = `<div class="p-2.5 text-gray-500">Lokasi tidak ditemukan. Klik langsung pada peta untuk memasang pin.</div>`;
+            return;
+          }
+          venueSearchResults.innerHTML = list
+            .map(
+              (item, i) => `
+              <button type="button" data-idx="${i}" class="venue-result-item w-full text-left p-2.5 hover:bg-plum-50 text-plum-950">
+                <div class="font-semibold line-clamp-2">${item.display_name}</div>
+              </button>`
+            )
+            .join("");
+
+          venueSearchResults.querySelectorAll(".venue-result-item").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const chosen = list[Number(btn.dataset.idx)];
+              if (!chosen) return;
+              delete venueCustomAddress.dataset.userEdited;
+              venueCustomAddress.value = chosen.display_name;
+              setVenuePin(chosen.lat, chosen.lon, false);
+              venueSearchResults.classList.add("hidden");
+            });
+          });
+        } catch (_) {
+          venueSearchResults.innerHTML = `<div class="p-2.5 text-red-600">Gagal memuat pencarian peta. Klik peta untuk pin manual.</div>`;
+        }
+      });
+
+      function syncVenueCateringUI() {
+        const vOpt = getVenueOption();
+        venueRekananBox.classList.toggle("hidden", vOpt !== "Rekanan MANJAH");
+        venueLainBox.classList.toggle("hidden", vOpt !== "Venue Lain");
+        venueRekomendasiBox.classList.toggle("hidden", vOpt !== "Belum fix (Minta Rekomendasi)");
+
+        if (vOpt === "Venue Lain") {
+          initVenueMap();
+          setTimeout(() => mapInstance?.invalidateSize?.(), 80);
+        }
+
+        const cOpt = getCateringOption();
+        cateringRekananBox.classList.toggle("hidden", cOpt !== "Rekanan MANJAH");
+        cateringSendiriBox.classList.toggle("hidden", cOpt !== "Catering Pilihan Sendiri");
+        cateringRekomendasiBox.classList.toggle("hidden", cOpt !== "Belum fix (Minta Rekomendasi)");
+
+        if (sumVenueEl) {
+          sumVenueEl.textContent =
+            vOpt === "Rekanan MANJAH"
+              ? `Rekanan: ${venueVendorSelect.value}`
+              : vOpt === "Venue Lain"
+                ? (venueCustomName.value.trim() || "Venue Lain")
+                : "Belum fix";
+        }
+        if (sumCateringEl) {
+          sumCateringEl.textContent =
+            cOpt === "Rekanan MANJAH"
+              ? "Rekanan MANJAH"
+              : cOpt === "Catering Pilihan Sendiri"
+                ? (cateringCustomName.value.trim() || "Pilihan Sendiri")
+                : "Belum fix";
+        }
+      }
+
+      function getVenueSummary() {
+        const vOpt = getVenueOption();
+        if (vOpt === "Rekanan MANJAH") return `Rekanan MANJAH — ${venueVendorSelect.value}`;
+        if (vOpt === "Venue Lain") {
+          const nama = venueCustomName.value.trim();
+          const addr = venueCustomAddress.value.trim();
+          const coords = venuePinLat.value && venuePinLng.value ? ` (${venuePinLat.value}, ${venuePinLng.value})` : "";
+          return `Venue Lain: ${nama} | Alamat: ${addr}${coords}`;
+        }
+        return "Belum fix (Minta Rekomendasi)";
+      }
+
+      function getCateringSummary() {
+        const cOpt = getCateringOption();
+        if (cOpt === "Rekanan MANJAH") return `Rekanan MANJAH — ${cateringVendorSelect.value}`;
+        if (cOpt === "Catering Pilihan Sendiri") {
+          return `Pilihan Sendiri: ${cateringCustomName.value.trim()} (${cateringCustomIg.value.trim()})`;
+        }
+        return "Belum fix (Minta Rekomendasi)";
+      }
+
+      const setStep = (idx) => {
+        currentStep = Math.max(0, Math.min(cards.length - 1, idx));
+        cards.forEach((c, i) => c.classList.toggle("hidden", i !== currentStep));
+        pills.forEach((p, i) => {
+          p.className = i === currentStep
+            ? "step-pill rounded-full px-3 py-1.5 text-xs font-bold bg-gold text-plum-950"
+            : "step-pill rounded-full px-3 py-1.5 text-xs font-bold bg-white/10 text-white hover:bg-white/20";
+        });
+        prevBtn.disabled = currentStep === 0;
+        nextBtn.classList.toggle("hidden", currentStep === cards.length - 1);
+        if (currentStep === 4 && getVenueOption() === "Venue Lain") {
+          initVenueMap();
+          setTimeout(() => mapInstance?.invalidateSize?.(), 80);
+        }
+      };
+
+      pills.forEach((p) => p.addEventListener("click", () => setStep(Number(p.dataset.step))));
+      prevBtn.addEventListener("click", () => setStep(currentStep - 1));
+      nextBtn.addEventListener("click", () => setStep(currentStep + 1));
+
+      const baseMandatoryFields = [
+        { el: form.bookingName, label: "Nama Penerima (Card 01)", step: 0 },
+        { el: form.bookingWa, label: "Nomor WA Penerima (Card 01)", step: 0 },
+        { el: form.bookingEmail, label: "Email Penerima (Card 01)", step: 0 },
+        { el: form.cpwFull, label: "Nama Lengkap CPW (Card 02)", step: 1 },
+        { el: form.cpwNick, label: "Panggilan CPW (Card 02)", step: 1 },
+        { el: form.cpwWa, label: "WA CPW (Card 02)", step: 1 },
+        { el: form.cpwEmail, label: "Email CPW (Card 02)", step: 1 },
+        { el: form.cppFull, label: "Nama Lengkap CPP (Card 02)", step: 1 },
+        { el: form.cppNick, label: "Panggilan CPP (Card 02)", step: 1 },
+        { el: form.cppWa, label: "WA CPP (Card 02)", step: 1 },
+        { el: form.cppEmail, label: "Email CPP (Card 02)", step: 1 },
+        { el: paxSelect, label: "Paket Pax (Card 03)", step: 2 },
+        { el: form.eventDate, label: "Tanggal Acara (Card 05)", step: 4 },
+        { el: form.eventCity, label: "Kota / Area (Card 05)", step: 4 },
+        { el: form.weddingTheme, label: "Tema Impian (Card 05)", step: 4 },
+        { el: form.notes, label: "Catatan Acara (Card 05)", step: 4 },
+        { el: document.getElementById("curhat-consent"), label: "Persetujuan Simpan ID Booking (Card 05)", step: 4 },
+      ];
+
+      function getMissingMandatory() {
+        const missing = baseMandatoryFields.filter((item) => {
+          if (!item.el) return false;
+          if (item.el.type === "checkbox") return !item.el.checked;
+          if (item.el.type === "email") {
+            const v = String(item.el.value || "").trim();
+            return !v || !item.el.checkValidity();
+          }
+          return !String(item.el.value || "").trim();
+        });
+
+        if (getVenueOption() === "Venue Lain") {
+          if (!venueCustomName.value.trim()) {
+            missing.push({ el: venueCustomName, label: "Nama Venue (Card 05)", step: 4 });
+          }
+          if (!venueCustomAddress.value.trim()) {
+            missing.push({ el: venueCustomAddress, label: "Alamat Venue / Pin Maps (Card 05)", step: 4 });
+          }
+        }
+
+        if (getCateringOption() === "Catering Pilihan Sendiri") {
+          if (!cateringCustomName.value.trim()) {
+            missing.push({ el: cateringCustomName, label: "Nama Catering (Card 05)", step: 4 });
+          }
+          if (!cateringCustomIg.value.trim()) {
+            missing.push({ el: cateringCustomIg, label: "Instagram Catering (Card 05)", step: 4 });
+          }
+        }
+
+        return missing;
+      }
+
+      function syncSubmitLockState() {
+        const missing = getMissingMandatory();
+        const locked = activeBookingExpired || missing.length > 0;
+        submitBtn.disabled = locked;
+        submitBtn.classList.toggle("opacity-45", locked);
+        submitBtn.classList.toggle("cursor-not-allowed", locked);
+        submitBtn.setAttribute("aria-disabled", String(locked));
+
+        if (!mandatoryHint) return;
+        if (activeBookingExpired) {
+          mandatoryHint.textContent = "Tombol terkunci: Kode Booking kadaluarsa.";
+        } else if (missing.length > 0) {
+          const preview = missing.slice(0, 3).map((m) => m.label).join(", ");
+          const extra = missing.length > 3 ? ` (+${missing.length - 3} lagi)` : "";
+          mandatoryHint.textContent = `Lengkapi isian wajib untuk mengaktifkan Simpan ID & WA: ${preview}${extra}.`;
+        } else {
+          mandatoryHint.textContent = "Semua isian wajib lengkap — siap simpan ID & pilih WA.";
+        }
+      }
+
+      const hydrateFromQuery = () => {
+        const params = new URLSearchParams(window.location.search);
+        const source = (params.get("source") || "").trim();
+        const rawPkg = (params.get("pkg") || params.get("pax") || "").trim();
+        const rawAddons = (params.get("addons") || "").trim();
+        const rawTotal = Number(params.get("total") || 0);
+
+        if (source) {
+          document.getElementById("curhat-source").value = source;
+          sumIdPill.textContent = "CALC";
+        }
+
+        if (rawPkg) {
+          const targetNorm = norm(rawPkg);
+          const matchedOption = Array.from(paxSelect.options).find((opt) => {
+            const on = norm(opt.value);
+            return on && (on === targetNorm || on.includes(targetNorm) || targetNorm.includes(on));
+          });
+          if (matchedOption) {
+            paxSelect.value = matchedOption.value;
+          } else {
+            const opt = document.createElement("option");
+            opt.value = rawPkg;
+            opt.textContent = rawPkg;
+            opt.dataset.price = String(rawTotal > 0 ? rawTotal : 0);
+            paxSelect.appendChild(opt);
+            paxSelect.value = rawPkg;
+          }
+        }
+
+        if (rawAddons) {
+          const tokens = rawAddons
+            .split(",")
+            .map((t) => norm(decodeURIComponent(t)))
+            .filter(Boolean);
+          addonCheckboxes.forEach((cb) => {
+            const cn = norm(cb.value);
+            cb.checked = tokens.some((tk) => cn === tk || cn.includes(tk) || tk.includes(cn));
+          });
+        }
+
+        if (Number.isFinite(rawTotal) && rawTotal > 0) {
+          calcUrlTotal = rawTotal;
+        }
+      };
+
+      const renderAddonsList = (addons, addonsSubtotal) => {
+        sumAddonsSubtotalEl.textContent = formatRp(addonsSubtotal);
+        if (!addons.length) {
+          sumAddonsEl.textContent = "-";
+          return;
+        }
+        sumAddonsEl.innerHTML = `<ul class="space-y-1 text-left">${addons.map((a) => `
+          <li class="flex items-center justify-between gap-2 leading-snug">
+            <span class="font-semibold text-white">• ${a.name}</span>
+            <span class="text-[11px] text-gold/90 font-mono shrink-0">+${formatRp(a.price)}</span>
+          </li>`).join("")}</ul>`;
+      };
+
+      const computeEstimate = () => {
+        const paxOpt = paxSelect.selectedOptions[0];
+        const paxBase = Number(paxOpt?.dataset.price || 0);
+        const addons = addonCheckboxes
+          .filter((el) => el.checked)
+          .map((el) => ({
+            name: el.value,
+            price: Number(el.dataset.price || 0),
+          }));
+        const addonsSubtotal = addons.reduce((s, a) => s + a.price, 0);
+        const paxSubtotal = paxBase + addonsSubtotal;
+        const svcOpt = serviceSelect.selectedOptions[0];
+        const serviceSubtotal = Number(svcOpt?.dataset.price || 0);
+        const computedTotal = paxSubtotal + serviceSubtotal;
+
+        const useUrlTotal = !manualPricingEdited && calcUrlTotal > 0;
+        const total = useUrlTotal ? calcUrlTotal : computedTotal;
+
+        document.getElementById("pax-subtotal-label").textContent = formatRp(paxSubtotal);
+        document.getElementById("service-subtotal-label").textContent = formatRp(serviceSubtotal);
+        sumPaxEl.textContent = paxOpt?.value || "Belum dipilih";
+        renderAddonsList(addons, addonsSubtotal);
+        sumSvcEl.textContent = svcOpt?.value || "Tidak dipilih";
+        sumTotalEl.textContent = formatRp(total);
+        sumTotalNoteEl.textContent = useUrlTotal
+          ? `Mengikuti kalkulator (Pax ${formatRp(paxBase)} + Add-On ${formatRp(addonsSubtotal)})`
+          : `Pax ${formatRp(paxBase)} + Add-On ${formatRp(addonsSubtotal)} + Service ${formatRp(serviceSubtotal)}`;
+
+        return {
+          paxName: paxOpt?.value || "",
+          addons,
+          addonsSubtotal,
+          paxSubtotal,
+          serviceName: svcOpt?.value || "",
+          serviceSubtotal,
+          total,
+        };
+      };
+
+      const setExpiredState = (isExpired, expiresAt) => {
+        activeBookingExpired = isExpired;
+        expiredBanner.classList.toggle("hidden", !isExpired);
+        if (expiresAt) {
+          sumExpiryEl.textContent = isExpired ? `Kadaluarsa (${formatDateId(expiresAt)})` : `Aktif s/d ${formatDateId(expiresAt)}`;
+        }
+        syncSubmitLockState();
+      };
+
+      const renderSavedChips = () => {
+        const db = readStore();
+        const ids = Object.keys(db).slice(-6).reverse();
+        savedIdsList.innerHTML = ids.length
+          ? ids.map((id) => `<button type="button" data-load-id="${id}" class="font-mono text-[11px] rounded-full bg-white/15 hover:bg-gold hover:text-plum-950 px-2.5 py-1">${id}</button>`).join("")
+          : `<span class="text-[11px] text-plum-100/60">Belum ada ID tersimpan</span>`;
+      };
+
+      const loadBookingById = (id) => {
+        const cleanId = String(id || "").trim().toUpperCase();
+        const rec = readStore()[cleanId];
+        if (!rec) return false;
+        bookingIdHidden.value = cleanId;
+        sumIdPill.textContent = cleanId;
+        badgeEl.textContent = `ID: ${cleanId}`;
+        form.bookingName.value = rec.bookingReceiver?.name || "";
+        form.bookingWa.value = rec.bookingReceiver?.wa || "";
+        form.bookingEmail.value = rec.bookingReceiver?.email || "";
+        const isExpired = rec.status === "expired" || (rec.expiresAt && Date.now() > new Date(rec.expiresAt).getTime());
+        setExpiredState(Boolean(isExpired), rec.expiresAt);
+        return true;
+      };
+
+      adminReactivateBtn.addEventListener("click", () => {
+        const id = bookingIdHidden.value;
+        if (!id) return;
+        const db = readStore();
+        if (!db[id]) return;
+        const newExpiresAt = new Date(Date.now() + ONE_WEEK_MS).toISOString();
+        db[id].status = "active";
+        db[id].expiresAt = newExpiresAt;
+        db[id].reactivatedAt = new Date().toISOString();
+        writeStore(db);
+        setExpiredState(false, newExpiresAt);
+        savedExpiryText.textContent = `Masa berlaku diperpanjang 1 minggu (s/d ${formatDateId(newExpiresAt)}).`;
+      });
+
+      const lookupModal = document.getElementById("lookup-modal");
+      const lookupInput = document.getElementById("lookup-input");
+      const lookupMsg = document.getElementById("lookup-msg");
+
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("#open-lookup-btn")) {
+          lookupMsg.classList.add("hidden");
+          lookupModal.classList.remove("hidden");
+          lookupInput?.focus();
+        }
+      });
+
+      document.getElementById("close-lookup-btn").addEventListener("click", () => lookupModal.classList.add("hidden"));
+      document.getElementById("lookup-submit-btn").addEventListener("click", () => {
+        const code = lookupInput.value.trim().toUpperCase();
+        if (loadBookingById(code)) {
+          window.location.hash = "kode=" + encodeURIComponent(code);
+          lookupModal.classList.add("hidden");
+        } else {
+          lookupMsg.textContent = "ID Booking tidak ditemukan.";
+          lookupMsg.classList.remove("hidden");
+        }
+      });
+      savedIdsList.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-load-id]");
+        if (btn) {
+          loadBookingById(btn.dataset.loadId);
+          window.location.hash = "kode=" + encodeURIComponent(btn.dataset.loadId);
+        }
+      });
+
+      closeWaChoiceBtn?.addEventListener("click", () => waChoiceModal?.classList.add("hidden"));
+      waChoiceModal?.addEventListener("click", (e) => {
+        if (e.target === waChoiceModal) waChoiceModal.classList.add("hidden");
+      });
+
+      document.querySelectorAll(".wa-target-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const phone = btn.dataset.waPhone;
+          if (!phone || !pendingWaMessage) return;
+          document.getElementById("curhat-wa-target").value = phone;
+          window.open(`https://wa.me/${phone}?text=${encodeURIComponent(pendingWaMessage)}`, "_blank", "noopener,noreferrer");
+          waChoiceModal?.classList.add("hidden");
+        });
+      });
+
+      paxSelect.addEventListener("change", () => { manualPricingEdited = true; computeEstimate(); syncSubmitLockState(); });
+      serviceSelect.addEventListener("change", () => { manualPricingEdited = true; computeEstimate(); });
+      addonCheckboxes.forEach((c) => c.addEventListener("change", () => { manualPricingEdited = true; computeEstimate(); }));
+      form.addEventListener("input", () => { syncVenueCateringUI(); syncSubmitLockState(); });
+      form.addEventListener("change", () => { syncVenueCateringUI(); syncSubmitLockState(); });
+
+      hydrateFromQuery();
+      computeEstimate();
+      syncVenueCateringUI();
+      renderSavedChips();
+      syncSubmitLockState();
+
+      const hashKode = (window.location.hash || "").match(/kode=([A-Za-z0-9-]+)/i)?.[1];
+      if (hashKode) loadBookingById(hashKode);
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        errorEl.classList.add("hidden");
+        syncSubmitLockState();
+
+        if (activeBookingExpired) {
+          errorEl.textContent = "Kode Booking sudah kadaluarsa (> 1 minggu). Minta Admin MANJAH mengaktifkan kembali.";
+          errorEl.classList.remove("hidden");
+          return;
+        }
+
+        const missing = getMissingMandatory();
+        if (missing.length > 0) {
+          setStep(missing[0].step);
+          errorEl.textContent = `Lengkapi isian wajib terlebih dahulu: ${missing[0].label}.`;
+          errorEl.classList.remove("hidden");
+          missing[0].el?.focus?.();
+          return;
+        }
+
+        const name = form.bookingName.value.trim();
+        const wa = form.bookingWa.value.trim();
+        const email = form.bookingEmail.value.trim();
+        const est = computeEstimate();
+        const bookingId = bookingIdHidden.value || ("MNJ-" + Date.now().toString(36).toUpperCase().slice(-6));
+        const expiresAt = new Date(Date.now() + ONE_WEEK_MS).toISOString();
+        bookingIdHidden.value = bookingId;
+
+        const db = readStore();
+        db[bookingId] = {
+          bookingId,
+          status: "active",
+          expiresAt,
+          bookingReceiver: { name, wa, email },
+          weddingPax: est,
+          event: {
+            date: form.eventDate.value,
+            city: form.eventCity.value.trim(),
+            theme: form.weddingTheme.value.trim(),
+            venueOption: getVenueOption(),
+            venueSummary: getVenueSummary(),
+            cateringOption: getCateringOption(),
+            cateringSummary: getCateringSummary(),
+            notes: form.notes.value.trim(),
+          },
+          updatedAt: new Date().toISOString(),
+        };
+        writeStore(db);
+        renderSavedChips();
+
+        const BOOKING_TTL_DAYS = 7;
+        db[code] = {
+          data: formData,
+          savedAt: new Date().toISOString(),
+          expiresAt: Date.now() + BOOKING_TTL_DAYS * 24 * 60 * 60 * 1000,
+        };
+
+        const cekKodeBtn = document.getElementById("btn-cek-kode"); // sesuaikan ID tombolmu
+        cekKodeBtn?.addEventListener("click", (e) => {
+          e.preventDefault();
+          const code = (
+            window.currentBookingCode ||
+            document.getElementById("booking-code-display")?.textContent ||
+            ""
+          ).trim().toUpperCase();
+
+          window.location.href = code
+            ? `../cek-kode/index.html#kode=${encodeURIComponent(code)}`
+            : "../cek-kode/index.html";
+        });
+
+        const shareUrl = `${window.location.href.split("#")[0].split("?")[0]}#kode=${encodeURIComponent(bookingId)}`;
+        window.location.hash = "kode=" + encodeURIComponent(bookingId);
+        sumIdPill.textContent = bookingId;
+        badgeEl.textContent = `ID: ${bookingId}`;
+        setExpiredState(false, expiresAt);
+
+        savedIdText.textContent = bookingId;
+        savedExpiryText.textContent = `Masa berlaku 1 minggu (berlaku s/d ${formatDateId(expiresAt)}). Info durasi juga dikirim ke ${email}.`;
+        savedLinkPreview.textContent = shareUrl;
+        savedBox.classList.remove("hidden");
+
+        const addonSummary = est.addons.length
+          ? est.addons.map((a) => `${a.name} (+${formatRp(a.price)})`).join(", ")
+          : "-";
+        pendingWaMessage = [
+          `Halo Tim MANJAH, ID Booking saya *${bookingId}* (berlaku s/d ${formatDateId(expiresAt)}).`,
+          `Penerima: ${name} | WA: ${wa} | Email: ${email}`,
+          `CPW: ${form.cpwFull.value.trim()} | CPP: ${form.cppFull.value.trim()}`,
+          `Pax: ${est.paxName || "-"} | Add-On: ${addonSummary}`,
+          `Service: ${est.serviceName || "Tidak dipilih"}`,
+          `Acara: ${form.eventDate.value} — ${form.eventCity.value.trim()} (${form.weddingTheme.value.trim()})`,
+          `Venue: ${getVenueSummary()}`,
+          `Catering: ${getCateringSummary()}`,
+          `Catatan: ${form.notes.value.trim()}`,
+          `Total Perkiraan: ${formatRp(est.total)}`,
+          `Link Buka Ulang: ${shareUrl}`,
+        ].join("\n");
+
+        if (waChoiceBookingId) waChoiceBookingId.textContent = `Kode: ${bookingId}`;
+        waChoiceModal?.classList.remove("hidden");
+      });
+
+      const apptBtn = document.getElementById("btn-go-appointment");
+        function syncAppointmentButton(isFormValid) {
+          if (!apptBtn) return;
+          apptBtn.disabled = !isFormValid;
+        }
+
+        if (apptBtn && !apptBtn.dataset.bound) {
+          apptBtn.dataset.bound = "true";
+          apptBtn.addEventListener("click", () => {
+            if (apptBtn.disabled) return;
+            const code = (
+              window.currentBookingCode ||
+              document.getElementById("booking-code-display")?.textContent ||
+              ""
+            ).trim();
+            window.location.href = code
+              ? `../appointment/index.html#kode=${encodeURIComponent(code)}`
+              : "../appointment/index.html";
+          });
+        }
+    })();
+  </script>
+</body>
+</html>

@@ -97,7 +97,7 @@
     </div>
   </div>
 
-  <!-- Header / Navbar Mount (diatur terpusat oleh ../assets/manjah-nav.js) -->
+  <!-- Header / Navbar Mount -->
   <div id="manjah-header-mount"></div>
 
   <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-5">
@@ -110,7 +110,7 @@
         </div>
         <h1 class="font-serif text-2xl sm:text-3xl font-bold mt-2">Formulir Konsultasi MANJAH</h1>
         <p id="curhat-context-info" class="text-xs text-plum-100/85 mt-1">
-          Kode Booking berlaku 1 minggu (7 hari). Jika kedaluwarsa, hubungi Admin MANJAH untuk aktivasi ulang.
+          Kode Booking berlaku 1 minggu (7 hari). Jika kedaluwarsa, cek di halaman Cek Kode atau hubungi Admin MANJAH.
         </p>
       </div>
 
@@ -129,9 +129,14 @@
         <p class="font-extrabold">Kode Booking Kadaluarsa (Lewat 1 Minggu)</p>
         <p class="mt-0.5">Kode ini tidak dapat digunakan untuk submit/edit sampai diaktifkan kembali oleh Admin MANJAH.</p>
       </div>
-      <button id="admin-reactivate-btn" type="button" class="rounded-xl bg-plum-950 hover:bg-plum-900 text-gold text-xs font-extrabold px-4 py-2.5 shrink-0">
-        Aktivasi Ulang (Admin +7 Hari)
-      </button>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <a id="expired-check-code-link" href="../cek-kode/index.html" class="rounded-xl border border-amber-400 bg-white text-amber-950 text-xs font-extrabold px-4 py-2.5">
+          Buka Cek Kode
+        </a>
+        <button id="admin-reactivate-btn" type="button" class="rounded-xl bg-plum-950 hover:bg-plum-900 text-gold text-xs font-extrabold px-4 py-2.5">
+          Aktivasi Ulang (Admin +7 Hari)
+        </button>
+      </div>
     </div>
 
     <!-- Grid: Card Deck + Live Summary -->
@@ -278,7 +283,7 @@
           </select>
         </section>
 
-        <!-- CARD 05: ACARA, VENUE, CATERING & CONSENT (SEMUA WAJIB) -->
+        <!-- CARD 05 -->
         <section data-card="4" class="deck-card hidden rounded-3xl bg-white border border-plum-100 p-5 sm:p-6 shadow-deck space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -325,7 +330,6 @@
               </label>
             </div>
 
-            <!-- Rekanan MANJAH -->
             <div id="venue-rekanan-box" class="space-y-1.5">
               <label for="curhat-venue-vendor" class="block text-[11px] font-bold text-plum-950">Pilih Venue Rekanan MANJAH <span class="text-red-600">*</span></label>
               <select id="curhat-venue-vendor" name="venueVendor" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm">
@@ -335,7 +339,6 @@
               </select>
             </div>
 
-            <!-- Venue Lain (Nama + Search Google Maps + Pin Peta) -->
             <div id="venue-lain-box" class="hidden space-y-3 pt-1">
               <div>
                 <label for="venue-custom-name" class="block text-[11px] font-bold text-plum-950 mb-1">Nama Venue <span class="text-red-600">*</span></label>
@@ -357,7 +360,7 @@
 
               <div class="grid sm:grid-cols-1 gap-2">
                 <div>
-                  <label for="venue-custom-address" class="block text-[11px] font-bold text-plum-950 mb-1">Alamat Venue (Otomatis Terisi dari Pin / Bisa Diedit) <span class="text-red-600">*</span></label>
+                  <label for="venue-custom-address" class="block text-[11px] font-bold text-plum-950 mb-1">Alamat Venue <span class="text-red-600">*</span></label>
                   <textarea id="venue-custom-address" name="venueCustomAddress" rows="2" placeholder="Alamat akan otomatis terisi setelah memilih hasil pencarian atau menggeser pin peta..." class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm"></textarea>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -369,7 +372,6 @@
               </div>
             </div>
 
-            <!-- Belum Fix -->
             <div id="venue-rekomendasi-box" class="hidden rounded-xl bg-white border border-plum-200 p-3 text-xs text-plum-950">
               Tim MANJAH akan menyiapkan rekomendasi venue sesuai kapasitas Pax, kota/area, dan tema impian Anda.
             </div>
@@ -397,7 +399,6 @@
               </label>
             </div>
 
-            <!-- Rekanan MANJAH -->
             <div id="catering-rekanan-box" class="space-y-1.5">
               <label for="curhat-catering-vendor" class="block text-[11px] font-bold text-plum-950">Pilih Catering Rekanan MANJAH <span class="text-red-600">*</span></label>
               <select id="curhat-catering-vendor" name="cateringVendor" class="w-full rounded-xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm">
@@ -406,7 +407,6 @@
               </select>
             </div>
 
-            <!-- Catering Pilihan Sendiri -->
             <div id="catering-sendiri-box" class="hidden grid sm:grid-cols-2 gap-3 pt-1">
               <div>
                 <label for="catering-custom-name" class="block text-[11px] font-bold text-plum-950 mb-1">Nama Catering <span class="text-red-600">*</span></label>
@@ -418,7 +418,6 @@
               </div>
             </div>
 
-            <!-- Belum Fix -->
             <div id="catering-rekomendasi-box" class="hidden rounded-xl bg-white border border-plum-200 p-3 text-xs text-plum-950">
               Tim MANJAH akan memberikan rekomendasi catering rekanan sesuai menu adat &amp; jumlah Pax.
             </div>
@@ -436,10 +435,13 @@
         </section>
 
         <!-- Deck Nav -->
-        <div class="flex items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
           <button id="prev-card-btn" type="button" class="rounded-2xl border border-plum-200 bg-white hover:bg-plum-50 text-plum-950 text-xs font-bold px-4 py-3">← Prev Card</button>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button id="next-card-btn" type="button" class="rounded-2xl bg-plum-100 hover:bg-plum-200 text-plum-950 text-xs font-extrabold px-5 py-3">Next Card →</button>
+            <a id="btn-cek-kode" href="../cek-kode/index.html" class="rounded-2xl border border-plum-200 bg-white hover:bg-plum-50 text-plum-950 text-xs font-extrabold px-4 py-3">
+              Cek Kode
+            </a>
             <button
               id="submit-booking-btn"
               type="submit"
@@ -453,7 +455,7 @@
               id="btn-go-appointment"
               type="button"
               disabled
-              class="w-full sm:w-auto rounded-2xl border-2 border-plum-950 bg-white hover:bg-plum-50 disabled:opacity-45 disabled:cursor-not-allowed text-plum-950 font-extrabold text-sm px-5 py-3.5 transition-colors"
+              class="rounded-2xl border-2 border-plum-950 bg-white hover:bg-plum-50 disabled:opacity-45 disabled:cursor-not-allowed text-plum-950 font-extrabold text-xs px-5 py-3 transition-colors"
             >
               📅 Janji Temu
             </button>
@@ -520,23 +522,8 @@
     </div>
   </main>
 
-  <!-- Bottom Nav Mount (diatur terpusat oleh ../assets/manjah-nav.js) -->
+  <!-- Bottom Nav Mount -->
   <div id="manjah-bottom-nav-mount"></div>
-
-  <!-- Modal Buka Ulang ID Booking -->
-  <div id="lookup-modal" class="fixed inset-0 z-50 hidden bg-plum-950/75 backdrop-blur-sm p-4 flex items-center justify-center">
-    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-deck space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-serif text-xl font-bold text-plum-950">Buka ID Booking</h3>
-        <button id="close-lookup-btn" type="button" class="h-8 w-8 rounded-full bg-plum-50 text-plum-950 font-bold">✕</button>
-      </div>
-      <div class="flex gap-2">
-        <input id="lookup-input" type="text" placeholder="Contoh: MNJ-9K4P2A" class="flex-1 rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm font-mono uppercase" />
-        <button id="lookup-submit-btn" type="button" class="rounded-2xl bg-plum-950 text-white text-xs font-bold px-4">Muat</button>
-      </div>
-      <p id="lookup-msg" class="text-xs text-red-600 hidden"></p>
-    </div>
-  </div>
 
   <!-- Modal Pilih Tujuan WhatsApp (Mr. Addo / Ms. Novi) -->
   <div id="wa-choice-modal" class="fixed inset-0 z-[110] hidden bg-plum-950/80 backdrop-blur-sm p-4 flex items-center justify-center">
@@ -586,8 +573,10 @@
   <script>
     (function initBookingDeck() {
       const STORE_KEY = "manjah_bookings_v1";
+      const ACTIVE_CODE_KEY = "manjah_active_booking_code";
       const PDP_KEY = "manjah_pdp_consent_v1";
-      const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+      const BOOKING_TTL_DAYS = 7;
+      const ONE_WEEK_MS = BOOKING_TTL_DAYS * 24 * 60 * 60 * 1000;
 
       // Gerbang PDP sebelum Card 01
       const pdpModal = document.getElementById("pdp-gate-modal");
@@ -639,17 +628,15 @@
         }
       } catch (_) {}
 
-      const pdpLogo = document.querySelector("#pdp-gate-modal img");
-      if (pdpLogo && window.location.protocol === "file:") {
-        pdpLogo.src = "file:///E:/manjahwedding.com/images/logo.png";
-      }
-
       const form = document.getElementById("curhat-manjah-form");
       const cards = Array.from(document.querySelectorAll(".deck-card"));
       const pills = Array.from(document.querySelectorAll(".step-pill"));
       const prevBtn = document.getElementById("prev-card-btn");
       const nextBtn = document.getElementById("next-card-btn");
       const submitBtn = document.getElementById("submit-booking-btn");
+      const apptBtn = document.getElementById("btn-go-appointment");
+      const cekKodeLink = document.getElementById("btn-cek-kode");
+      const expiredCheckCodeLink = document.getElementById("expired-check-code-link");
       const mandatoryHint = document.getElementById("mandatory-hint");
 
       const paxSelect = document.getElementById("wedding-pax-select");
@@ -720,9 +707,16 @@
           .trim();
 
       const formatRp = (n) => "Rp " + Math.max(0, Number(n || 0)).toLocaleString("id-ID");
-      const formatDateId = (iso) => new Date(iso).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+      const formatDateId = (isoOrMs) => new Date(isoOrMs).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
       const readStore = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (_) { return {}; } };
       const writeStore = (o) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (_) {} };
+
+      function syncCekKodeLinks(code) {
+        const clean = String(code || "").trim().toUpperCase();
+        const href = clean ? `../cek-kode/index.html#kode=${encodeURIComponent(clean)}` : "../cek-kode/index.html";
+        if (cekKodeLink) cekKodeLink.href = href;
+        if (expiredCheckCodeLink) expiredCheckCodeLink.href = href;
+      }
 
       function getVenueOption() {
         return form.querySelector('input[name="venueOption"]:checked')?.value || "Rekanan MANJAH";
@@ -734,7 +728,7 @@
 
       function initVenueMap() {
         if (mapInstance || typeof L === "undefined") return;
-        const defaultLat = -6.4025; // Depok
+        const defaultLat = -6.4025;
         const defaultLng = 106.7942;
         mapInstance = L.map("venue-map-canvas").setView([defaultLat, defaultLng], 12);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -934,21 +928,13 @@
         });
 
         if (getVenueOption() === "Venue Lain") {
-          if (!venueCustomName.value.trim()) {
-            missing.push({ el: venueCustomName, label: "Nama Venue (Card 05)", step: 4 });
-          }
-          if (!venueCustomAddress.value.trim()) {
-            missing.push({ el: venueCustomAddress, label: "Alamat Venue / Pin Maps (Card 05)", step: 4 });
-          }
+          if (!venueCustomName.value.trim()) missing.push({ el: venueCustomName, label: "Nama Venue (Card 05)", step: 4 });
+          if (!venueCustomAddress.value.trim()) missing.push({ el: venueCustomAddress, label: "Alamat Venue / Pin Maps (Card 05)", step: 4 });
         }
 
         if (getCateringOption() === "Catering Pilihan Sendiri") {
-          if (!cateringCustomName.value.trim()) {
-            missing.push({ el: cateringCustomName, label: "Nama Catering (Card 05)", step: 4 });
-          }
-          if (!cateringCustomIg.value.trim()) {
-            missing.push({ el: cateringCustomIg, label: "Instagram Catering (Card 05)", step: 4 });
-          }
+          if (!cateringCustomName.value.trim()) missing.push({ el: cateringCustomName, label: "Nama Catering (Card 05)", step: 4 });
+          if (!cateringCustomIg.value.trim()) missing.push({ el: cateringCustomIg, label: "Instagram Catering (Card 05)", step: 4 });
         }
 
         return missing;
@@ -956,21 +942,28 @@
 
       function syncSubmitLockState() {
         const missing = getMissingMandatory();
-        const locked = activeBookingExpired || missing.length > 0;
+        const isFormValid = missing.length === 0;
+        const locked = activeBookingExpired || !isFormValid;
+
         submitBtn.disabled = locked;
         submitBtn.classList.toggle("opacity-45", locked);
         submitBtn.classList.toggle("cursor-not-allowed", locked);
         submitBtn.setAttribute("aria-disabled", String(locked));
 
+        const hasActiveSavedCode = Boolean(bookingIdHidden.value && !activeBookingExpired);
+        if (apptBtn) apptBtn.disabled = !(hasActiveSavedCode && isFormValid);
+
         if (!mandatoryHint) return;
         if (activeBookingExpired) {
-          mandatoryHint.textContent = "Tombol terkunci: Kode Booking kadaluarsa.";
-        } else if (missing.length > 0) {
+          mandatoryHint.textContent = "Tombol terkunci: Kode Booking kadaluarsa (> 7 hari).";
+        } else if (!isFormValid) {
           const preview = missing.slice(0, 3).map((m) => m.label).join(", ");
           const extra = missing.length > 3 ? ` (+${missing.length - 3} lagi)` : "";
           mandatoryHint.textContent = `Lengkapi isian wajib untuk mengaktifkan Simpan ID & WA: ${preview}${extra}.`;
+        } else if (!hasActiveSavedCode) {
+          mandatoryHint.textContent = "Isian lengkap. Klik Simpan ID & WA untuk menerbitkan kode aktif sebelum ke Janji Temu.";
         } else {
-          mandatoryHint.textContent = "Semua isian wajib lengkap — siap simpan ID & pilih WA.";
+          mandatoryHint.textContent = "Kode booking aktif & siap lanjut ke Janji Temu atau Cek Kode.";
         }
       }
 
@@ -1005,19 +998,14 @@
         }
 
         if (rawAddons) {
-          const tokens = rawAddons
-            .split(",")
-            .map((t) => norm(decodeURIComponent(t)))
-            .filter(Boolean);
+          const tokens = rawAddons.split(",").map((t) => norm(decodeURIComponent(t))).filter(Boolean);
           addonCheckboxes.forEach((cb) => {
             const cn = norm(cb.value);
             cb.checked = tokens.some((tk) => cn === tk || cn.includes(tk) || tk.includes(cn));
           });
         }
 
-        if (Number.isFinite(rawTotal) && rawTotal > 0) {
-          calcUrlTotal = rawTotal;
-        }
+        if (Number.isFinite(rawTotal) && rawTotal > 0) calcUrlTotal = rawTotal;
       };
 
       const renderAddonsList = (addons, addonsSubtotal) => {
@@ -1038,10 +1026,7 @@
         const paxBase = Number(paxOpt?.dataset.price || 0);
         const addons = addonCheckboxes
           .filter((el) => el.checked)
-          .map((el) => ({
-            name: el.value,
-            price: Number(el.dataset.price || 0),
-          }));
+          .map((el) => ({ name: el.value, price: Number(el.dataset.price || 0) }));
         const addonsSubtotal = addons.reduce((s, a) => s + a.price, 0);
         const paxSubtotal = paxBase + addonsSubtotal;
         const svcOpt = serviceSelect.selectedOptions[0];
@@ -1093,14 +1078,69 @@
         const cleanId = String(id || "").trim().toUpperCase();
         const rec = readStore()[cleanId];
         if (!rec) return false;
+
         bookingIdHidden.value = cleanId;
+        window.currentBookingCode = cleanId;
         sumIdPill.textContent = cleanId;
         badgeEl.textContent = `ID: ${cleanId}`;
-        form.bookingName.value = rec.bookingReceiver?.name || "";
-        form.bookingWa.value = rec.bookingReceiver?.wa || "";
-        form.bookingEmail.value = rec.bookingReceiver?.email || "";
-        const isExpired = rec.status === "expired" || (rec.expiresAt && Date.now() > new Date(rec.expiresAt).getTime());
-        setExpiredState(Boolean(isExpired), rec.expiresAt);
+        syncCekKodeLinks(cleanId);
+
+        const data = rec.data || {};
+        form.bookingName.value = rec.bookingReceiver?.name || data.bookingName || "";
+        form.bookingWa.value = rec.bookingReceiver?.wa || data.bookingWa || "";
+        form.bookingEmail.value = rec.bookingReceiver?.email || data.bookingEmail || "";
+
+        if (data.cpw) {
+          form.cpwFull.value = data.cpw.full || "";
+          form.cpwNick.value = data.cpw.nick || "";
+          form.cpwWa.value = data.cpw.wa || "";
+          form.cpwEmail.value = data.cpw.email || "";
+          form.cpwIg.value = data.cpw.ig || "";
+        }
+        if (data.cpp) {
+          form.cppFull.value = data.cpp.full || "";
+          form.cppNick.value = data.cpp.nick || "";
+          form.cppWa.value = data.cpp.wa || "";
+          form.cppEmail.value = data.cpp.email || "";
+          form.cppIg.value = data.cpp.ig || "";
+        }
+
+        const paxName = rec.weddingPax?.paxName || data.weddingPax;
+        if (paxName && Array.from(paxSelect.options).some((o) => o.value === paxName)) {
+          paxSelect.value = paxName;
+        }
+        const svcName = rec.weddingPax?.serviceName || data.weddingService;
+        if (svcName !== undefined && Array.from(serviceSelect.options).some((o) => o.value === svcName)) {
+          serviceSelect.value = svcName;
+        }
+        const savedAddonNames = new Set((rec.weddingPax?.addons || []).map((a) => a.name));
+        addonCheckboxes.forEach((cb) => { cb.checked = savedAddonNames.has(cb.value); });
+
+        const ev = rec.event || {};
+        if (ev.date) form.eventDate.value = ev.date;
+        if (ev.city) form.eventCity.value = ev.city;
+        if (ev.theme) form.weddingTheme.value = ev.theme;
+        if (ev.notes) form.notes.value = ev.notes;
+        if (ev.venueOption) {
+          const vr = form.querySelector(`input[name="venueOption"][value="${CSS.escape(ev.venueOption)}"]`);
+          if (vr) vr.checked = true;
+        }
+        if (ev.cateringOption) {
+          const cr = form.querySelector(`input[name="cateringOption"][value="${CSS.escape(ev.cateringOption)}"]`);
+          if (cr) cr.checked = true;
+        }
+
+        const expMs = typeof rec.expiresAt === "number" ? rec.expiresAt : Date.parse(rec.expiresAt || 0);
+        const isExpired = rec.status === "expired" || (Number.isFinite(expMs) && expMs > 0 && Date.now() > expMs);
+        setExpiredState(Boolean(isExpired), expMs || null);
+
+        try {
+          if (!isExpired) sessionStorage.setItem(ACTIVE_CODE_KEY, cleanId);
+          else sessionStorage.removeItem(ACTIVE_CODE_KEY);
+        } catch (_) {}
+
+        computeEstimate();
+        syncVenueCateringUI();
         return true;
       };
 
@@ -1109,44 +1149,40 @@
         if (!id) return;
         const db = readStore();
         if (!db[id]) return;
-        const newExpiresAt = new Date(Date.now() + ONE_WEEK_MS).toISOString();
+        const newExpiresAt = Date.now() + ONE_WEEK_MS;
         db[id].status = "active";
         db[id].expiresAt = newExpiresAt;
+        db[id].savedAt = new Date().toISOString();
         db[id].reactivatedAt = new Date().toISOString();
         writeStore(db);
+        try { sessionStorage.setItem(ACTIVE_CODE_KEY, id); } catch (_) {}
         setExpiredState(false, newExpiresAt);
         savedExpiryText.textContent = `Masa berlaku diperpanjang 1 minggu (s/d ${formatDateId(newExpiresAt)}).`;
       });
 
-      const lookupModal = document.getElementById("lookup-modal");
-      const lookupInput = document.getElementById("lookup-input");
-      const lookupMsg = document.getElementById("lookup-msg");
-
+      // Buka ID Booking langsung mengarah ke halaman cek-kode
       document.addEventListener("click", (e) => {
         if (e.target.closest("#open-lookup-btn")) {
-          lookupMsg.classList.add("hidden");
-          lookupModal.classList.remove("hidden");
-          lookupInput?.focus();
+          e.preventDefault();
+          const code = (bookingIdHidden.value || "").trim().toUpperCase();
+          window.location.href = code ? `../cek-kode/index.html#kode=${encodeURIComponent(code)}` : "../cek-kode/index.html";
         }
       });
 
-      document.getElementById("close-lookup-btn").addEventListener("click", () => lookupModal.classList.add("hidden"));
-      document.getElementById("lookup-submit-btn").addEventListener("click", () => {
-        const code = lookupInput.value.trim().toUpperCase();
-        if (loadBookingById(code)) {
-          window.location.hash = "kode=" + encodeURIComponent(code);
-          lookupModal.classList.add("hidden");
-        } else {
-          lookupMsg.textContent = "ID Booking tidak ditemukan.";
-          lookupMsg.classList.remove("hidden");
-        }
-      });
       savedIdsList.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-load-id]");
-        if (btn) {
-          loadBookingById(btn.dataset.loadId);
-          window.location.hash = "kode=" + encodeURIComponent(btn.dataset.loadId);
-        }
+        if (!btn) return;
+        const code = btn.dataset.loadId;
+        loadBookingById(code);
+        window.location.hash = "kode=" + encodeURIComponent(code);
+      });
+
+      apptBtn?.addEventListener("click", () => {
+        if (apptBtn.disabled) return;
+        const code = (bookingIdHidden.value || window.currentBookingCode || "").trim().toUpperCase();
+        window.location.href = code
+          ? `../appointment/index.html#kode=${encodeURIComponent(code)}`
+          : "../cek-kode/index.html";
       });
 
       closeWaChoiceBtn?.addEventListener("click", () => waChoiceModal?.classList.add("hidden"));
@@ -1185,7 +1221,7 @@
         syncSubmitLockState();
 
         if (activeBookingExpired) {
-          errorEl.textContent = "Kode Booking sudah kadaluarsa (> 1 minggu). Minta Admin MANJAH mengaktifkan kembali.";
+          errorEl.textContent = "Kode Booking sudah kadaluarsa (> 1 minggu). Aktifkan ulang di Admin atau buka Cek Kode.";
           errorEl.classList.remove("hidden");
           return;
         }
@@ -1204,14 +1240,44 @@
         const email = form.bookingEmail.value.trim();
         const est = computeEstimate();
         const bookingId = bookingIdHidden.value || ("MNJ-" + Date.now().toString(36).toUpperCase().slice(-6));
-        const expiresAt = new Date(Date.now() + ONE_WEEK_MS).toISOString();
+        const expiresAt = Date.now() + ONE_WEEK_MS;
+
         bookingIdHidden.value = bookingId;
+        window.currentBookingCode = bookingId;
+        syncCekKodeLinks(bookingId);
+
+        const formDataSnapshot = {
+          bookingName: name,
+          bookingWa: wa,
+          bookingEmail: email,
+          cpw: {
+            full: form.cpwFull.value.trim(),
+            nick: form.cpwNick.value.trim(),
+            wa: form.cpwWa.value.trim(),
+            email: form.cpwEmail.value.trim(),
+            ig: form.cpwIg.value.trim(),
+          },
+          cpp: {
+            full: form.cppFull.value.trim(),
+            nick: form.cppNick.value.trim(),
+            wa: form.cppWa.value.trim(),
+            email: form.cppEmail.value.trim(),
+            ig: form.cppIg.value.trim(),
+          },
+          weddingPax: est.paxName,
+          weddingService: est.serviceName,
+          eventDate: form.eventDate.value,
+          eventCity: form.eventCity.value.trim(),
+          weddingTheme: form.weddingTheme.value.trim(),
+        };
 
         const db = readStore();
         db[bookingId] = {
           bookingId,
           status: "active",
+          savedAt: new Date().toISOString(),
           expiresAt,
+          data: formDataSnapshot,
           bookingReceiver: { name, wa, email },
           weddingPax: est,
           event: {
@@ -1227,6 +1293,7 @@
           updatedAt: new Date().toISOString(),
         };
         writeStore(db);
+        try { sessionStorage.setItem(ACTIVE_CODE_KEY, bookingId); } catch (_) {}
         renderSavedChips();
 
         const shareUrl = `${window.location.href.split("#")[0].split("?")[0]}#kode=${encodeURIComponent(bookingId)}`;
@@ -1236,7 +1303,7 @@
         setExpiredState(false, expiresAt);
 
         savedIdText.textContent = bookingId;
-        savedExpiryText.textContent = `Masa berlaku 1 minggu (berlaku s/d ${formatDateId(expiresAt)}). Info durasi juga dikirim ke ${email}.`;
+        savedExpiryText.textContent = `Masa berlaku 1 minggu (berlaku s/d ${formatDateId(expiresAt)}).`;
         savedLinkPreview.textContent = shareUrl;
         savedBox.classList.remove("hidden");
 
@@ -1260,28 +1327,8 @@
         if (waChoiceBookingId) waChoiceBookingId.textContent = `Kode: ${bookingId}`;
         waChoiceModal?.classList.remove("hidden");
       });
-
-      const apptBtn = document.getElementById("btn-go-appointment");
-        function syncAppointmentButton(isFormValid) {
-          if (!apptBtn) return;
-          apptBtn.disabled = !isFormValid;
-        }
-
-        if (apptBtn && !apptBtn.dataset.bound) {
-          apptBtn.dataset.bound = "true";
-          apptBtn.addEventListener("click", () => {
-            if (apptBtn.disabled) return;
-            const code = (
-              window.currentBookingCode ||
-              document.getElementById("booking-code-display")?.textContent ||
-              ""
-            ).trim();
-            window.location.href = code
-              ? `../appointment/index.html#kode=${encodeURIComponent(code)}`
-              : "../appointment/index.html";
-          });
-        }
     })();
   </script>
 </body>
 </html>
+```[cite: 11]

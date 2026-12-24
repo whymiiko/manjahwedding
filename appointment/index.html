@@ -72,6 +72,39 @@
     <span id="toast-message">Berhasil diperbarui.</span>
   </div>
 
+  <!-- Guard Overlay: Muncul jika kode booking tidak ada / kadaluarsa -->
+  <div
+    id="booking-guard-modal"
+    class="fixed inset-0 z-[105] hidden bg-plum-950/85 backdrop-blur-sm p-4 flex items-center justify-center"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 sm:p-7 shadow-2xl space-y-4 text-center">
+      <div class="mx-auto h-12 w-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl font-extrabold">
+        !
+      </div>
+      <div class="space-y-1.5">
+        <h2 class="font-serif text-2xl font-bold text-plum-950">Kode Booking Aktif Diperlukan</h2>
+        <p id="guard-reason-text" class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+          Untuk mengajukan janji temu, Anda harus memiliki Kode Booking aktif dari Formulir MANJAH.
+        </p>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-2.5 pt-2">
+        <a
+          id="guard-btn-cek-kode"
+          href="../cek-kode/index.html"
+          class="rounded-2xl bg-plum-950 hover:bg-plum-800 text-gold font-extrabold text-xs py-3 px-4 transition-colors"
+        >
+          Buka Cek Kode
+        </a>
+        <a
+          href="../form-manjah/index.html"
+          class="rounded-2xl border border-plum-200 bg-white hover:bg-plum-50 text-plum-950 font-extrabold text-xs py-3 px-4 transition-colors"
+        >
+          Isi Form MANJAH
+        </a>
+      </div>
+    </div>
+  </div>
+
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
     <!-- Hero Strip -->
     <section class="rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-6 sm:p-8 shadow-plum">
@@ -88,7 +121,7 @@
           </p>
         </div>
 
-        <!-- Lookup Kode Booking -->
+        <!-- Lookup Kode Booking (Arahkan ke cek-kode) -->
         <div class="bg-white/10 border border-white/15 rounded-2xl p-4 w-full lg:w-96 space-y-2.5">
           <label for="booking-code-input" class="block text-xs font-bold uppercase tracking-wider text-gold">
             Kode Booking Aktif
@@ -109,7 +142,7 @@
             </button>
           </div>
           <div id="booking-status-pill" class="text-xs text-plum-100/85">
-            Belum ada kode booking aktif dimuat.
+            Memeriksa status kode booking...
           </div>
         </div>
       </div>
@@ -133,13 +166,13 @@
           >
             ✎ Edit Form di form-manjah
           </a>
-          <button
-            id="btn-clear-booking-session"
-            type="button"
+          <a
+            id="btn-back-cek-kode"
+            href="../cek-kode/index.html"
             class="rounded-xl border border-plum-200 text-plum-900 hover:bg-plum-50 text-xs font-bold px-4 py-2.5 transition-colors"
           >
-            Ganti / Lepas Kode
-          </button>
+            ← Portal Cek Kode
+          </a>
         </div>
       </div>
 
@@ -216,10 +249,21 @@
       <section class="lg:col-span-5 rounded-3xl bg-white border border-plum-100 shadow-card p-5 sm:p-6 space-y-5">
         <div>
           <p class="text-xs font-extrabold uppercase tracking-widest text-plum-800">Pengajuan Jadwal</p>
-          <h2 class="font-serif text-2xl font-bold text-plum-950">Card Janji Temu</h2>
+          <h2 id="appt-form-heading" class="font-serif text-2xl font-bold text-plum-950">Card Janji Temu</h2>
           <p class="text-xs text-gray-600 mt-1">
             Lengkapi semua kolom bertanda <span class="text-rose-600 font-bold">*</span> untuk mengaktifkan tombol <strong>Simpan ID &amp; WA</strong>.
           </p>
+        </div>
+
+        <!-- Banner Mode Reschedule -->
+        <div id="reschedule-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-950 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-extrabold">Mode Reschedule Aktif: <span id="reschedule-id-label" class="font-mono">-</span></p>
+            <p class="mt-0.5 text-[11px]">Perubahan jadwal akan memperbarui data lama dan berstatus <strong>Menunggu Persetujuan Admin</strong>.</p>
+          </div>
+          <a id="cancel-reschedule-link" href="index.html" class="rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-bold shrink-0">
+            Batal
+          </a>
         </div>
 
         <form id="appointment-form" class="space-y-4" novalidate>
@@ -301,7 +345,7 @@
             />
           </div>
 
-          <!-- Lokasi Offline (Peta + GMap seperti bagian Gedung) -->
+          <!-- Lokasi Offline (Peta + GMap) -->
           <div id="appt-offline-wrap" class="hidden rounded-2xl border border-plum-200 bg-plum-50/40 p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <p class="text-xs font-extrabold uppercase tracking-wider text-plum-900">
@@ -318,7 +362,6 @@
               </a>
             </div>
 
-            <!-- Search Lokasi di Peta -->
             <div class="flex gap-2">
               <input
                 id="appt-map-search"
@@ -335,13 +378,11 @@
               </button>
             </div>
 
-            <!-- Container Peta Leaflet -->
             <div id="appt-leaflet-map" class="w-full h-48 rounded-xl border border-plum-200 overflow-hidden z-10"></div>
             <p id="appt-map-coords" class="text-[11px] text-gray-500">
               Klik pada peta atau cari nama tempat untuk menandai pin lokasi.
             </p>
 
-            <!-- Nama Lokasi & Alamat -->
             <div>
               <label for="appt-location-name" class="block text-xs font-bold text-plum-950 mb-1">
                 Nama Gedung / Tempat <span class="text-rose-600">*</span>
@@ -379,7 +420,7 @@
             </div>
           </div>
 
-          <!-- Card Data Penerima Kode Booking (Nama, WA, Email) -->
+          <!-- Card Data Penerima Kode Booking -->
           <div class="rounded-2xl border border-plum-200 bg-plum-50/50 p-4 space-y-3">
             <div>
               <p class="text-xs font-extrabold uppercase tracking-wider text-plum-900">Data Penerima Kode Booking</p>
@@ -435,7 +476,7 @@
             <textarea id="appt-notes" rows="2" placeholder="Vendor yang ingin dibahas, jumlah keluarga hadir, dll." class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800"></textarea>
           </div>
 
-          <!-- Tombol Simpan ID & WA (Locked sampai valid) -->
+          <!-- Tombol Simpan ID & WA -->
           <div class="space-y-1.5">
             <button
               id="btn-submit-appt"
@@ -511,7 +552,7 @@
   <!-- Shared Nav Script -->
   <script src="../assets/manjah-nav.js"></script>
 
-  <!-- Auto-fix path logo & link nav di subfolder appointment (aman walau manjah-nav.js belum diupdate) -->
+  <!-- Auto-fix path logo & link nav di subfolder appointment -->
   <script>
     (function fixAppointmentNavPaths() {
       const containers = [
@@ -543,14 +584,13 @@
         });
       });
 
-      // Hubungkan tombol "Buka ID Booking" di header ke input kode booking di halaman ini
       document.addEventListener("click", (e) => {
         if (e.target.closest("#open-lookup-btn")) {
-          const input = document.getElementById("booking-code-input");
-          if (input) {
-            input.scrollIntoView({ behavior: "smooth", block: "center" });
-            setTimeout(() => input.focus(), 300);
-          }
+          e.preventDefault();
+          const code = (document.getElementById("booking-code-input")?.value || "").trim().toUpperCase();
+          window.location.href = code
+            ? `../cek-kode/index.html#kode=${encodeURIComponent(code)}`
+            : "../cek-kode/index.html";
         }
       });
     })();
@@ -560,6 +600,7 @@
     const STORE_BOOKINGS_KEY = "manjah_bookings_v1";
     const STORE_ADMIN_EVENTS_KEY = "manjah_admin_events_v1";
     const STORE_USER_APPTS_KEY = "manjah_user_appointments_v1";
+    const STORE_ACTIVE_CODE_KEY = "manjah_active_booking_code";
 
     const TIME_SLOTS = [
       "09:00 - 11:00",
@@ -608,6 +649,10 @@
       },
     ];
 
+    let activeBookingCode = "";
+    let hasValidActiveBooking = false;
+    let rescheduleId = new URLSearchParams(window.location.search).get("reschedule") || "";
+
     function escapeHtml(str = "") {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -626,6 +671,15 @@
         toast.classList.add("hidden");
         toast.classList.remove("flex");
       }, 3200);
+    }
+
+    function isBookingExpired(record) {
+      if (!record) return true;
+      if (record.status === "expired") return true;
+      const exp = record.expiresAt || record.expiredAt;
+      if (!exp) return false;
+      const ts = typeof exp === "number" ? exp : Date.parse(exp);
+      return Number.isFinite(ts) && ts > 0 && Date.now() > ts;
     }
 
     function getAdminEvents() {
@@ -764,7 +818,7 @@
 
     function renderSelectedDatePanel() {
       const events = getAllCalendarEvents().filter((e) => e.date === selectedDateKey);
-      const bookedSlots = new Set(events.map((e) => e.timeSlot));
+      const bookedSlots = new Set(events.filter((e) => e.id !== rescheduleId).map((e) => e.timeSlot));
 
       const dateObj = new Date(`${selectedDateKey}T00:00:00`);
       document.getElementById("selected-date-title").textContent = dateObj.toLocaleDateString("id-ID", {
@@ -986,7 +1040,7 @@
       }
     });
 
-    // Sync UI Kategori & Mode + Validasi Ketat
+    // Sync UI Kategori & Mode + Validasi Ketat (termasuk Guard Kode Aktif)
     function getActiveMode() {
       const cat = document.getElementById("appt-category").value;
       if (cat === "Technical Meeting") return "Offline";
@@ -1015,9 +1069,7 @@
       onlineWrap.classList.toggle("hidden", isOffline);
       offlineWrap.classList.toggle("hidden", !isOffline);
 
-      if (isOffline) {
-        initApptMapIfNeeded();
-      }
+      if (isOffline) initApptMapIfNeeded();
       validateAppointmentForm();
     }
 
@@ -1041,19 +1093,51 @@
       const locationOk = mode === "Online" ? onlineLink.length >= 2 : (locName.length >= 2 && locAddr.length >= 5);
       const contactOk = clientName.length >= 2 && phone.length >= 8 && emailValid;
 
-      const isValid = Boolean(date && time && categoryOk && locationOk && contactOk);
+      const isValid = Boolean(hasValidActiveBooking && date && time && categoryOk && locationOk && contactOk);
 
       const btn = document.getElementById("btn-submit-appt");
       const hint = document.getElementById("form-validation-hint");
       btn.disabled = !isValid;
-      hint.classList.toggle("hidden", isValid);
+
+      if (!hasValidActiveBooking) {
+        hint.textContent = "Kode booking aktif diperlukan. Silakan cek kode atau isi Form MANJAH terlebih dahulu.";
+        hint.classList.remove("hidden");
+      } else {
+        hint.textContent = "Lengkapi semua kolom wajib (*) untuk mengaktifkan tombol Simpan ID & WA.";
+        hint.classList.toggle("hidden", isValid);
+      }
       return isValid;
     }
 
-    // Booking Code Lookup & Summary
+    // Guard & Load Booking Aktif
+    function triggerBookingGuard(reason, redirectUrl) {
+      hasValidActiveBooking = false;
+      activeBookingCode = "";
+      try { sessionStorage.removeItem(STORE_ACTIVE_CODE_KEY); } catch (_) {}
+
+      document.getElementById("booking-summary-card").classList.add("hidden");
+      document.getElementById("booking-status-pill").textContent = reason;
+      document.getElementById("guard-reason-text").textContent = reason;
+      document.getElementById("booking-guard-modal").classList.remove("hidden");
+      validateAppointmentForm();
+
+      if (redirectUrl) {
+        setTimeout(() => {
+          window.location.href = redirectUrl;
+        }, 2500);
+      }
+    }
+
     function loadBookingByCode(code) {
       const clean = String(code || "").trim().toUpperCase();
-      if (!clean) return;
+      if (!clean) {
+        triggerBookingGuard(
+          "Belum ada kode booking aktif. Anda akan diarahkan ke Formulir MANJAH.",
+          "../form-manjah/index.html"
+        );
+        return false;
+      }
+
       try {
         const db = JSON.parse(localStorage.getItem(STORE_BOOKINGS_KEY) || "{}");
         const record = db[clean];
@@ -1061,16 +1145,32 @@
         const pill = document.getElementById("booking-status-pill");
 
         if (!record) {
-          card.classList.add("hidden");
-          pill.textContent = `Kode ${clean} tidak ditemukan di penyimpanan lokal.`;
-          showToast(`Kode ${clean} tidak ditemukan.`);
-          return;
+          triggerBookingGuard(
+            `Kode ${clean} tidak ditemukan. Silakan cek kode atau isi Formulir MANJAH kembali.`,
+            `../cek-kode/index.html#kode=${encodeURIComponent(clean)}`
+          );
+          return false;
         }
 
-        const data = record.data || record;
+        if (isBookingExpired(record)) {
+          triggerBookingGuard(
+            `Kode ${clean} sudah kadaluarsa (> 7 hari). Silakan periksa di halaman Cek Kode atau isi Formulir MANJAH baru.`,
+            `../cek-kode/index.html#kode=${encodeURIComponent(clean)}`
+          );
+          return false;
+        }
+
+        activeBookingCode = clean;
+        hasValidActiveBooking = true;
+        try { sessionStorage.setItem(STORE_ACTIVE_CODE_KEY, clean); } catch (_) {}
+
+        document.getElementById("booking-guard-modal").classList.add("hidden");
+        document.getElementById("booking-code-input").value = clean;
         document.getElementById("summary-code").textContent = clean;
         document.getElementById("btn-edit-booking-form").href = `../form-manjah/index.html#kode=${encodeURIComponent(clean)}`;
+        document.getElementById("btn-back-cek-kode").href = `../cek-kode/index.html#kode=${encodeURIComponent(clean)}`;
 
+        const data = record.data || record;
         const entries = Object.entries(data)
           .filter(([, v]) => v !== "" && v !== null && v !== undefined && typeof v !== "object")
           .slice(0, 9);
@@ -1089,27 +1189,90 @@
           : `<p class="text-xs text-gray-500">Data tersimpan untuk kode ${escapeHtml(clean)}.</p>`;
 
         card.classList.remove("hidden");
-        pill.textContent = `Kode aktif: ${clean} (siap lanjut janji temu atau edit form).`;
+        pill.textContent = `Kode aktif: ${clean} (terverifikasi).`;
 
-        const couple = data.cpwName && data.cppName ? `${data.cpwName} & ${data.cppName}` : (data.clientName || "");
+        const receiver = record.bookingReceiver || {};
+        const couple =
+          data.cpw?.nick && data.cpp?.nick
+            ? `${data.cpw.nick} & ${data.cpp.nick}`
+            : (receiver.name || data.bookingName || data.clientName || "");
         if (couple && !document.getElementById("appt-name").value) {
           document.getElementById("appt-name").value = couple;
         }
-        if ((data.phone || data.wa) && !document.getElementById("appt-phone").value) {
-          document.getElementById("appt-phone").value = data.phone || data.wa;
+        if ((receiver.wa || data.bookingWa || data.phone || data.wa) && !document.getElementById("appt-phone").value) {
+          document.getElementById("appt-phone").value = receiver.wa || data.bookingWa || data.phone || data.wa;
         }
-        if (data.email && !document.getElementById("appt-email").value) {
-          document.getElementById("appt-email").value = data.email;
+        if ((receiver.email || data.bookingEmail || data.email) && !document.getElementById("appt-email").value) {
+          document.getElementById("appt-email").value = receiver.email || data.bookingEmail || data.email;
         }
+
         validateAppointmentForm();
-      } catch (_) {}
+        return true;
+      } catch (_) {
+        triggerBookingGuard("Gagal membaca data kode booking.", "../cek-kode/index.html");
+        return false;
+      }
+    }
+
+    // Muat Mode Reschedule (?reschedule=APT-...)
+    function hydrateRescheduleMode() {
+      if (!rescheduleId) return;
+      const target = getUserAppointments().find((a) => a.id === rescheduleId);
+      if (!target) {
+        rescheduleId = "";
+        return;
+      }
+
+      document.getElementById("reschedule-banner").classList.remove("hidden");
+      document.getElementById("reschedule-id-label").textContent = target.id;
+      document.getElementById("appt-form-heading").textContent = "Reschedule Janji Temu";
+      document.getElementById("btn-submit-appt").textContent = "Simpan Reschedule & WA ↗";
+      document.getElementById("cancel-reschedule-link").href = activeBookingCode
+        ? `../cek-kode/index.html#kode=${encodeURIComponent(activeBookingCode)}`
+        : "index.html";
+
+      document.getElementById("appt-category").value = target.category || "Pra Technical Meeting";
+      if (target.customActivity) {
+        document.getElementById("appt-custom-activity").value = target.customActivity;
+      }
+      if (target.date) {
+        selectedDateKey = target.date;
+        const d = new Date(`${target.date}T00:00:00`);
+        if (!Number.isNaN(d.getTime())) {
+          currentYear = d.getFullYear();
+          currentMonth = d.getMonth();
+        }
+        document.getElementById("appt-date").value = target.date;
+      }
+      if (target.timeSlot) document.getElementById("appt-time").value = target.timeSlot;
+
+      const modeRadio = document.querySelector(`input[name="apptMode"][value="${target.mode || "Online"}"]`);
+      if (modeRadio) modeRadio.checked = true;
+
+      if (target.mode === "Offline") {
+        document.getElementById("appt-location-name").value = target.locationName || "";
+        document.getElementById("appt-location-address").value = target.locationAddress || "";
+        document.getElementById("appt-gmaps-url").value = target.gmapsUrl || "";
+      } else {
+        document.getElementById("appt-online-link").value = target.locationSummary || target.location || "";
+      }
+
+      document.getElementById("appt-name").value = target.clientName || "";
+      document.getElementById("appt-phone").value = target.phone || "";
+      document.getElementById("appt-email").value = target.email || "";
+      document.getElementById("appt-notes").value = target.notes || "";
+
+      syncCategoryModeUI();
+      renderCalendar();
     }
 
     function renderMyAppointments() {
-      const list = getUserAppointments();
+      const list = getUserAppointments().filter(
+        (item) => !activeBookingCode || String(item.bookingCode || "").toUpperCase() === activeBookingCode
+      );
       const el = document.getElementById("my-appointments-list");
       if (!list.length) {
-        el.innerHTML = `<p class="text-xs text-gray-500">Belum ada pengajuan janji temu lokal.</p>`;
+        el.innerHTML = `<p class="text-xs text-gray-500">Belum ada pengajuan janji temu untuk kode ini.</p>`;
         return;
       }
 
@@ -1128,11 +1291,16 @@
                 }">${isApproved ? "Disetujui" : "Menunggu Persetujuan"}</span>
               </div>
               <p class="text-gray-600">${escapeHtml(item.date)} • ${escapeHtml(item.timeSlot)} • ${escapeHtml(item.mode)} (${escapeHtml(item.locationSummary || item.location || "-")})</p>
-              ${
-                !isApproved
-                  ? `<button type="button" data-approve-appt="${escapeHtml(item.id)}" class="rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-2.5 py-1 text-[10px]">Setujui (Demo Admin)</button>`
-                  : ""
-              }
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                ${
+                  !isApproved
+                    ? `<button type="button" data-approve-appt="${escapeHtml(item.id)}" class="rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-2.5 py-1 text-[10px]">Setujui (Demo Admin)</button>`
+                    : ""
+                }
+                <a href="index.html?reschedule=${encodeURIComponent(item.id)}#kode=${encodeURIComponent(activeBookingCode)}" class="rounded-lg border border-plum-200 hover:bg-plum-50 text-plum-950 font-bold px-2.5 py-1 text-[10px]">
+                  ↻ Reschedule
+                </a>
+              </div>
             </div>
           `;
         })
@@ -1186,8 +1354,20 @@
     document.getElementById("appointment-form").addEventListener("input", validateAppointmentForm);
     document.getElementById("appointment-form").addEventListener("change", validateAppointmentForm);
 
+    // Tombol Cek Kode di Hero diarahkan ke ../cek-kode/index.html
+    document.getElementById("btn-load-booking").addEventListener("click", () => {
+      const code = document.getElementById("booking-code-input").value.trim().toUpperCase();
+      window.location.href = code
+        ? `../cek-kode/index.html#kode=${encodeURIComponent(code)}`
+        : "../cek-kode/index.html";
+    });
+
     document.getElementById("appointment-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!hasValidActiveBooking) {
+        triggerBookingGuard("Kode booking aktif diperlukan sebelum mengajukan janji temu.", "../cek-kode/index.html");
+        return;
+      }
       if (!validateAppointmentForm()) return;
 
       const category = document.getElementById("appt-category").value;
@@ -1206,45 +1386,79 @@
       const phone = document.getElementById("appt-phone").value.trim();
       const email = document.getElementById("appt-email").value.trim();
       const notes = document.getElementById("appt-notes").value.trim();
-      const bookingCode = document.getElementById("booking-code-input").value.trim().toUpperCase();
+      const bookingCode = activeBookingCode;
 
-      const conflict = getAllCalendarEvents().some((ev) => ev.date === date && ev.timeSlot === timeSlot);
+      const conflict = getAllCalendarEvents().some(
+        (ev) => ev.id !== rescheduleId && ev.date === date && ev.timeSlot === timeSlot
+      );
       if (conflict) {
         showToast("Slot jam tersebut sudah terisi. Silakan pilih jam lain.");
         return;
       }
 
-      const record = {
-        id: `APT-${Date.now().toString(36).toUpperCase()}`,
-        bookingCode,
-        category,
-        customActivity,
-        date,
-        timeSlot,
-        mode,
-        locationName: mode === "Offline" ? locationName : "",
-        locationAddress: mode === "Offline" ? locationAddress : "",
-        gmapsUrl: mode === "Offline" ? gmapsUrl : "",
-        locationSummary,
-        clientName,
-        phone,
-        email,
-        notes,
-        status: "pending",
-        createdAt: new Date().toISOString(),
-      };
-
       const list = getUserAppointments();
-      list.push(record);
+      let savedRecord;
+
+      if (rescheduleId) {
+        const idx = list.findIndex((item) => item.id === rescheduleId);
+        if (idx !== -1) {
+          savedRecord = {
+            ...list[idx],
+            bookingCode,
+            category,
+            customActivity,
+            date,
+            timeSlot,
+            mode,
+            locationName: mode === "Offline" ? locationName : "",
+            locationAddress: mode === "Offline" ? locationAddress : "",
+            gmapsUrl: mode === "Offline" ? gmapsUrl : "",
+            locationSummary,
+            clientName,
+            phone,
+            email,
+            notes,
+            status: "pending",
+            rescheduledAt: new Date().toISOString(),
+          };
+          list[idx] = savedRecord;
+        }
+      }
+
+      if (!savedRecord) {
+        savedRecord = {
+          id: `APT-${Date.now().toString(36).toUpperCase()}`,
+          bookingCode,
+          category,
+          customActivity,
+          date,
+          timeSlot,
+          mode,
+          locationName: mode === "Offline" ? locationName : "",
+          locationAddress: mode === "Offline" ? locationAddress : "",
+          gmapsUrl: mode === "Offline" ? gmapsUrl : "",
+          locationSummary,
+          clientName,
+          phone,
+          email,
+          notes,
+          status: "pending",
+          createdAt: new Date().toISOString(),
+        };
+        list.push(savedRecord);
+      }
+
       saveUserAppointments(list);
       renderMyAppointments();
+      renderCalendar();
 
-      document.getElementById("saved-appt-id-badge").textContent = record.id;
+      document.getElementById("saved-appt-id-badge").textContent = savedRecord.id;
 
+      const actionLabel = rescheduleId ? "RESCHEDULE Janji Temu" : "Pengajuan Janji Temu";
       const text = encodeURIComponent(
-        `Halo Tim MANJAH, saya ingin mengajukan Janji Temu:\n` +
-        `- ID Janji Temu: ${record.id}\n` +
-        (bookingCode ? `- Kode Booking: ${bookingCode}\n` : "") +
+        `Halo Tim MANJAH, saya ingin mengirim *${actionLabel}*:\n` +
+        `- ID Janji Temu: ${savedRecord.id}\n` +
+        `- Kode Booking: ${bookingCode}\n` +
         `- Kategori: ${category}${customActivity ? ` (${customActivity})` : ""}\n` +
         `- Tanggal & Jam: ${date} (${timeSlot})\n` +
         `- Mode: ${mode}\n` +
@@ -1278,28 +1492,20 @@
       showToast("Janji temu disetujui (demo) dan tampil di kalender.");
     });
 
-    document.getElementById("btn-load-booking").addEventListener("click", () => {
-      loadBookingByCode(document.getElementById("booking-code-input").value);
-    });
-
-    document.getElementById("btn-clear-booking-session").addEventListener("click", () => {
-      document.getElementById("booking-code-input").value = "";
-      document.getElementById("booking-summary-card").classList.add("hidden");
-      document.getElementById("booking-status-pill").textContent = "Belum ada kode booking aktif dimuat.";
-    });
-
-    // Init
+    // Init + Guard Wajib Kode Booking Aktif
     syncCategoryModeUI();
-    renderCalendar();
-    renderMyAppointments();
 
     const hashMatch = window.location.hash.match(/kode=([A-Z0-9-]+)/i);
     const queryCode = new URLSearchParams(window.location.search).get("kode");
-    const initialCode = (hashMatch && hashMatch[1]) || queryCode || "";
-    if (initialCode) {
-      document.getElementById("booking-code-input").value = initialCode.toUpperCase();
-      loadBookingByCode(initialCode);
+    const sessionCode = sessionStorage.getItem(STORE_ACTIVE_CODE_KEY);
+    const initialCode = ((hashMatch && hashMatch[1]) || queryCode || sessionCode || "").toUpperCase();
+
+    const ok = loadBookingByCode(initialCode);
+    if (ok) {
+      hydrateRescheduleMode();
     }
+    renderCalendar();
+    renderMyAppointments();
   </script>
 </body>
 </html>
