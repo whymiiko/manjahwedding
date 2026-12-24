@@ -171,6 +171,17 @@
   <!-- Header / Navbar Mount (diatur terpusat oleh ../assets/manjah-nav.js) -->
   <div id="manjah-header-mount"></div>
 
+  <!-- Toast Notifikasi -->
+  <div
+    id="vendor-toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-24 md:bottom-6 right-5 z-[90] hidden max-w-sm rounded-2xl bg-plum-950 text-white px-4 py-3 text-xs sm:text-sm shadow-2xl border border-white/15 items-center gap-2.5"
+  >
+    <span class="h-2.5 w-2.5 rounded-full bg-gold shrink-0"></span>
+    <span id="vendor-toast-msg">Tautan disalin.</span>
+  </div>
+
   <main>
     <section id="vendor-profiling" class="py-16 sm:py-20">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -288,6 +299,47 @@
         </div>
 
         <ul id="vendor-modal-perks" class="grid sm:grid-cols-2 gap-2 text-xs sm:text-sm text-gray-700"></ul>
+
+        <!-- Bar Aksi URL & Share -->
+        <div class="relative rounded-2xl bg-plum-50/70 border border-plum-100 p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-plum-800">Tautan Profil Vendor</p>
+            <p id="vendor-modal-url-preview" class="text-xs font-mono text-plum-950 truncate">-</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              id="vendor-modal-copy-url"
+              type="button"
+              class="rounded-xl border border-plum-200 bg-white hover:bg-plum-100 text-plum-950 text-xs font-bold px-3.5 py-2 transition-colors"
+            >
+              🔗 URL
+            </button>
+            <button
+              id="vendor-modal-share-btn"
+              type="button"
+              class="rounded-xl bg-gold hover:bg-gold/90 text-plum-950 text-xs font-extrabold px-3.5 py-2 transition-colors"
+            >
+              📤 Share
+            </button>
+          </div>
+
+          <!-- Popover Fallback Share (muncul jika Web Share API tidak tersedia) -->
+          <div
+            id="vendor-share-popover"
+            class="hidden absolute right-3 bottom-full mb-2 z-20 w-60 rounded-2xl bg-plum-950 text-white p-2.5 shadow-2xl border border-white/15 space-y-1.5 text-xs"
+          >
+            <p class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-gold">Bagikan ke</p>
+            <a id="share-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-white/10 font-semibold">
+              <span>WhatsApp</span><span>↗</span>
+            </a>
+            <a id="share-tg-link" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-white/10 font-semibold">
+              <span>Telegram</span><span>↗</span>
+            </a>
+            <button id="share-copy-text-btn" type="button" class="w-full flex items-center justify-between rounded-xl px-3 py-2 hover:bg-white/10 font-semibold text-left">
+              <span>Salin Ringkasan &amp; Link</span><span>📋</span>
+            </button>
+          </div>
+        </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-plum-100">
           <div>
@@ -431,7 +483,49 @@
     const tabsEl = document.querySelectorAll(".vendor-tab");
     const modalEl = document.getElementById("manjah-vendor-modal");
     const closeBtn = document.getElementById("vendor-modal-close");
+    const sharePopover = document.getElementById("vendor-share-popover");
     let activeFilter = "all";
+    let currentVendor = null;
+
+    function showToast(msg) {
+      const toast = document.getElementById("vendor-toast");
+      const msgEl = document.getElementById("vendor-toast-msg");
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      clearTimeout(window.__vendorToastTimer);
+      window.__vendorToastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2800);
+    }
+
+    function getVendorShareUrl(vendor) {
+      const base = `${window.location.origin && window.location.origin !== "null" ? window.location.origin + window.location.pathname : window.location.href.split("#")[0]}`;
+      return `${base}#vendor=${encodeURIComponent(vendor.id)}`;
+    }
+
+    function getVendorShareText(vendor) {
+      return `Profil Vendor Rekanan MANJAH: *${vendor.name}* (${vendor.categoryLabel} — ${vendor.area}). IG: ${vendor.igHandle}`;
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }
+    }
 
     function renderCards() {
       const list = activeFilter === "all" ? VENDOR_PROFILES : VENDOR_PROFILES.filter((v) => v.category === activeFilter);
@@ -503,6 +597,8 @@
     function openVendorModal(id) {
       const v = VENDOR_PROFILES.find((item) => item.id === id);
       if (!v || !modalEl) return;
+      currentVendor = v;
+      sharePopover?.classList.add("hidden");
 
       document.getElementById("vendor-modal-cat").textContent = v.categoryLabel;
       document.getElementById("vendor-modal-name").textContent = v.name;
@@ -520,6 +616,12 @@
 
       document.getElementById("vendor-modal-bio").textContent = v.bio;
       document.getElementById("vendor-modal-price").textContent = v.priceNote;
+
+      const shareUrl = getVendorShareUrl(v);
+      const shareText = getVendorShareText(v);
+      document.getElementById("vendor-modal-url-preview").textContent = shareUrl;
+      document.getElementById("share-wa-link").href = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`;
+      document.getElementById("share-tg-link").href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
 
       const locBox = document.getElementById("vendor-modal-location-box");
       const addrEl = document.getElementById("vendor-modal-address");
@@ -561,10 +663,47 @@
     function closeVendorModal() {
       const mapWrap = document.getElementById("vendor-modal-map-wrap");
       if (mapWrap) mapWrap.innerHTML = "";
+      sharePopover?.classList.add("hidden");
       window.resetVendorZoom?.();
       modalEl?.classList.add("hidden");
       document.body.classList.remove("overflow-hidden");
     }
+
+    document.getElementById("vendor-modal-copy-url")?.addEventListener("click", async () => {
+      if (!currentVendor) return;
+      const url = getVendorShareUrl(currentVendor);
+      const ok = await copyToClipboard(url);
+      showToast(ok ? `URL profil ${currentVendor.name} disalin.` : "Gagal menyalin URL.");
+    });
+
+    document.getElementById("vendor-modal-share-btn")?.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (!currentVendor) return;
+      const url = getVendorShareUrl(currentVendor);
+      const text = getVendorShareText(currentVendor);
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `${currentVendor.name} — MANJAH Vendor`,
+            text,
+            url,
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      sharePopover?.classList.toggle("hidden");
+    });
+
+    document.getElementById("share-copy-text-btn")?.addEventListener("click", async () => {
+      if (!currentVendor) return;
+      const payload = `${getVendorShareText(currentVendor)}\n${getVendorShareUrl(currentVendor)}`;
+      const ok = await copyToClipboard(payload);
+      sharePopover?.classList.add("hidden");
+      showToast(ok ? "Ringkasan & link vendor disalin." : "Gagal menyalin.");
+    });
 
     tabsEl.forEach((tab) => {
       tab.addEventListener("click", () => {
@@ -580,9 +719,21 @@
     });
 
     closeBtn?.addEventListener("click", closeVendorModal);
-    modalEl?.addEventListener("click", (e) => { if (e.target === modalEl) closeVendorModal(); });
+    modalEl?.addEventListener("click", (e) => {
+      if (e.target === modalEl) {
+        closeVendorModal();
+      } else if (!e.target.closest("#vendor-share-popover") && !e.target.closest("#vendor-modal-share-btn")) {
+        sharePopover?.classList.add("hidden");
+      }
+    });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeVendorModal(); });
     renderCards();
+
+    // Auto-buka modal jika ada #vendor=<id> di URL
+    const hashVendorMatch = window.location.hash.match(/vendor=([a-z0-9-]+)/i);
+    if (hashVendorMatch && hashVendorMatch[1]) {
+      openVendorModal(hashVendorMatch[1]);
+    }
 
     gridEl.addEventListener("click", (e) => {
       if (e.target.closest("a[href]")) return;
