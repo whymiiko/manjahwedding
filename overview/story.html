@@ -53,46 +53,190 @@
     .manjah-sticker {
       box-shadow: 0 0 0 3px #fff, 0 10px 24px -8px rgba(45, 5, 31, 0.25);
     }
+
+    /* Kolase Hero Bergerak (Marquee) */
+    @keyframes collageScrollLeft {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    @keyframes collageScrollRight {
+      0% { transform: translate3d(-50%, 0, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+    .collage-track {
+      display: flex;
+      width: max-content;
+      gap: 0.75rem;
+      will-change: transform;
+    }
+    .collage-track-left {
+      animation: collageScrollLeft var(--dur, 42s) linear infinite;
+    }
+    .collage-track-right {
+      animation: collageScrollRight var(--dur, 48s) linear infinite;
+    }
+    .collage-tile {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1rem;
+      flex: 0 0 auto;
+      background: #1a1a1a;
+      box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.45);
+    }
+    .collage-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.03) saturate(1.06);
+    }
+
+    /* Animasi Judul Hidup */
+    @keyframes heroFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .hero-reveal {
+      opacity: 0;
+      animation: heroFadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: var(--delay, 0ms);
+    }
+
+    @keyframes goldShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .text-gold-shimmer {
+      background: linear-gradient(90deg, #D4AF37 0%, #FFF1B8 45%, #D4AF37 75%, #E6CA67 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldShimmer 4.5s ease-in-out infinite;
+    }
+
+    .title-animate {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .title-animate.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .title-underline {
+      position: relative;
+      display: inline-block;
+    }
+    .title-underline::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -6px;
+      height: 3px;
+      width: 0;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #D4AF37, #E6CA67);
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+    }
+    .title-animate.is-visible .title-underline::after,
+    .title-animate.is-visible.title-underline::after {
+      width: 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .manjah-float,
+      .collage-track-left,
+      .collage-track-right,
+      .hero-reveal,
+      .text-gold-shimmer {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .title-animate {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .title-underline::after {
+        width: 100% !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body
   data-nav-mode="default"
   data-active-nav="cerita"
+  data-nav-transparent="true"
   class="bg-plum-50/50 text-ink font-sans antialiased selection:bg-plum-800 selection:text-white overflow-x-hidden pb-24 md:pb-0"
 >
   <!-- Header / Navbar Mount -->
   <div id="manjah-header-mount"></div>
 
   <main>
-    <!-- 1. Hero Section -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white py-16 sm:py-24">
-      <!-- Dekorasi ikon ringan -->
-      <div aria-hidden="true" class="pointer-events-none absolute -top-12 -right-12 h-64 w-64 rounded-full bg-gold/15 blur-3xl"></div>
-      <div aria-hidden="true" class="pointer-events-none absolute -bottom-16 -left-16 h-72 w-72 rounded-full bg-plum-50/10 blur-3xl"></div>
+    <!-- 1. Hero Section dengan Kolase Foto Bergerak (Jelas, Tanpa Overlay Ungu Pekat) -->
+    <section
+      data-hero-video-nav
+      class="relative overflow-hidden bg-neutral-950 text-white pt-28 sm:pt-32 pb-16 sm:pb-24 min-h-[82vh] flex items-center"
+    >
+      <!-- Background Kolase Foto Bergerak -->
+      <div
+        id="hero-collage-bg"
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 z-0 flex flex-col justify-center gap-3 py-3 overflow-hidden select-none"
+      ></div>
 
-      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
+      <!-- Scrim Netral Tipis (hanya untuk keterbacaan teks & navbar atas, foto tetap jernih) -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-black/55 via-black/25 to-black/65"
+      ></div>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-black/75 via-black/40 to-transparent"
+      ></div>
+
+      <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
         <div class="lg:col-span-8 space-y-6">
-          <div class="inline-flex items-center gap-2 rounded-full bg-white/12 border border-gold/40 px-4 py-1.5 text-xs font-extrabold tracking-wide text-gold">
+          <div
+            style="--delay: 60ms;"
+            class="hero-reveal inline-flex items-center gap-2 rounded-full bg-black/45 backdrop-blur-md border border-gold/50 px-4 py-1.5 text-xs font-extrabold tracking-wide text-gold"
+          >
             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zm7 12l1 2.8L23 18l-2.8 1L19 22l-1-3-3-1 3-1.2L19 14zM5 15l.8 2.2L8 18l-2.2.8L5 21l-.8-2.2L2 18l2.2-.8L5 15z"/>
             </svg>
             <span>TENTANG KAMI • ANTI-DRAMA CLUB</span>
           </div>
 
-          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-            Urusan Nikah Harusnya <span class="text-gold italic">Seru</span>, Bukan Bikin Pusing.
+          <h1
+            style="--delay: 160ms;"
+            class="hero-reveal font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.55)]"
+          >
+            Urusan Nikah Harusnya <span class="text-gold-shimmer italic">Seru</span>, Bukan Bikin Pusing.
           </h1>
 
-          <p class="text-base sm:text-lg text-plum-100/95 leading-relaxed max-w-2xl">
+          <p
+            style="--delay: 280ms;"
+            class="hero-reveal text-base sm:text-lg text-white/95 leading-relaxed max-w-2xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
+          >
             Lahir tahun 2025, MANJAH Wedding Organizer hadir sebagai One-Stop Wedding Service yang mendobrak kesan kaku dunia pernikahan. Kami di sini untuk jadi sahabat terbaikmu di masa persiapan—dan eksekutor paling sat-set di hari bahagiamu.
           </p>
 
-          <div class="flex flex-wrap gap-3 pt-1">
+          <div style="--delay: 380ms;" class="hero-reveal flex flex-wrap gap-3 pt-1">
             <a
               href="../form-manjah/index.html?source=Cerita%20MANJAH%20Hero"
               data-manjah-form-link
               data-source="Cerita MANJAH Hero"
-              class="inline-flex items-center gap-2 rounded-full bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-sm px-6 py-3.5 shadow-plum transition-colors"
+              class="inline-flex items-center gap-2 rounded-full bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-sm px-6 py-3.5 shadow-lg transition-colors"
             >
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>
@@ -101,7 +245,7 @@
             </a>
             <a
               href="#filosofi"
-              class="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-sm px-6 py-3.5 transition-colors"
+              class="inline-flex items-center gap-2 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md border border-white/35 text-white font-bold text-sm px-6 py-3.5 transition-colors"
             >
               <span>Baca Cerita Kami</span>
               <span>↓</span>
@@ -109,9 +253,9 @@
           </div>
         </div>
 
-        <!-- Mini Badge Card Lucu -->
-        <div class="lg:col-span-4">
-          <div class="manjah-float rounded-3xl bg-white/10 border border-white/20 backdrop-blur-md p-6 space-y-4">
+        <!-- Mini Badge Card -->
+        <div style="--delay: 320ms;" class="hero-reveal lg:col-span-4">
+          <div class="manjah-float rounded-3xl bg-black/45 border border-white/25 backdrop-blur-md p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between">
               <span class="manjah-sticker inline-flex items-center gap-1.5 rounded-full bg-gold text-plum-950 text-xs font-extrabold px-3.5 py-1">
                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -119,16 +263,16 @@
                 </svg>
                 Est. 2025
               </span>
-              <span class="text-xs font-semibold text-plum-100/80">One-Stop WO</span>
+              <span class="text-xs font-semibold text-white/85">One-Stop WO</span>
             </div>
             <div class="grid grid-cols-2 gap-3 text-center">
-              <div class="rounded-2xl bg-plum-950/60 border border-white/10 p-3.5">
+              <div class="rounded-2xl bg-black/45 border border-white/15 p-3.5">
                 <p class="font-serif text-2xl font-bold text-gold">0% Drama</p>
-                <p class="text-[11px] text-plum-100/80 mt-0.5">Vibe Bersahabat</p>
+                <p class="text-[11px] text-white/85 mt-0.5">Vibe Bersahabat</p>
               </div>
-              <div class="rounded-2xl bg-plum-950/60 border border-white/10 p-3.5">
+              <div class="rounded-2xl bg-black/45 border border-white/15 p-3.5">
                 <p class="font-serif text-2xl font-bold text-gold">100% SOP</p>
-                <p class="text-[11px] text-plum-100/80 mt-0.5">Eksekusi Sat-Set</p>
+                <p class="text-[11px] text-white/85 mt-0.5">Eksekusi Sat-Set</p>
               </div>
             </div>
           </div>
@@ -146,8 +290,8 @@
             </svg>
             Asal Mula &amp; Filosofi
           </span>
-          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-plum-950 leading-tight">
-            Kenapa Harus MANJAH?
+          <h2 data-animate-title class="title-animate font-serif text-3xl sm:text-4xl font-bold text-plum-950 leading-tight">
+            <span class="title-underline">Kenapa Harus MANJAH?</span>
           </h2>
           <div class="flex flex-wrap gap-2 pt-2">
             <span class="inline-flex items-center gap-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs font-bold px-3 py-1.5">
@@ -182,8 +326,8 @@
             </svg>
             Tim di Balik Layar
           </span>
-          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-plum-950">
-            Bukan Pegawai Kaku, Kami Kumpulan Talent Asik.
+          <h2 data-animate-title class="title-animate font-serif text-3xl sm:text-4xl font-bold text-plum-950">
+            Bukan Pegawai Kaku, Kami <span class="title-underline">Kumpulan Talent Asik.</span>
           </h2>
           <p class="text-sm font-extrabold uppercase tracking-wider text-plum-800">
             Siapa sih yang ada di balik layar MANJAH?
@@ -254,8 +398,8 @@
           </svg>
           Mini-Highlight • Anti-Drama Club
         </span>
-        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-plum-950">
-          Masalah Klasik Nikahan? Udah Kita Beresin.
+        <h2 data-animate-title class="title-animate font-serif text-3xl sm:text-4xl font-bold text-plum-950">
+          Masalah Klasik Nikahan? <span class="title-underline">Udah Kita Beresin.</span>
         </h2>
       </div>
 
@@ -298,7 +442,7 @@
       </div>
     </section>
 
-    <!-- 💡 Tambahan Opsional: Open Recruitment -->
+    <!-- Tambahan Opsional: Open Recruitment -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
       <div class="rounded-[2rem] bg-amber-50/80 border-2 border-amber-200/90 p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="space-y-2 max-w-2xl">
@@ -308,7 +452,7 @@
             </svg>
             Open Recruitment • Ekosistem Terbuka
           </span>
-          <h3 class="font-serif text-2xl sm:text-3xl font-bold text-plum-950">
+          <h3 data-animate-title class="title-animate font-serif text-2xl sm:text-3xl font-bold text-plum-950">
             Punya Jiwa Sat-Set, Humoris, &amp; Passion di Dunia Wedding?
           </h3>
           <p class="text-sm sm:text-base text-gray-700 leading-relaxed">
@@ -334,8 +478,8 @@
           </svg>
         </div>
 
-        <h2 class="font-serif text-3xl sm:text-5xl font-bold max-w-3xl mx-auto leading-tight">
-          Siap Wujudkan Nikahan Impian Tanpa Drama?
+        <h2 data-animate-title class="title-animate font-serif text-3xl sm:text-5xl font-bold max-w-3xl mx-auto leading-tight">
+          Siap Wujudkan Nikahan Impian <span class="text-gold-shimmer italic">Tanpa Drama?</span>
         </h2>
 
         <p class="text-sm sm:text-base text-plum-100/90 max-w-2xl mx-auto leading-relaxed">
@@ -367,5 +511,90 @@
   <div id="manjah-bottom-nav-mount"></div>
 
   <script src="../assets/manjah-nav.js"></script>
+
+  <script>
+    // 1. Hero Kolase Foto Acak Bergerak (Set daftar gambar di sini)
+    (function initHeroCollage() {
+      const container = document.getElementById("hero-collage-bg");
+      if (!container) return;
+
+      const HERO_COLLAGE_IMAGES = [
+        "../images/story1.jpg",
+        "../images/story2.jpg",
+        "../images/story3.jpg",
+        "../images/story4.jpg",
+        "../images/16.jpg",
+        "../images/17.jpg",
+        "../images/18.jpg",
+        "../images/19.jpg",
+        "../images/20.jpg"
+      ];
+
+      function shuffle(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      const rowConfigs = [
+        { dir: "left", dur: "44s", heights: "h-36 sm:h-44 lg:h-48", widths: ["w-52 sm:w-64", "w-40 sm:w-52", "w-60 sm:w-72", "w-44 sm:w-56"] },
+        { dir: "right", dur: "50s", heights: "h-40 sm:h-48 lg:h-52", widths: ["w-60 sm:w-72", "w-44 sm:w-56", "w-52 sm:w-64", "w-40 sm:w-52"] },
+        { dir: "left", dur: "40s", heights: "h-36 sm:h-44 lg:h-48", widths: ["w-44 sm:w-56", "w-60 sm:w-72", "w-40 sm:w-52", "w-52 sm:w-64"] },
+      ];
+
+      container.innerHTML = rowConfigs
+        .map((cfg) => {
+          const randomized = shuffle(HERO_COLLAGE_IMAGES);
+          const tilesHtml = randomized
+            .map((src, idx) => {
+              const wClass = cfg.widths[idx % cfg.widths.length];
+              return `
+                <div class="collage-tile ${cfg.heights} ${wClass}">
+                  <img src="${src}" alt="" loading="eager" onerror="this.closest('.collage-tile').style.display='none'" />
+                </div>
+              `;
+            })
+            .join("");
+
+          const dirClass = cfg.dir === "right" ? "collage-track-right" : "collage-track-left";
+          // Duplikasi 2x agar animasi loop mulus tanpa putus
+          return `
+            <div class="collage-track ${dirClass}" style="--dur: ${cfg.dur};">
+              ${tilesHtml}
+              ${tilesHtml}
+            </div>
+          `;
+        })
+        .join("");
+    })();
+
+    // 2. Animasi Scroll-Reveal untuk Judul Section
+    (function initTitleAnimations() {
+      const titles = Array.from(document.querySelectorAll("[data-animate-title]"));
+      if (!titles.length) return;
+
+      if (!("IntersectionObserver" in window)) {
+        titles.forEach((el) => el.classList.add("is-visible"));
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.2 }
+      );
+
+      titles.forEach((el) => observer.observe(el));
+    })();
+  </script>
 </body>
 </html>
