@@ -30,13 +30,13 @@
     const CREW_MONTH = [
       {
         id: "crew-novi",
-        name: "Novi Indryani",
+        name: "Novi Indriyani",
         nickname: "Novi",
         role: "Leader",
         message:
           "Tenang ya Kak, kami jaga rundown dan detail keluarga dari pagi sampai selesai biar kalian tinggal menikmati momen.",
-        igHandle: "@novi.manjah",
-        igUrl: "https://www.instagram.com/",
+        igHandle: "@novindrianie",
+        igUrl: "https://www.instagram.com/novindrianie",
         image: `${base}images/crew-novi-1.jpg`,
         tilt: "-2.2deg",
         tapeRot: "-rotate-3",
@@ -48,21 +48,21 @@
         role: "Stage Manager",
         message:
           "Semua koordinasi vendor, foto-foto dipelaminan lancar, dan waktu akad kita sinkronkan rapi supaya acara mengalir tanpa drama.",
-        igHandle: "@salma.manjah",
-        igUrl: "https://www.instagram.com/",
+        igHandle: "@salmafrhh",
+        igUrl: "https://www.instagram.com/salmafrhh",
         image: `${base}images/crew-salma-1.jpg`,
         tilt: "1.8deg",
         tapeRot: "rotate-2",
       },
       {
         id: "crew-desy",
-        name: "Desy Ratnasari",
+        name: "Desy Indriyani",
         nickname: "Desy",
         role: "Bride & Family Concierge",
         message:
           "Fokus kami bikin pengantin dan orang tua merasa nyaman, terarah, dan tetap rileks di setiap sesi foto.",
         igHandle: "@desy.manjah",
-        igUrl: "https://www.instagram.com/",
+        igUrl: "https://www.instagram.com/desyindriany",
         image: `${base}images/crew-desy-1.jpg`,
         tilt: "-1.4deg",
         tapeRot: "-rotate-2",
