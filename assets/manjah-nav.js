@@ -13,7 +13,7 @@
     if (rawSrc.startsWith("./") || rawSrc.startsWith("assets/")) return "";
 
     const pathname = (window.location.pathname || "").replace(/\\/g, "/");
-    if (/\/(form-manjah|vendor-profiling|crew-profiling|appointment|cek-kode)(\/|$)/i.test(pathname)) {
+    if (/\/(form-manjah|vendor-profiling|crew-profiling|appointment|cek-kode|overview)(\/|$)/i.test(pathname)) {
       return "../";
     }
     return "";
@@ -41,11 +41,11 @@
 
   const navTree = [
     {
-      key: "layanan",
-      label: "Layanan",
+      key: "tentang",
+      label: "Tentang Manjah",
       children: [
-        { label: "Anti-Drama Club", href: `${rootPrefix}index.html#layanan` },
-        { label: "Wedding Service", href: `${rootPrefix}index.html#paket`, mode: "detail" },
+        { label: "Cerita Manjah", href: `${rootPrefix}overview/story.html` },
+        { label: "Layanan", href: `${rootPrefix}overview/services.html` },
       ],
     },
     {
@@ -98,6 +98,7 @@
 
   try {
     if (headerMount) {
+      const currentPath = (window.location.pathname || "").replace(/\\/g, "/");
       headerMount.innerHTML = `
         <header id="manjah-site-header" class="${headerClasses}">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
@@ -120,8 +121,14 @@
             <nav id="manjah-desktop-nav" aria-label="Navigasi utama" class="hidden md:flex items-center gap-6 text-sm font-semibold">
               ${navTree
                 .map((item, idx) => {
+                  const isOverviewMatch =
+                    item.key === "tentang" &&
+                    (activeNav === "cerita" ||
+                      activeNav === "layanan" ||
+                      /\/overview\/(story|services)\.html/i.test(currentPath));
                   const isActive =
                     activeNav === item.key ||
+                    isOverviewMatch ||
                     (item.key === "performa" && activeNav === "vendor") ||
                     (item.children && item.children.some((c) => c.href.includes(activeNav) && activeNav));
 
@@ -479,3 +486,4 @@
   window.addEventListener("scroll", syncScrollTopBtn, { passive: true });
   syncScrollTopBtn();
 })();
+```[cite: 7]
