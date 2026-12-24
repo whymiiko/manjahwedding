@@ -774,15 +774,9 @@
       <div id="video-modal-stage" class="bg-black aspect-video w-full flex items-center justify-center"></div>
     </div>
   </div>
-  <body
-    data-nav-mode="landing"
-    data-active-nav=""
-    class="bg-plum-50/40 text-ink font-sans antialiased selection:bg-plum-800 selection:text-white overflow-x-hidden pb-24 md:pb-0"
-  >
-    <!-- ... -->
-
-    <!-- Bottom Nav Mount (diatur terpusat oleh ./assets/manjah-nav.js) -->
-    <div id="manjah-bottom-nav-mount"></div>
+  
+  <!-- Bottom Nav Mount (diatur terpusat oleh ./assets/manjah-nav.js) -->
+  <div id="manjah-bottom-nav-mount"></div>
     
   <!-- Shared Nav Script -->
   <script src="./assets/manjah-nav.js"></script>
@@ -1042,6 +1036,42 @@
         videoModal.classList.add("hidden");
       }
     });
+    (function syncBottomNavOnScroll() {
+      const paketEl = document.getElementById("paket");
+      const kontakEl = document.getElementById("kontak");
+      if (!paketEl && !kontakEl) return;
+
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const triggerY = window.innerHeight * 0.45;
+        let nextNav = "";
+
+        if (kontakEl && kontakEl.getBoundingClientRect().top <= triggerY) {
+          nextNav = "kontak";
+        } else if (paketEl && paketEl.getBoundingClientRect().top <= triggerY) {
+          nextNav = "paket";
+        }
+
+        if (document.body.dataset.activeNav !== nextNav) {
+          document.body.dataset.activeNav = nextNav;
+          window.dispatchEvent(new CustomEvent("manjah:active-nav-change"));
+        }
+      };
+
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(update);
+          }
+        },
+        { passive: true }
+      );
+      window.addEventListener("resize", update, { passive: true });
+      update();
+    })();
   </script>
 </body>
 </html>

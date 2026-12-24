@@ -32,7 +32,8 @@
   const cekKodeHref = buildTargetUrl("cek-kode/index.html");
 
   const mode = document.body.dataset.navMode || "default"; // "landing" | "form" | "default"
-  const activeNav = document.body.dataset.activeNav || "";
+  const rawActiveNav = (document.body.dataset.activeNav || "").trim().toLowerCase();
+  const activeNav = rawActiveNav === "crew" ? "squad" : rawActiveNav;
 
   const isTransparentHeroNav =
     document.body.dataset.navTransparent === "true" ||
@@ -121,6 +122,7 @@
                 .map((item, idx) => {
                   const isActive =
                     activeNav === item.key ||
+                    (item.key === "performa" && activeNav === "vendor") ||
                     (item.children && item.children.some((c) => c.href.includes(activeNav) && activeNav));
 
                   if (item.children && item.children.length) {
@@ -310,35 +312,59 @@
         },
       ];
 
-      bottomMount.innerHTML = `
-        <nav
-          id="manjah-bottom-nav"
-          aria-label="Navigasi mobile bawah"
-          class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-plum-100 pb-[env(safe-area-inset-bottom)]"
-        >
-          <div class="grid grid-cols-6 gap-0.5 px-1.5 py-1.5 text-[10px] font-semibold">
-            ${mobileItems
-              .map((item) => {
-                const isActive = activeNav === item.key;
-                const cls = isActive
-                  ? "bg-plum-950 text-gold font-bold shadow-sm"
-                  : "text-plum-900 hover:bg-plum-50";
-                const iconCls = isActive
-                  ? "h-4 w-4 mb-0.5 text-gold stroke-gold"
-                  : "h-4 w-4 mb-0.5 text-plum-900 stroke-current";
-                const extraAttr = item.isForm ? `data-manjah-form-link data-source="Mobile Nav Formulir"` : "";
-                const currentAttr = isActive ? `aria-current="page"` : "";
-                return `
-                  <a href="${item.href}" ${extraAttr} ${currentAttr} class="flex flex-col items-center justify-center rounded-xl py-1 transition-colors ${cls}">
-                    <svg class="${iconCls}" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${item.icon}</svg>
-                    <span>${item.label}</span>
-                  </a>
-                `;
-              })
-              .join("")}
-          </div>
-        </nav>
-      `;
+      function resolveActiveMobileKey() {
+        const attrRaw = (document.body.dataset.activeNav || "").trim().toLowerCase();
+        const attrMapped = attrRaw === "crew" ? "squad" : attrRaw;
+        if (attrMapped) return attrMapped;
+
+        const pathname = (window.location.pathname || "").toLowerCase();
+        if (pathname.includes("crew-profiling")) return "squad";
+        if (pathname.includes("vendor-profiling")) return "vendor";
+        if (pathname.includes("form-manjah")) return "formulir";
+        if (pathname.includes("appointment")) return "janji";
+
+        const hash = (window.location.hash || "").toLowerCase();
+        if (hash === "#paket" || hash === "#kalkulator") return "paket";
+        if (hash === "#kontak") return "kontak";
+        return "";
+      }
+
+      function renderBottomNav() {
+        const currentKey = resolveActiveMobileKey();
+        bottomMount.innerHTML = `
+          <nav
+            id="manjah-bottom-nav"
+            aria-label="Navigasi mobile bawah"
+            class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-plum-100 pb-[env(safe-area-inset-bottom)]"
+          >
+            <div class="grid grid-cols-6 gap-0.5 px-1.5 py-1.5 text-[10px] font-semibold">
+              ${mobileItems
+                .map((item) => {
+                  const isActive = currentKey === item.key;
+                  const cls = isActive
+                    ? "bg-plum-950 text-gold font-bold shadow-sm"
+                    : "text-plum-900 hover:bg-plum-50";
+                  const iconCls = isActive
+                    ? "h-4 w-4 mb-0.5 text-gold"
+                    : "h-4 w-4 mb-0.5 text-plum-900";
+                  const extraAttr = item.isForm ? `data-manjah-form-link data-source="Mobile Nav Formulir"` : "";
+                  const currentAttr = isActive ? `aria-current="page"` : "";
+                  return `
+                    <a href="${item.href}" ${extraAttr} ${currentAttr} class="flex flex-col items-center justify-center rounded-xl py-1 transition-colors ${cls}">
+                      <svg class="${iconCls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${item.icon}</svg>
+                      <span>${item.label}</span>
+                    </a>
+                  `;
+                })
+                .join("")}
+            </div>
+          </nav>
+        `;
+      }
+
+      renderBottomNav();
+      window.addEventListener("hashchange", renderBottomNav);
+      window.addEventListener("manjah:active-nav-change", renderBottomNav);
     }
   } finally {
     document.dispatchEvent(new CustomEvent("manjah:nav-ready"));
