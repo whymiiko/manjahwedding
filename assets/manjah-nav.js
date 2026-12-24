@@ -290,7 +290,7 @@
     },
     true
   );
-  
+
   // Sembunyikan header & bottom nav saat modal terbuka (baik via helper maupun overflow-hidden)
   if (!document.getElementById("manjah-nav-modal-style")) {
     const style = document.createElement("style");
@@ -352,9 +352,9 @@
     scrollTopBtn.setAttribute("aria-label", "Kembali ke atas");
     scrollTopBtn.title = "Kembali ke atas";
     scrollTopBtn.className =
-      "hidden fixed bottom-24 md:bottom-6 right-5 z-40 h-11 w-11 rounded-full bg-plum-950 hover:bg-plum-900 text-gold border border-gold/40 shadow-xl items-center justify-center transition-all duration-200";
+      "hidden fixed bottom-24 md:bottom-6 right-5 z-40 h-11 w-11 rounded-full bg-gold hover:bg-gold/90 text-plum-950 border-2 border-plum-900 shadow-xl items-center justify-center transition-all duration-200";
     scrollTopBtn.innerHTML = `
-      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg class="h-5 w-5 stroke-plum-950" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M18 15l-6-6-6 6" />
       </svg>
     `;
