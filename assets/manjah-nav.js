@@ -87,11 +87,15 @@
     },
   ];
 
-  const primaryCtaHtml =
-    mode === "landing"
-      ? `<a href="${formHref}" data-manjah-form-link data-source="Navbar Konsultasi Gratis" class="hidden sm:inline-flex rounded-full bg-gold hover:bg-gold-light text-plum-950 text-xs font-bold px-4 py-2 transition-colors whitespace-nowrap">Konsultasi Gratis</a>`
-      : `<a href="${formHref}" data-manjah-form-link data-source="Navbar Formulir" class="hidden sm:inline-flex rounded-full bg-plum-950 hover:bg-plum-900 text-white text-xs font-semibold px-3.5 py-2 transition-colors whitespace-nowrap">Formulir</a>`;
+  const ctaSource =
+  mode === "landing"
+    ? "Navbar Konsultasi Gratis"
+    : mode === "form"
+      ? "Navbar Formulir Konsultasi"
+      : "Navbar Konsultasi Gratis";
 
+  const primaryCtaHtml = `<a href="${formHref}" data-manjah-form-link data-source="${ctaSource}" class="hidden sm:inline-flex rounded-full bg-gold hover:bg-gold-light text-plum-950 text-xs font-bold px-4 py-2 transition-colors whitespace-nowrap">Konsultasi Gratis</a>`;
+  
   const headerClasses = isTransparentHeroNav
     ? "fixed top-0 inset-x-0 z-40 bg-transparent text-white border-b border-transparent transition-all duration-300"
     : "sticky top-0 z-40 bg-plum-950 text-white border-b border-white/10 shadow-sm";
