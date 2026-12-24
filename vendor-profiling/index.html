@@ -300,39 +300,40 @@
 
         <ul id="vendor-modal-perks" class="grid sm:grid-cols-2 gap-2 text-xs sm:text-sm text-gray-700"></ul>
 
-        <!-- Dokumen Vendor (download-docs) -->
-        <div id="vendor-modal-docs-box" class="hidden rounded-2xl bg-plum-50/80 border border-plum-100 p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-[11px] font-extrabold uppercase tracking-wider text-plum-900">
-              Price List/Brosur/Pamflet/Catalog
-            </p>
-            <span class="text-[10px] font-semibold text-plum-800">Folder: download-docs</span>
-          </div>
-          <div id="vendor-modal-docs-list" class="grid sm:grid-cols-2 gap-2"></div>
-        </div>
+        <!-- Dokumen Vendor (download-docs), Tombol Url, & Tombol Share -->
+        <div class="relative rounded-2xl bg-plum-50/70 border border-plum-100 p-3 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="vendor-modal-docs-list" class="flex flex-wrap items-center gap-2"></div>
 
-        <!-- Bar Aksi URL & Share -->
-        <div class="relative rounded-2xl bg-plum-50/70 border border-plum-100 p-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div class="min-w-0 flex-1">
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-plum-800">Tautan Profil Vendor</p>
-            <p id="vendor-modal-url-preview" class="text-xs font-mono text-plum-950 truncate">-</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
             <button
               id="vendor-modal-copy-url"
               type="button"
-              class="rounded-xl border border-plum-200 bg-white hover:bg-plum-100 text-plum-950 text-xs font-bold px-3.5 py-2 transition-colors"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-plum-200 bg-white hover:bg-plum-100 text-plum-950 text-xs font-bold px-3.5 py-2 transition-colors"
             >
-              🔗 URL
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              <span>Tautan</span>
             </button>
+
             <button
               id="vendor-modal-share-btn"
               type="button"
-              class="rounded-xl bg-gold hover:bg-gold/90 text-plum-950 text-xs font-extrabold px-3.5 py-2 transition-colors"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-gold hover:bg-gold/90 text-plum-950 text-xs font-extrabold px-3.5 py-2 transition-colors"
             >
-              📤 Share
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+              <span>Share</span>
             </button>
           </div>
+
+          <p id="vendor-modal-url-preview" class="hidden"></p>
 
           <!-- Popover Fallback Share (muncul jika Web Share API tidak tersedia) -->
           <div
@@ -489,9 +490,9 @@
         waNumber: "6281314963272",
         docs: [
           {
+            shortLabel: "Unduh Catalog",
             label: "Price List/Brosur/Pamfet/Catalog",
-            href: "../download-docs/yogaswcc-catalog.jpeg",
-            type: "IMG" // PDF | DOC | DOCX | IMG
+            href: "../download-docs/yogaswcc-catalog.jpg"
           }
         ]
       }
@@ -612,51 +613,42 @@
       }).join("");
     }
 
-    function getVendorDocBadge(href, type) {
-      if (type) return String(type).toUpperCase();
-      const clean = (href || "").split("?")[0].split("#")[0].toLowerCase();
-      if (clean.endsWith(".pdf")) return "PDF";
-      if (clean.endsWith(".docx")) return "DOCX";
-      if (clean.endsWith(".doc")) return "DOC";
-      if (/\.(png|jpe?g|webp|gif)$/.test(clean)) return "IMG";
-      return "FILE";
-    }
-
     function resolveVendorDocHref(href) {
       if (!href) return "#";
       if (/^https?:\/\//i.test(href)) return href;
-      const normalized = href.replace(/^\.?\//, "");
-      return normalized.startsWith("../") ? normalized : `../${normalized}`;
+      const clean = href.replace(/^\.?\//, "");
+      return clean.startsWith("../") ? clean : `../${clean}`;
     }
 
     function renderVendorDocs(vendor) {
-      const box = document.getElementById("vendor-modal-docs-box");
       const list = document.getElementById("vendor-modal-docs-list");
-      if (!box || !list) return;
+      if (!list) return;
 
       const docs = Array.isArray(vendor?.docs) ? vendor.docs.filter((d) => d && d.href) : [];
       if (!docs.length) {
-        box.classList.add("hidden");
         list.innerHTML = "";
         return;
       }
 
-      box.classList.remove("hidden");
       list.innerHTML = docs
         .map((doc) => {
           const safeHref = resolveVendorDocHref(doc.href);
-          const badge = getVendorDocBadge(safeHref, doc.type);
-          const title = doc.label || "Price List/Brosur/Pamfet/Catalog";
+          const label = doc.shortLabel || "Unduh Catalog";
           return `
             <a
               href="${safeHref}"
               download
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center justify-between gap-3 rounded-xl bg-white border border-plum-200 hover:bg-plum-100 px-3.5 py-2.5 text-xs font-bold text-plum-950 transition-colors"
+              title="${doc.label || "Price List/Brosur/Pamfet/Catalog"}"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-plum-950 hover:bg-plum-900 text-white text-xs font-bold px-3.5 py-2 transition-colors"
             >
-              <span class="truncate">⬇ ${title}</span>
-              <span class="shrink-0 rounded-md bg-plum-950 text-gold text-[10px] font-extrabold px-2 py-0.5">${badge}</span>
+              <svg class="w-3.5 h-3.5 text-gold shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>${label}</span>
             </a>
           `;
         })
