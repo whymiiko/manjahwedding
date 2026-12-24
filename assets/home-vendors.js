@@ -44,6 +44,13 @@
         bio: "Kurasi venue yang sudah familiar dengan standar loading crew dan jalur katering.",
         perks: ["Ruang Akad Terpisah", "Akses Loading", "Area VIP", "Indoor / Semi-Outdoor"],
         waNumber: "6282261568909",
+        docs: [
+          {
+            shortLabel: "Unduh Catalog",
+            label: "Price List/Brosur/Pamfet/Catalog",
+            href: `${base}download-docs/pendopo-brosur.pdf`,
+          },
+        ],
       },
       {
         id: "mc-1",
@@ -59,6 +66,13 @@
         bio: "Berpengalaman memandu akad hingga resepsi dengan pacing rapi dan koordinasi WO solid.",
         perks: ["MC Akad & Resepsi", "Bilingual (ID / EN)", "Briefing H-7", "Backup Host"],
         waNumber: "6282261568909",
+        docs: [
+          {
+            shortLabel: "Unduh Catalog",
+            label: "Price List/Brosur/Pamfet/Catalog",
+            href: `${base}download-docs/studiokata-pricelist.pdf`,
+          },
+        ],
       },
       {
         id: "foto-1",
@@ -74,6 +88,13 @@
         bio: "Tim fotografer dan videografer yang terbiasa menangkap momen candid keluarga.",
         perks: ["Candid & Editorial", "Same-Day Teaser", "Album Cetak", "Drone Opsional"],
         waNumber: "6282261568909",
+        docs: [
+          {
+            shortLabel: "Unduh Catalog",
+            label: "Price List/Brosur/Pamfet/Catalog",
+            href: `${base}download-docs/frameandvow-catalog.jpg`,
+          },
+        ],
       },
     ];
 
@@ -215,18 +236,36 @@
             </div>
             <ul id="mhv-modal-perks" class="grid sm:grid-cols-2 gap-2 text-xs sm:text-sm text-gray-700"></ul>
 
-            <!-- Bar Aksi URL & Share -->
-            <div class="relative rounded-2xl bg-plum-50/70 border border-plum-100 p-3.5 flex flex-wrap items-center justify-between gap-2">
-              <div class="min-w-0 flex-1">
-                <p class="text-[10px] font-extrabold uppercase tracking-wider text-plum-800">Tautan Profil Vendor</p>
-                <p id="mhv-modal-url-preview" class="text-xs font-mono text-plum-950 truncate">-</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button id="mhv-modal-copy-url" type="button" class="rounded-xl border border-plum-200 bg-white hover:bg-plum-100 text-plum-950 text-xs font-bold px-3.5 py-2 transition-colors">
-                  🔗 URL
+            <!-- Dokumen Vendor (download-docs), Tombol Tautan, & Tombol Share -->
+            <div class="relative rounded-2xl bg-plum-50/70 border border-plum-100 p-3 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <div id="mhv-modal-docs-list" class="flex flex-wrap items-center gap-2"></div>
+
+                <button
+                  id="mhv-modal-copy-url"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-plum-200 bg-white hover:bg-plum-100 text-plum-950 text-xs font-bold px-3.5 py-2 transition-colors"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                  </svg>
+                  <span>Tautan</span>
                 </button>
-                <button id="mhv-modal-share-btn" type="button" class="rounded-xl bg-gold hover:bg-gold/90 text-plum-950 text-xs font-extrabold px-3.5 py-2 transition-colors">
-                  📤 Share
+
+                <button
+                  id="mhv-modal-share-btn"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 rounded-xl bg-gold hover:bg-gold/90 text-plum-950 text-xs font-extrabold px-3.5 py-2 transition-colors"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="18" cy="5" r="3" />
+                    <circle cx="6" cy="12" r="3" />
+                    <circle cx="18" cy="19" r="3" />
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                  </svg>
+                  <span>Share</span>
                 </button>
               </div>
 
@@ -265,6 +304,48 @@
 
     let currentVendor = null;
     const sharePopover = document.getElementById("mhv-share-popover");
+
+    function resolveDocHref(href) {
+      if (!href) return "#";
+      if (/^https?:\/\//i.test(href)) return href;
+      const clean = href.replace(/^\.?\//, "");
+      return `${base}${clean}`;
+    }
+
+    function renderVendorDocs(vendor) {
+      const list = document.getElementById("mhv-modal-docs-list");
+      if (!list) return;
+
+      const docs = Array.isArray(vendor?.docs) ? vendor.docs.filter((d) => d && d.href) : [];
+      if (!docs.length) {
+        list.innerHTML = "";
+        return;
+      }
+
+      list.innerHTML = docs
+        .map((doc) => {
+          const safeHref = resolveDocHref(doc.href);
+          const label = doc.shortLabel || "Unduh Catalog";
+          return `
+            <a
+              href="${safeHref}"
+              download
+              target="_blank"
+              rel="noopener noreferrer"
+              title="${doc.label || "Price List/Brosur/Pamfet/Catalog"}"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-plum-950 hover:bg-plum-900 text-white text-xs font-bold px-3.5 py-2 transition-colors"
+            >
+              <svg class="w-3.5 h-3.5 text-gold shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>${label}</span>
+            </a>
+          `;
+        })
+        .join("");
+    }
 
     function getShareUrl(v) {
       const origin = window.location.origin && window.location.origin !== "null"
@@ -310,9 +391,10 @@
       document.getElementById("mhv-modal-bio").textContent = v.bio;
       document.getElementById("mhv-modal-price").textContent = v.priceNote;
 
+      renderVendorDocs(v);
+
       const shareUrl = getShareUrl(v);
       const shareText = getShareText(v);
-      document.getElementById("mhv-modal-url-preview").textContent = shareUrl;
       document.getElementById("mhv-share-wa").href = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`;
       document.getElementById("mhv-share-tg").href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
 
@@ -352,6 +434,7 @@
     function closeModal() {
       const mapWrap = document.getElementById("mhv-modal-map-wrap");
       if (mapWrap) mapWrap.innerHTML = "";
+      renderVendorDocs(null);
       sharePopover?.classList.add("hidden");
       modalEl.classList.add("hidden");
       document.body.classList.remove("overflow-hidden");
