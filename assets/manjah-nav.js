@@ -88,7 +88,7 @@
 
   const primaryCtaHtml =
     mode === "landing"
-      ? `<a href="${formHref}" data-manjah-form-link data-source="Navbar Konsultasi Gratis" class="hidden sm:inline-flex rounded-full bg-plum-950 hover:bg-plum-900 text-white text-xs font-semibold px-4 py-2 transition-colors whitespace-nowrap">Konsultasi Gratis</a>`
+      ? `<a href="${formHref}" data-manjah-form-link data-source="Navbar Konsultasi Gratis" class="hidden sm:inline-flex rounded-full bg-gold hover:bg-gold-light text-plum-950 text-xs font-bold px-4 py-2 transition-colors whitespace-nowrap">Konsultasi Gratis</a>`
       : `<a href="${formHref}" data-manjah-form-link data-source="Navbar Formulir" class="hidden sm:inline-flex rounded-full bg-plum-950 hover:bg-plum-900 text-white text-xs font-semibold px-3.5 py-2 transition-colors whitespace-nowrap">Formulir</a>`;
 
   const headerClasses = isTransparentHeroNav
@@ -271,20 +271,48 @@
 
     if (bottomMount) {
       const mobileItems = [
-        { key: "paket", label: "Paket", href: `${rootPrefix}index.html#paket`, icon: `<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 16l9 5 9-5"/>` },
-        { key: "squad", label: "Squad", href: `${rootPrefix}crew-profiling/index.html`, icon: `<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>` },
-        { key: "vendor", label: "Vendor", href: `${rootPrefix}vendor-profiling/index.html`, icon: `<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/>` },
-        { key: "formulir", label: "Formulir", href: formHref, icon: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>`, isForm: true },
-        { key: "janji", label: "Janji Temu", href: `${rootPrefix}appointment/index.html`, icon: `<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>` },
-        { key: "kontak", label: "Kontak", href: `${rootPrefix}index.html#kontak`, icon: `<path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>` },
+        {
+          key: "paket",
+          label: "Paket",
+          href: `${rootPrefix}index.html#paket`,
+          icon: `<path d="M12 3L2 8l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 16l10 5 10-5"/>`,
+        },
+        {
+          key: "squad",
+          label: "Squad",
+          href: `${rootPrefix}crew-profiling/index.html`,
+          icon: `<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>`,
+        },
+        {
+          key: "vendor",
+          label: "Vendor",
+          href: `${rootPrefix}vendor-profiling/index.html`,
+          icon: `<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>`,
+        },
+        {
+          key: "formulir",
+          label: "Formulir",
+          href: formHref,
+          icon: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>`,
+          isForm: true,
+        },
+        {
+          key: "janji",
+          label: "Janji Temu",
+          href: `${rootPrefix}appointment/index.html`,
+          icon: `<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>`,
+        },
+        {
+          key: "kontak",
+          label: "Kontak",
+          href: `${rootPrefix}index.html#kontak`,
+          icon: `<path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>`,
+        },
       ];
-
-      const bottomNavClasses = isTransparentHeroNav
-        ? "md:hidden fixed bottom-0 inset-x-0 z-50 bg-transparent border-t border-transparent pb-[env(safe-area-inset-bottom)] transition-all duration-300"
-        : "md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-plum-100 pb-[env(safe-area-inset-bottom)]";
 
       bottomMount.innerHTML = `
         <nav
+          id="manjah-bottom-nav"
           aria-label="Navigasi mobile bawah"
           class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-plum-100 pb-[env(safe-area-inset-bottom)]"
         >
@@ -293,13 +321,16 @@
               .map((item) => {
                 const isActive = activeNav === item.key;
                 const cls = isActive
-                  ? "bg-plum-950 text-gold font-bold"
+                  ? "bg-plum-950 text-gold font-bold shadow-sm"
                   : "text-plum-900 hover:bg-plum-50";
+                const iconCls = isActive
+                  ? "h-4 w-4 mb-0.5 text-gold stroke-gold"
+                  : "h-4 w-4 mb-0.5 text-plum-900 stroke-current";
                 const extraAttr = item.isForm ? `data-manjah-form-link data-source="Mobile Nav Formulir"` : "";
                 const currentAttr = isActive ? `aria-current="page"` : "";
                 return `
-                  <a href="${item.href}" ${extraAttr} ${currentAttr} class="flex flex-col items-center justify-center rounded-xl py-1 ${cls}">
-                    <svg class="h-4 w-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${item.icon}</svg>
+                  <a href="${item.href}" ${extraAttr} ${currentAttr} class="flex flex-col items-center justify-center rounded-xl py-1 transition-colors ${cls}">
+                    <svg class="${iconCls}" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${item.icon}</svg>
                     <span>${item.label}</span>
                   </a>
                 `;
@@ -308,31 +339,6 @@
           </div>
         </nav>
       `;
-
-      const bottomNav = document.getElementById("manjah-bottom-nav");
-      if (isTransparentHeroNav && bottomNav) {
-        const heroTarget =
-          document.querySelector("[data-hero-video-nav]") ||
-          document.querySelector("header.relative");
-
-        const syncBottomNavTransparency = () => {
-          const heroBottom = heroTarget
-            ? heroTarget.getBoundingClientRect().bottom
-            : 0;
-          const overHero = heroBottom > window.innerHeight * 0.65;
-
-          bottomNav.classList.toggle("bg-transparent", overHero);
-          bottomNav.classList.toggle("border-transparent", overHero);
-
-          bottomNav.classList.toggle("bg-white/95", !overHero);
-          bottomNav.classList.toggle("backdrop-blur-md", !overHero);
-          bottomNav.classList.toggle("border-plum-100", !overHero);
-        };
-
-        window.addEventListener("scroll", syncBottomNavTransparency, { passive: true });
-        window.addEventListener("resize", syncBottomNavTransparency, { passive: true });
-        syncBottomNavTransparency();
-      }
     }
   } finally {
     document.dispatchEvent(new CustomEvent("manjah:nav-ready"));
