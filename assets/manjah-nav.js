@@ -234,7 +234,7 @@
       const mobileItems = [
         { key: "paket", label: "Paket", href: `${rootPrefix}index.html#paket`, icon: `<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 16l9 5 9-5"/>` },
         { key: "kalkulator", label: "Kalkulator", href: `${rootPrefix}index.html#kalkulator`, icon: `<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4M14 14h2"/>` },
-        { key: "vendor", label: "Profil", href: `${rootPrefix}vendor-profiling/index.html`, icon: `<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/>` },
+        { key: "vendor", label: "Vendor", href: `${rootPrefix}vendor-profiling/index.html`, icon: `<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/>` },
         { key: "formulir", label: "Formulir", href: formHref, icon: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>`, isForm: true },
         { key: "janji", label: "Janji Temu", href: `${rootPrefix}appointment/index.html`, icon: `<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>` },
         { key: "kontak", label: "Kontak", href: `${rootPrefix}index.html#kontak`, icon: `<path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>` },
@@ -290,4 +290,92 @@
     },
     true
   );
+  
+  // Sembunyikan header & bottom nav saat modal terbuka (baik via helper maupun overflow-hidden)
+  if (!document.getElementById("manjah-nav-modal-style")) {
+    const style = document.createElement("style");
+    style.id = "manjah-nav-modal-style";
+    style.textContent = `
+      body.manjah-modal-open #manjah-header-mount,
+      body.manjah-modal-open #manjah-bottom-nav-mount,
+      body.manjah-modal-auto-hidden #manjah-header-mount,
+      body.manjah-modal-auto-hidden #manjah-bottom-nav-mount {
+        display: none !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  window.setManjahNavHidden = function setManjahNavHidden(hidden) {
+    document.body.classList.toggle("manjah-modal-open", Boolean(hidden));
+  };
+
+  function hasVisibleModal() {
+    return Boolean(
+      document.querySelector(
+        '[role="dialog"]:not(.hidden), [aria-modal="true"]:not(.hidden), #manjah-vendor-modal:not(.hidden), #mhv-vendor-modal:not(.hidden)'
+      )
+    );
+  }
+
+  function syncNavWithModal() {
+    const lockedByOverflow = document.body.classList.contains("overflow-hidden");
+    const shouldHide = lockedByOverflow || hasVisibleModal();
+    document.body.classList.toggle("manjah-modal-auto-hidden", shouldHide);
+  }
+
+  const bodyObserver = new MutationObserver(syncNavWithModal);
+  bodyObserver.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  document.addEventListener("DOMContentLoaded", syncNavWithModal, { once: true });
+
+  // Tombol panah atas (scroll ke atas otomatis)
+  if (!document.getElementById("manjah-scroll-top-style")) {
+    const scrollStyle = document.createElement("style");
+    scrollStyle.id = "manjah-scroll-top-style";
+    scrollStyle.textContent = `
+      body.manjah-modal-open #manjah-scroll-top-btn,
+      body.manjah-modal-auto-hidden #manjah-scroll-top-btn {
+        display: none !important;
+      }
+    `;
+    document.head.appendChild(scrollStyle);
+  }
+
+  let scrollTopBtn = document.getElementById("manjah-scroll-top-btn");
+  if (!scrollTopBtn) {
+    scrollTopBtn = document.createElement("button");
+    scrollTopBtn.id = "manjah-scroll-top-btn";
+    scrollTopBtn.type = "button";
+    scrollTopBtn.setAttribute("aria-label", "Kembali ke atas");
+    scrollTopBtn.title = "Kembali ke atas";
+    scrollTopBtn.className =
+      "hidden fixed bottom-24 md:bottom-6 right-5 z-40 h-11 w-11 rounded-full bg-plum-950 hover:bg-plum-900 text-gold border border-gold/40 shadow-xl items-center justify-center transition-all duration-200";
+    scrollTopBtn.innerHTML = `
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 15l-6-6-6 6" />
+      </svg>
+    `;
+    document.body.appendChild(scrollTopBtn);
+  }
+
+  function syncScrollTopBtn() {
+    if (!scrollTopBtn) return;
+    const show = (window.scrollY || window.pageYOffset || 0) > 260;
+    scrollTopBtn.classList.toggle("hidden", !show);
+    scrollTopBtn.classList.toggle("flex", show);
+  }
+
+  scrollTopBtn.addEventListener("click", () => {
+    const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReduced ? "auto" : "smooth",
+    });
+  });
+
+  window.addEventListener("scroll", syncScrollTopBtn, { passive: true });
+  syncScrollTopBtn();
 })();
