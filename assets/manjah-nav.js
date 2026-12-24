@@ -13,7 +13,7 @@
     if (rawSrc.startsWith("./") || rawSrc.startsWith("assets/")) return "";
 
     const pathname = (window.location.pathname || "").replace(/\\/g, "/");
-    if (/\/(form-manjah|vendor-profiling|appointment|cek-kode)(\/|$)/i.test(pathname)) {
+    if (/\/(form-manjah|vendor-profiling|crew-profiling|appointment|cek-kode)(\/|$)/i.test(pathname)) {
       return "../";
     }
     return "";
@@ -58,6 +58,11 @@
         { label: "Cerita Klien", href: `${rootPrefix}index.html#portofolio` },
         { label: "Profiling Vendor", href: `${rootPrefix}vendor-profiling/index.html` },
       ],
+    },
+    {
+      key: "squad",
+      label: "Squad",
+      href: `${rootPrefix}crew-profiling/index.html`,
     },
     {
       key: "formulir",
@@ -233,7 +238,8 @@
     if (bottomMount) {
       const mobileItems = [
         { key: "paket", label: "Paket", href: `${rootPrefix}index.html#paket`, icon: `<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 16l9 5 9-5"/>` },
-        { key: "kalkulator", label: "Kalkulator", href: `${rootPrefix}index.html#kalkulator`, icon: `<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4M14 14h2"/>` },
+        // { key: "kalkulator", label: "Kalkulator", href: `${rootPrefix}index.html#kalkulator`, icon: `<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4M14 14h2"/>` },
+        { key: "squad", label: "Squad", href: `${rootPrefix}crew-profiling/index.html`, icon: `<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>` },
         { key: "vendor", label: "Vendor", href: `${rootPrefix}vendor-profiling/index.html`, icon: `<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/>` },
         { key: "formulir", label: "Formulir", href: formHref, icon: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>`, isForm: true },
         { key: "janji", label: "Janji Temu", href: `${rootPrefix}appointment/index.html`, icon: `<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>` },

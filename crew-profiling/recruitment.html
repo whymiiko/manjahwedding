@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir Rekrutmen Crew Freelancer — MANJAH Wedding Organizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            plum: {
+              950: '#2D051F',
+              900: '#3B0828',
+              800: '#540D3A',
+              700: '#6B134B',
+              100: '#F8ECF3',
+              50: '#FDF2F8',
+            },
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#E6CA67',
+            },
+            ink: '#1F2937',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            plum: '0 20px 45px -15px rgba(59, 8, 40, 0.25)',
+            card: '0 10px 30px -12px rgba(31, 41, 55, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body
+  data-nav-mode="default"
+  data-active-nav="crew"
+  class="bg-plum-50/45 text-ink font-sans antialiased selection:bg-plum-800 selection:text-white overflow-x-hidden pb-24 md:pb-8"
+>
+  <div id="manjah-header-mount"></div>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+    <div class="flex items-center justify-between gap-4">
+      <a href="index.html" class="inline-flex items-center gap-2 text-sm font-bold text-plum-900 hover:text-plum-700">
+        <span>←</span>
+        <span>Kembali ke MANJAH Squad</span>
+      </a>
+      <span class="rounded-full bg-plum-100 text-plum-900 text-xs font-extrabold px-3.5 py-1">
+        Form Rekrutmen Freelancer
+      </span>
+    </div>
+
+    <section class="rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-6 sm:p-8 shadow-plum space-y-2">
+      <p class="text-xs font-extrabold uppercase tracking-widest text-gold">MANJAH Recruitment</p>
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold">Formulir Rekrutmen Crew Freelancer</h1>
+      <p class="text-sm sm:text-base text-plum-100/90">
+        Pilih jalur <strong>Freelancer Newbie</strong> atau <strong>Freelancer Pro</strong> di bawah ini. Formulir akan menyesuaikan kebutuhan data secara otomatis.
+      </p>
+    </section>
+
+    <form id="recruitment-form" class="rounded-3xl bg-white border border-plum-100 shadow-card p-6 sm:p-8 space-y-6" novalidate>
+      <!-- Pilihan Jalur -->
+      <div class="space-y-2.5">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-plum-950">
+          Pilih Jalur Freelancer <span class="text-rose-600">*</span>
+        </label>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <label class="flex items-start gap-3 rounded-2xl border-2 border-plum-200 p-4 cursor-pointer has-[:checked]:border-plum-950 has-[:checked]:bg-plum-50/70 transition-all">
+            <input type="radio" name="freelancerTrack" value="newbie" class="mt-1 accent-plum-950" checked />
+            <div>
+              <p class="font-extrabold text-sm text-plum-950">Freelancer Newbie</p>
+              <p class="text-xs text-gray-600 mt-0.5">Identitas, foto seluruh badan, minat posisi &amp; masa pelatihan.</p>
+            </div>
+          </label>
+          <label class="flex items-start gap-3 rounded-2xl border-2 border-plum-200 p-4 cursor-pointer has-[:checked]:border-plum-950 has-[:checked]:bg-plum-50/70 transition-all">
+            <input type="radio" name="freelancerTrack" value="pro" class="mt-1 accent-plum-950" />
+            <div>
+              <p class="font-extrabold text-sm text-plum-950">Freelancer Pro</p>
+              <p class="text-xs text-gray-600 mt-0.5">Data lengkap, posisi utama, foto &amp; portofolio, ekspektasi salary.</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Penjelasan Khusus Newbie -->
+      <div id="newbie-notice" class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950 space-y-1">
+        <p class="font-extrabold">Informasi Pelatihan Freelancer Newbie</p>
+        <p class="leading-relaxed">
+          Freelancer Newbie akan mendapatkan <strong>pelatihan terlebih dahulu</strong> sebelum penugasan penuh, dan umumnya hanya diberikan <strong>transport serta makan</strong> selama masa pelatihan di lapangan.
+        </p>
+      </div>
+
+      <!-- Identitas Dasar (Dipakai Keduanya) -->
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label for="rec-name" class="block text-xs font-bold text-plum-950 mb-1">Nama Lengkap <span class="text-rose-600">*</span></label>
+          <input id="rec-name" type="text" required placeholder="Nama sesuai KTP" class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800" />
+        </div>
+        <div>
+          <label for="rec-wa" class="block text-xs font-bold text-plum-950 mb-1">No. WhatsApp Aktif <span class="text-rose-600">*</span></label>
+          <input id="rec-wa" type="tel" required placeholder="08xxxxxxxxxx" class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800" />
+        </div>
+        <div>
+          <label for="rec-domicile" class="block text-xs font-bold text-plum-950 mb-1">Domisili / Area Jangkauan <span class="text-rose-600">*</span></label>
+          <input id="rec-domicile" type="text" required placeholder="Contoh: Jakarta Selatan / Depok / Bekasi" class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800" />
+        </div>
+        <div>
+          <label for="rec-ig" class="block text-xs font-bold text-plum-950 mb-1">Username Instagram</label>
+          <input id="rec-ig" type="text" placeholder="@username" class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800" />
+        </div>
+      </div>
+
+      <!-- Blok Khusus NEWBIE -->
+      <div id="newbie-fields" class="rounded-2xl border border-amber-200 bg-amber-50/35 p-5 space-y-4">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-950">Data Freelancer Newbie</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="newbie-role" class="block text-xs font-bold text-plum-950 mb-1">Posisi yang Diminati <span class="text-rose-600">*</span></label>
+            <select id="newbie-role" class="w-full rounded-2xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800">
+              <option value="Leader">Leader</option>
+              <option value="Stage Manager">Stage Manager</option>
+              <option value="Asisten Brides">Asisten Brides</option>
+              <option value="VIP & Family Coordinator">VIP &amp; Family Coordinator</option>
+              <option value="Runner / Logistik">Runner / Logistik</option>
+            </select>
+          </div>
+          <div>
+            <label for="newbie-fullbody-photo" class="block text-xs font-bold text-plum-950 mb-1">Foto Seluruh Badan <span class="text-rose-600">*</span></label>
+            <input id="newbie-fullbody-photo" type="file" accept="image/*" class="w-full rounded-2xl border border-plum-200 bg-white px-3 py-2 text-xs" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Blok Khusus PRO -->
+      <div id="pro-fields" class="hidden rounded-2xl border border-plum-200 bg-plum-50/45 p-5 space-y-4">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-plum-950">Data Lengkap Freelancer Pro</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="pro-nik" class="block text-xs font-bold text-plum-950 mb-1">NIK / No. KTP <span class="text-rose-600">*</span></label>
+            <input id="pro-nik" type="text" placeholder="16 digit NIK" class="w-full rounded-2xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="pro-email" class="block text-xs font-bold text-plum-950 mb-1">Email Aktif <span class="text-rose-600">*</span></label>
+            <input id="pro-email" type="email" placeholder="nama@email.com" class="w-full rounded-2xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="pro-role" class="block text-xs font-bold text-plum-950 mb-1">Posisi Utama yang Umumnya Dijalankan <span class="text-rose-600">*</span></label>
+            <select id="pro-role" class="w-full rounded-2xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm">
+              <option value="Leader">Leader</option>
+              <option value="Stage Manager">Stage Manager</option>
+              <option value="Asisten Brides">Asisten Brides</option>
+              <option value="VIP & Family Coordinator">VIP &amp; Family Coordinator</option>
+              <option value="Production / Floor Director">Production / Floor Director</option>
+            </select>
+          </div>
+          <div>
+            <label for="pro-exp-years" class="block text-xs font-bold text-plum-950 mb-1">Pengalaman WO (Tahun &amp; Jumlah Event) <span class="text-rose-600">*</span></label>
+            <input id="pro-exp-years" type="text" placeholder="Contoh: 4 tahun / 90+ wedding" class="w-full rounded-2xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="pro-photo" class="block text-xs font-bold text-plum-950 mb-1">Foto Diri Saat Bertugas <span class="text-rose-600">*</span></label>
+            <input id="pro-photo" type="file" accept="image/*" class="w-full rounded-2xl border border-plum-200 bg-white px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label for="pro-salary" class="block text-xs font-bold text-plum-950 mb-1">Ekspektasi Salary / Fee per Event <span class="text-rose-600">*</span></label>
+            <input id="pro-salary" type="text" placeholder="Contoh: Rp 1.200.000 - Rp 1.800.000 / hari" class="w-full rounded-2xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label for="pro-portfolio" class="block text-xs font-bold text-plum-950 mb-1">Portofolio Selama Bertugas (Link Drive / IG / Ringkasan Event) <span class="text-rose-600">*</span></label>
+          <textarea id="pro-portfolio" rows="3" placeholder="Cantumkan link portofolio, dokumentasi lapangan, atau daftar WO yang pernah ditangani." class="w-full rounded-2xl border border-plum-200 bg-white px-3.5 py-2.5 text-sm"></textarea>
+        </div>
+      </div>
+
+      <div>
+        <label for="rec-notes" class="block text-xs font-bold text-plum-950 mb-1">Catatan Tambahan</label>
+        <textarea id="rec-notes" rows="2" placeholder="Ketersediaan weekend, kendaraan pribadi, bahasa daerah/adat yang dikuasai, dll." class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm"></textarea>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button type="submit" class="flex-1 rounded-2xl bg-plum-950 hover:bg-plum-800 text-white font-extrabold text-sm py-3.5 transition-colors shadow-lg">
+          Kirim Aplikasi &amp; Lanjut WhatsApp MANJAH ↗
+        </button>
+      </div>
+
+      <div id="rec-result" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs sm:text-sm text-emerald-950 space-y-2"></div>
+    </form>
+  </main>
+
+  <div id="manjah-bottom-nav-mount"></div>
+  <script src="../assets/manjah-nav.js"></script>
+  <script>
+    (function fixRecruitmentNavPaths() {
+      const mounts = [
+        document.getElementById("manjah-header-mount"),
+        document.getElementById("manjah-bottom-nav-mount"),
+      ].filter(Boolean);
+
+      mounts.forEach((root) => {
+        root.querySelectorAll("img").forEach((img) => {
+          const src = img.getAttribute("src") || "";
+          if (src && !src.startsWith("../") && !src.startsWith("http") && !src.startsWith("/") && !src.startsWith("data:")) {
+            img.setAttribute("src", `../${src}`);
+          }
+        });
+        root.querySelectorAll("a[href]").forEach((a) => {
+          const href = a.getAttribute("href") || "";
+          if (href && !href.startsWith("../") && !href.startsWith("http") && !href.startsWith("#") && !href.startsWith("mailto:") && !href.startsWith("tel:")) {
+            a.setAttribute("href", `../${href}`);
+          }
+        });
+      });
+    })();
+
+    const newbieNotice = document.getElementById("newbie-notice");
+    const newbieFields = document.getElementById("newbie-fields");
+    const proFields = document.getElementById("pro-fields");
+
+    function syncTrackUI() {
+      const track = document.querySelector('input[name="freelancerTrack"]:checked')?.value || "newbie";
+      const isPro = track === "pro";
+      newbieNotice.classList.toggle("hidden", isPro);
+      newbieFields.classList.toggle("hidden", isPro);
+      proFields.classList.toggle("hidden", !isPro);
+    }
+
+    document.querySelectorAll('input[name="freelancerTrack"]').forEach((el) => {
+      el.addEventListener("change", syncTrackUI);
+    });
+
+    // Baca ?track=newbie atau ?track=pro dari URL
+    const urlTrack = new URLSearchParams(window.location.search).get("track");
+    if (urlTrack === "pro" || urlTrack === "newbie") {
+      const radio = document.querySelector(`input[name="freelancerTrack"][value="${urlTrack}"]`);
+      if (radio) radio.checked = true;
+    }
+    syncTrackUI();
+
+    document.getElementById("recruitment-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const track = document.querySelector('input[name="freelancerTrack"]:checked')?.value || "newbie";
+      const name = document.getElementById("rec-name").value.trim();
+      const wa = document.getElementById("rec-wa").value.trim();
+      const domicile = document.getElementById("rec-domicile").value.trim();
+      const ig = document.getElementById("rec-ig").value.trim();
+      const notes = document.getElementById("rec-notes").value.trim();
+
+      const resBox = document.getElementById("rec-result");
+      if (!name || !wa || !domicile) {
+        resBox.className = "rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-900 font-semibold";
+        resBox.textContent = "Mohon lengkapi Nama Lengkap, No. WhatsApp, dan Domisili.";
+        resBox.classList.remove("hidden");
+        return;
+      }
+
+      let summaryText = "";
+      if (track === "newbie") {
+        const role = document.getElementById("newbie-role").value;
+        const photoFile = document.getElementById("newbie-fullbody-photo").files[0]?.name || "(belum dipilih)";
+        summaryText =
+          `Halo Tim MANJAH, saya ingin mendaftar *Freelancer Newbie*:\n` +
+          `- Nama: ${name}\n- WA: ${wa}\n- Domisili: ${domicile}\n- IG: ${ig || "-"}\n` +
+          `- Posisi Diminati: ${role}\n- File Foto Seluruh Badan: ${photoFile}\n` +
+          (notes ? `- Catatan: ${notes}\n` : "");
+      } else {
+        const nik = document.getElementById("pro-nik").value.trim();
+        const email = document.getElementById("pro-email").value.trim();
+        const role = document.getElementById("pro-role").value;
+        const exp = document.getElementById("pro-exp-years").value.trim();
+        const salary = document.getElementById("pro-salary").value.trim();
+        const portfolio = document.getElementById("pro-portfolio").value.trim();
+        const photoFile = document.getElementById("pro-photo").files[0]?.name || "(belum dipilih)";
+
+        if (!nik || !email || !exp || !salary || !portfolio) {
+          resBox.className = "rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-900 font-semibold";
+          resBox.textContent = "Untuk Freelancer Pro, lengkapi NIK, Email, Pengalaman, Foto Bertugas, Portofolio, dan Ekspektasi Salary.";
+          resBox.classList.remove("hidden");
+          return;
+        }
+
+        summaryText =
+          `Halo Tim MANJAH, saya ingin mendaftar *Freelancer Pro*:\n` +
+          `- Nama: ${name} (NIK: ${nik})\n- WA: ${wa} | Email: ${email}\n- Domisili: ${domicile}\n- IG: ${ig || "-"}\n` +
+          `- Posisi Utama: ${role}\n- Pengalaman: ${exp}\n- File Foto Bertugas: ${photoFile}\n` +
+          `- Portofolio: ${portfolio}\n- Ekspektasi Salary: ${salary}\n` +
+          (notes ? `- Catatan: ${notes}\n` : "");
+      }
+
+      const waUrl = `https://wa.me/6282261568909?text=${encodeURIComponent(summaryText)}`;
+      resBox.className = "rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs sm:text-sm text-emerald-950 space-y-2";
+      resBox.innerHTML = `
+        <p class="font-extrabold">Aplikasi siap dikirim ke HR/PIC MANJAH.</p>
+        <p class="text-xs text-gray-600">Catatan: File foto/portofolio yang dipilih di browser perlu dilampirkan ulang di chat WhatsApp.</p>
+        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 text-xs">
+          Buka WhatsApp Sekarang ↗
+        </a>
+      `;
+      resBox.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>

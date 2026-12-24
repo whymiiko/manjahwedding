@@ -230,6 +230,16 @@
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-8 items-start justify-items-center">
             ${itemsHtml}
           </div>
+
+          <div class="mt-12 text-center">
+            <a
+              href="${base}crew-profiling/index.html"
+              class="inline-flex items-center gap-2.5 rounded-2xl bg-plum-950 hover:bg-plum-800 text-gold font-extrabold text-sm px-6 py-3.5 shadow-lg transition-all"
+            >
+              <span>Lihat Halaman Squad &amp; Rekrutmen</span>
+              <span>→</span>
+            </a>
+          </div>
         </div>
       </section>
     `;

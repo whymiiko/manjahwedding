@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MANJAH Squad — Galeri Crew &amp; Rekrutmen | MANJAH Wedding Organizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            plum: {
+              950: '#2D051F',
+              900: '#3B0828',
+              800: '#540D3A',
+              700: '#6B134B',
+              100: '#F8ECF3',
+              50: '#FDF2F8',
+            },
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#E6CA67',
+            },
+            ink: '#1F2937',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            plum: '0 22px 50px -16px rgba(59, 8, 40, 0.38)',
+            card: '0 14px 36px -14px rgba(45, 5, 31, 0.16)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .crew-hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: saturate(1.08) contrast(1.04) brightness(0.76);
+      transform: scale(1.02);
+    }
+
+    .crew-squad-bg {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(212, 175, 55, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.16), transparent 40%),
+        linear-gradient(160deg, #FDF7FB 0%, #F7ECF4 52%, #EFE0EC 100%);
+    }
+
+    .crew-sticker-card {
+      transform: rotate(var(--sticker-tilt, 0deg)) translateY(0);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .crew-sticker-card:hover,
+    .crew-sticker-card:focus-within {
+      transform: rotate(0deg) translateY(-6px);
+    }
+
+    .crew-diecut {
+      position: relative;
+      border-radius: 38% 62% 54% 46% / 44% 38% 62% 56%;
+      padding: 7px;
+      background: #ffffff;
+      filter:
+        drop-shadow(0 0 0 2px rgba(59, 8, 40, 0.14))
+        drop-shadow(0 18px 28px rgba(45, 5, 31, 0.2));
+      transition: border-radius 0.45s ease, transform 0.35s ease;
+    }
+    .crew-sticker-card:nth-child(3n + 2) .crew-diecut {
+      border-radius: 56% 44% 41% 59% / 48% 58% 42% 52%;
+    }
+    .crew-sticker-card:nth-child(3n) .crew-diecut {
+      border-radius: 45% 55% 63% 37% / 55% 42% 58% 45%;
+    }
+    .crew-sticker-card:hover .crew-diecut {
+      border-radius: 34px;
+    }
+
+    .crew-diecut-inner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: inherit;
+      background: radial-gradient(circle at 50% 25%, #f4eef6 0%, #dcd2e2 62%, #b9a7c7 100%);
+    }
+    .crew-diecut-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .crew-sticker-card:hover .crew-diecut-inner img {
+      transform: scale(1.04);
+    }
+
+    .crew-tape {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.5), rgba(230, 202, 103, 0.92), rgba(212, 175, 55, 0.5));
+      backdrop-filter: blur(2px);
+      box-shadow: 0 3px 8px rgba(45, 5, 31, 0.14);
+    }
+
+    .crew-zoom-stage {
+      cursor: zoom-in;
+      touch-action: none;
+    }
+    .crew-zoom-stage.is-zoomed {
+      cursor: grab;
+    }
+    .crew-zoom-stage.is-dragging {
+      cursor: grabbing;
+    }
+    .crew-zoom-canvas {
+      transform-origin: center center;
+      transition: transform 0.18s ease-out;
+      will-change: transform;
+    }
+    .crew-zoom-stage.is-dragging .crew-zoom-canvas {
+      transition: none;
+    }
+  </style>
+</head>
+<body
+  data-nav-mode="default"
+  data-active-nav="crew"
+  class="bg-plum-50/45 text-ink font-sans antialiased selection:bg-plum-800 selection:text-white overflow-x-hidden pb-24 md:pb-8"
+>
+  <div id="manjah-header-mount" class="relative z-40"></div>
+
+  <header class="relative min-h-[82vh] sm:min-h-[88vh] flex items-center overflow-hidden bg-plum-950 text-white">
+    <video
+      id="hero-crew-video"
+      class="crew-hero-video"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      poster="../images/crew-hero-poster.jpg"
+    >
+      <source src="../videos/teaser-1.mp4" type="video/mp4" />
+      <source src="../videos/teaser-2.mp4" type="video/mp4" />
+      <source src="../videos/teaser-3.mp4" type="video/mp4" />
+    </video>
+
+    <div class="absolute inset-0 bg-gradient-to-r from-plum-950/82 via-plum-950/48 to-plum-900/20"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-plum-950/88 via-transparent to-plum-950/35"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16">
+      <div class="grid lg:grid-cols-12 gap-8 items-end">
+        <div class="lg:col-span-8 space-y-5">
+          <div class="inline-flex items-center gap-2 rounded-full bg-white/12 border border-gold/45 px-4 py-1.5 text-xs font-bold text-gold backdrop-blur-sm">
+            <span>MANJAH Squad</span>
+            <span class="opacity-65">•</span>
+            <span>Galeri Crew &amp; Rekrutmen</span>
+          </div>
+
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight drop-shadow">
+            Wajah-Wajah Tenang di Balik <span class="text-gold italic">Hari Bahagia</span> Anda.
+          </h1>
+
+          <p class="text-base sm:text-lg text-plum-100/95 max-w-2xl leading-relaxed drop-shadow-sm">
+            Di balik setiap senyum pengantin dan transisi acara yang mulus, ada crew MANJAH yang sigap membaca situasi, menenangkan keluarga, dan menjaga rundown tetap presisi dari akad hingga resepsi.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
+            <button
+              id="btn-watch-crew-video"
+              type="button"
+              class="inline-flex items-center gap-2.5 rounded-2xl bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-sm sm:text-base px-6 py-3.5 shadow-plum transition-all"
+            >
+              <span>▶</span>
+              <span>Tonton Video Crew MANJAH</span>
+            </button>
+            <a
+              href="#tim-bulan-ini"
+              class="inline-flex items-center gap-2 rounded-2xl bg-white/14 hover:bg-white/24 border border-white/25 text-white font-bold text-sm sm:text-base px-5 py-3.5 backdrop-blur-sm transition-colors"
+            >
+              <span>Lihat Crew Bulan Ini ↓</span>
+            </a>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+            <span class="text-plum-100/80 font-semibold">Reel Latar:</span>
+            <button type="button" data-video-src="../videos/teaser-1.mp4" class="hero-reel-btn rounded-full bg-gold text-plum-950 font-extrabold px-3 py-1">Teaser 1</button>
+            <button type="button" data-video-src="../videos/teaser-2.mp4" class="hero-reel-btn rounded-full bg-white/15 hover:bg-white/25 text-white font-bold px-3 py-1">Teaser 2</button>
+            <button type="button" data-video-src="../videos/teaser-3.mp4" class="hero-reel-btn rounded-full bg-white/15 hover:bg-white/25 text-white font-bold px-3 py-1">Teaser 3</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4">
+          <div class="rounded-3xl bg-plum-950/55 border border-white/20 backdrop-blur-md p-5 space-y-2.5">
+            <p class="text-[11px] font-extrabold uppercase tracking-widest text-gold">Jaminan di Lapangan</p>
+            <p class="text-sm font-semibold text-white">
+              Koordinasi cepat, etika hangat, dan briefing vendor terstruktur agar Anda cukup menikmati momen.
+            </p>
+            <div class="pt-1 flex flex-wrap gap-2 text-[11px] text-plum-100">
+              <span class="rounded-full bg-white/12 px-3 py-1">Leader &amp; Stage Mgr</span>
+              <span class="rounded-full bg-white/12 px-3 py-1">Bride Concierge</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
+    <section id="tim-bulan-ini" class="crew-squad-bg rounded-[2.25rem] border border-plum-800/15 shadow-card p-6 sm:p-10 lg:p-12 space-y-10">
+      <div class="text-center max-w-3xl mx-auto space-y-3">
+        <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-plum-800">
+          Tim Di Balik Layar • MANJAH Squad
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-plum-950">
+          Crew MANJAH Bulan Ini
+        </h2>
+        <p class="text-sm sm:text-base text-plum-950/85 leading-relaxed">
+          Kenali lebih dekat wajah-wajah hangat yang siap menjaga setiap detail acara tetap tenang—<strong>klik foto stiker untuk memperbesar</strong> dan melihat detail wajah crew yang mendampingi hari Anda.
+        </p>
+
+        <!-- Info Transparansi Freelancer Profesional (Icon i + Hover Tooltip) -->
+        <div class="mt-3 flex items-center justify-center">
+          <div class="relative inline-flex items-center group">
+            <button
+              type="button"
+              aria-label="Catatan transparansi tim freelancer"
+              aria-describedby="transparency-tooltip"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 hover:bg-plum-950 border border-plum-800/25 text-plum-950 hover:text-gold font-serif italic font-bold text-sm shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-gold"
+            >
+              i
+            </button>
+            <div
+              id="transparency-tooltip"
+              role="tooltip"
+              class="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-200 absolute top-full left-1/2 -translate-x-1/2 mt-2.5 z-30 w-80 sm:w-96 rounded-2xl bg-plum-950 text-plum-100 border border-gold/40 p-4 text-xs leading-relaxed text-left shadow-2xl"
+            >
+              <p class="font-extrabold text-gold mb-1">Catatan Transparansi</p>
+              Tim belakang layar MANJAH bukan pegawai eksklusif satu pintu saja, melainkan <strong class="text-white">para freelancer profesional</strong> lintas spesialisasi yang terkurasi dan berpengalaman di dunia <em class="italic">wedding organizer</em>—bekerja dengan standar SOP &amp; Leader MANJAH.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="crew-role-filters" class="flex flex-wrap items-center justify-center gap-2">
+        <button type="button" data-role="all" class="role-filter-btn rounded-full bg-plum-950 text-gold font-extrabold text-xs px-4 py-2 shadow-sm transition-all">Semua Crew</button>
+        <button type="button" data-role="Leader" class="role-filter-btn rounded-full bg-white/85 hover:bg-white text-plum-950 border border-plum-800/15 font-bold text-xs px-4 py-2 transition-all">Leader</button>
+        <button type="button" data-role="Stage Manager" class="role-filter-btn rounded-full bg-white/85 hover:bg-white text-plum-950 border border-plum-800/15 font-bold text-xs px-4 py-2 transition-all">Stage Manager</button>
+        <button type="button" data-role="Concierge" class="role-filter-btn rounded-full bg-white/85 hover:bg-white text-plum-950 border border-plum-800/15 font-bold text-xs px-4 py-2 transition-all">Bride &amp; Family Concierge</button>
+      </div>
+
+      <div id="crew-sticker-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-9 items-start justify-items-center"></div>
+
+      <p id="crew-data-source-note" class="text-center text-xs text-plum-900/75">
+        Klik foto stiker untuk membuka mode zoom interaktif (geser &amp; perbesar detail wajah crew).
+      </p>
+    </section>
+
+    <section id="recruitment-section" class="rounded-[2rem] bg-white border border-plum-100 shadow-card p-6 sm:p-10 space-y-8">
+      <div class="max-w-3xl space-y-2.5">
+        <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-plum-800">Bergabung Bersama Kami</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-plum-950">
+          Rekrutmen Crew Freelancer MANJAH
+        </h2>
+        <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+          Punya passion di dunia pernikahan dan ingin bertumbuh bersama tim yang solid? Pilih jalur pendaftaran sesuai pengalaman Anda:
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="rounded-3xl border-2 border-amber-200 bg-amber-50/60 p-6 sm:p-7 flex flex-col justify-between space-y-6">
+          <div class="space-y-3">
+            <span class="inline-flex items-center rounded-full bg-amber-200 text-amber-950 text-xs font-extrabold px-3.5 py-1">
+              Jalur 01 • Freelancer Newbie
+            </span>
+            <h3 class="font-serif text-2xl font-bold text-plum-950">Freelancer Newbie (Training Track)</h3>
+            <p class="text-sm text-gray-700 leading-relaxed">
+              Cocok untuk pemula yang ingin belajar langsung ritme WO di lapangan. Cukup lengkapi identitas, foto seluruh badan, dan posisi yang diminati (Leader, Stage Manager, Asisten Brides, dll.).
+            </p>
+            <div class="rounded-2xl bg-white border border-amber-200 p-3.5 text-xs text-amber-950 leading-relaxed">
+              <strong>Catatan Pelatihan:</strong> Freelancer Newbie akan mendapatkan pelatihan terlebih dahulu, dan umumnya hanya diberikan <strong>transport serta makan</strong> selama masa pelatihan di lapangan.
+            </div>
+          </div>
+          <a
+            href="recruitment.html?track=newbie"
+            class="inline-flex items-center justify-center gap-2 rounded-2xl bg-plum-950 hover:bg-plum-800 text-white font-extrabold text-sm px-5 py-3.5 transition-colors"
+          >
+            <span>Daftar Freelancer Newbie</span>
+            <span>→</span>
+          </a>
+        </div>
+
+        <div class="rounded-3xl border-2 border-plum-800/20 bg-plum-50/60 p-6 sm:p-7 flex flex-col justify-between space-y-6">
+          <div class="space-y-3">
+            <span class="inline-flex items-center rounded-full bg-plum-950 text-gold text-xs font-extrabold px-3.5 py-1">
+              Jalur 02 • Freelancer Pro
+            </span>
+            <h3 class="font-serif text-2xl font-bold text-plum-950">Freelancer Pro (Experienced Track)</h3>
+            <p class="text-sm text-gray-700 leading-relaxed">
+              Untuk praktisi WO berpengalaman yang siap langsung mengawal event. Memerlukan data lengkap, peran utama, foto &amp; portofolio selama bertugas, serta ekspektasi salary.
+            </p>
+            <div class="rounded-2xl bg-white border border-plum-200 p-3.5 text-xs text-plum-950 leading-relaxed">
+              <strong>Fokus Seleksi:</strong> Rekam jejak pengawalan akad/resepsi, kepemimpinan tim, dan kesesuaian rate per project.
+            </div>
+          </div>
+          <a
+            href="recruitment.html?track=pro"
+            class="inline-flex items-center justify-center gap-2 rounded-2xl bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-sm px-5 py-3.5 transition-colors"
+          >
+            <span>Daftar Freelancer Pro</span>
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="crew-video-modal" class="fixed inset-0 z-[95] hidden bg-plum-950/88 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-3xl rounded-3xl bg-plum-950 border border-white/15 text-white overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-gold">Behind The Scenes</p>
+          <h3 class="font-serif text-xl font-bold">Video Profil Crew MANJAH</h3>
+        </div>
+        <button id="close-video-modal" type="button" class="h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 font-bold">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 bg-black space-y-3">
+        <video id="modal-crew-video" class="w-full max-h-[62vh] rounded-2xl" controls playsinline preload="metadata">
+          <source src="../videos/teaser-1.mp4" type="video/mp4" />
+        </video>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-modal-video="../videos/teaser-1.mp4" class="modal-reel-btn rounded-xl bg-gold text-plum-950 text-xs font-extrabold px-3.5 py-2">Teaser 1</button>
+          <button type="button" data-modal-video="../videos/teaser-2.mp4" class="modal-reel-btn rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3.5 py-2">Teaser 2</button>
+          <button type="button" data-modal-video="../videos/teaser-3.mp4" class="modal-reel-btn rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3.5 py-2">Teaser 3</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="crew-zoom-modal" class="fixed inset-0 z-[98] hidden bg-plum-950/90 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center">
+    <div class="w-full max-w-2xl rounded-3xl bg-white overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between gap-4 px-5 py-3.5 bg-plum-950 text-white">
+        <div>
+          <p id="crew-zoom-role" class="text-[11px] font-extrabold uppercase tracking-widest text-gold"></p>
+          <h3 id="crew-zoom-title" class="font-serif text-lg font-bold"></h3>
+        </div>
+        <button id="crew-zoom-close" type="button" aria-label="Tutup" class="h-8 w-8 rounded-full bg-white/10 hover:bg-gold text-white hover:text-plum-950 font-bold">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3">
+        <div id="crew-zoom-stage" class="crew-zoom-stage relative h-80 sm:h-[28rem] rounded-2xl overflow-hidden bg-plum-950 select-none">
+          <div id="crew-zoom-canvas" class="crew-zoom-canvas w-full h-full flex items-center justify-center">
+            <img id="crew-zoom-img" src="" alt="" draggable="false" class="max-h-full max-w-full object-contain" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-plum-50 border border-plum-100 px-3.5 py-2 text-xs">
+          <span class="text-plum-900 font-medium">Klik foto untuk zoom • Scroll / geser saat diperbesar</span>
+          <div class="flex items-center gap-1.5">
+            <button id="crew-zoom-out" type="button" class="rounded-lg bg-white border border-plum-200 px-2.5 py-1 font-bold text-plum-950">−</button>
+            <span id="crew-zoom-label" class="min-w-12 text-center font-extrabold text-plum-950">100%</span>
+            <button id="crew-zoom-in" type="button" class="rounded-lg bg-white border border-plum-200 px-2.5 py-1 font-bold text-plum-950">+</button>
+            <button id="crew-zoom-reset" type="button" class="rounded-lg bg-plum-900 px-2.5 py-1 font-bold text-white">Reset</button>
+          </div>
+        </div>
+        <p id="crew-zoom-quote" class="text-sm italic text-gray-600 text-center"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="manjah-bottom-nav-mount"></div>
+  <script src="../assets/manjah-nav.js"></script>
+  <script>
+    (function fixCrewNavPaths() {
+      const mounts = [
+        document.getElementById("manjah-header-mount"),
+        document.getElementById("manjah-bottom-nav-mount"),
+      ].filter(Boolean);
+
+      mounts.forEach((root) => {
+        root.querySelectorAll("img").forEach((img) => {
+          const src = img.getAttribute("src") || "";
+          if (src && !src.startsWith("../") && !src.startsWith("http") && !src.startsWith("/") && !src.startsWith("data:")) {
+            img.setAttribute("src", `../${src}`);
+          }
+        });
+        root.querySelectorAll("a[href]").forEach((a) => {
+          const href = a.getAttribute("href") || "";
+          if (
+            href &&
+            !href.startsWith("../") &&
+            !href.startsWith("http") &&
+            !href.startsWith("#") &&
+            !href.startsWith("mailto:") &&
+            !href.startsWith("tel:")
+          ) {
+            a.setAttribute("href", `../${href}`);
+          }
+        });
+      });
+    })();
+
+    const CREW_MONTH = [
+      {
+        id: "crew-novi",
+        name: "Novi Indriyani",
+        nickname: "Novi",
+        role: "Leader",
+        message: "Tenang ya Kak, kami jaga rundown dan detail keluarga dari pagi sampai selesai biar kalian tinggal menikmati momen.",
+        igHandle: "@novindrianie",
+        igUrl: "https://www.instagram.com/novindrianie",
+        image: "../images/crew-novi-1.jpg",
+        tilt: "-2.2deg",
+        tapeRot: "-rotate-3",
+      },
+      {
+        id: "crew-salma",
+        name: "Salma Farah",
+        nickname: "Salma",
+        role: "Stage Manager",
+        message: "Semua koordinasi vendor, foto-foto dipelaminan lancar, dan waktu akad kita sinkronkan rapi supaya acara mengalir tanpa drama.",
+        igHandle: "@salmafrhh",
+        igUrl: "https://www.instagram.com/salmafrhh",
+        image: "../images/crew-salma-1.jpg",
+        tilt: "1.8deg",
+        tapeRot: "rotate-2",
+      },
+      {
+        id: "crew-desy",
+        name: "Desy Indriyani",
+        nickname: "Desy",
+        role: "Bride & Family Concierge",
+        message: "Fokus kami bikin pengantin dan orang tua merasa nyaman, terarah, dan tetap rileks di setiap sesi foto.",
+        igHandle: "@desyindriany",
+        igUrl: "https://www.instagram.com/desyindriany",
+        image: "../images/crew-desy-1.jpg",
+        tilt: "-1.4deg",
+        tapeRot: "-rotate-2",
+      },
+    ];
+
+    function escapeHtml(str = "") {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    let activeRole = "all";
+    function renderCrewStickers() {
+      const grid = document.getElementById("crew-sticker-grid");
+      const filtered = activeRole === "all" ? CREW_MONTH : CREW_MONTH.filter((c) => c.role.toLowerCase().includes(activeRole.toLowerCase()));
+      grid.innerHTML = filtered.map((c) => `
+        <div style="--sticker-tilt: ${c.tilt};" class="crew-sticker-card flex flex-col items-center text-center px-2">
+          <div class="relative w-60 sm:w-64 mb-5">
+            <span aria-hidden="true" class="crew-tape ${c.tapeRot} pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 h-4 w-16 rounded-sm z-20"></span>
+            <button type="button" data-crew-zoom="${escapeHtml(c.id)}" aria-label="Perbesar foto ${escapeHtml(c.name)}" class="crew-diecut group block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+              <span class="crew-diecut-inner block">
+                <img src="${escapeHtml(c.image)}" alt="Foto ${escapeHtml(c.name)} (${escapeHtml(c.nickname)})" loading="lazy" onerror="this.src='https://placehold.co/480x600/3B0828/E6CA67?text=${encodeURIComponent(c.nickname)}'" />
+              </span>
+              <span class="pointer-events-none absolute bottom-3 right-3 z-20 rounded-full bg-plum-950/90 text-gold text-[11px] font-bold px-2.5 py-1 backdrop-blur-sm group-hover:bg-gold group-hover:text-plum-950 transition-colors">🔍 Zoom</span>
+            </button>
+          </div>
+          <div class="max-w-xs space-y-1.5">
+            <span class="inline-block rounded-full bg-plum-950 text-gold text-[11px] font-extrabold uppercase tracking-wider px-3 py-0.5">${escapeHtml(c.role)}</span>
+            <h3 class="font-serif text-xl font-bold text-plum-950 leading-snug">${escapeHtml(c.name)} <span class="font-sans text-xs font-semibold text-plum-800">(${escapeHtml(c.nickname)})</span></h3>
+            <p class="text-sm text-gray-700 italic leading-relaxed">"${escapeHtml(c.message)}"</p>
+            <a href="${escapeHtml(c.igUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-plum-800 hover:underline pt-1"><span>${escapeHtml(c.igHandle)}</span><span>↗</span></a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("crew-role-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".role-filter-btn");
+      if (!btn) return;
+      activeRole = btn.dataset.role;
+      document.querySelectorAll(".role-filter-btn").forEach((el) => {
+        el.className = el === btn
+          ? "role-filter-btn rounded-full bg-plum-950 text-gold font-extrabold text-xs px-4 py-2 shadow-sm transition-all"
+          : "role-filter-btn rounded-full bg-white/85 hover:bg-white text-plum-950 border border-plum-800/15 font-bold text-xs px-4 py-2 transition-all";
+      });
+      renderCrewStickers();
+    });
+
+    const heroVideo = document.getElementById("hero-crew-video");
+    document.querySelectorAll(".hero-reel-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        heroVideo.src = btn.dataset.videoSrc;
+        heroVideo.play().catch(() => {});
+        document.querySelectorAll(".hero-reel-btn").forEach((b) => {
+          b.className = b === btn
+            ? "hero-reel-btn rounded-full bg-gold text-plum-950 font-extrabold px-3 py-1"
+            : "hero-reel-btn rounded-full bg-white/15 hover:bg-white/25 text-white font-bold px-3 py-1";
+        });
+      });
+    });
+
+    const videoModal = document.getElementById("crew-video-modal");
+    const modalVideo = document.getElementById("modal-crew-video");
+    document.getElementById("btn-watch-crew-video").addEventListener("click", () => {
+      videoModal.classList.remove("hidden");
+      modalVideo.currentTime = 0;
+      modalVideo.play().catch(() => {});
+    });
+    document.getElementById("close-video-modal").addEventListener("click", () => {
+      modalVideo.pause();
+      videoModal.classList.add("hidden");
+    });
+    document.querySelectorAll(".modal-reel-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        modalVideo.src = btn.dataset.modalVideo;
+        modalVideo.play().catch(() => {});
+      });
+    });
+
+    const zoomModal = document.getElementById("crew-zoom-modal");
+    const stage = document.getElementById("crew-zoom-stage");
+    const canvas = document.getElementById("crew-zoom-canvas");
+    const label = document.getElementById("crew-zoom-label");
+    let scale = 1, tx = 0, ty = 0, dragging = false, moved = false, startX = 0, startY = 0;
+
+    function applyZoom() {
+      const rect = stage.getBoundingClientRect();
+      const maxX = Math.max(0, ((scale - 1) * rect.width) / 2);
+      const maxY = Math.max(0, ((scale - 1) * rect.height) / 2);
+      tx = Math.min(maxX, Math.max(-maxX, tx));
+      ty = Math.min(maxY, Math.max(-maxY, ty));
+      canvas.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+      stage.classList.toggle("is-zoomed", scale > 1);
+      label.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function setZoom(next) {
+      scale = Math.min(3.5, Math.max(1, Number(next.toFixed(2))));
+      if (scale === 1) { tx = 0; ty = 0; }
+      applyZoom();
+    }
+
+    document.getElementById("crew-sticker-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-crew-zoom]");
+      if (!btn) return;
+      const crew = CREW_MONTH.find((c) => c.id === btn.dataset.crewZoom);
+      if (!crew) return;
+      document.getElementById("crew-zoom-role").textContent = crew.role;
+      document.getElementById("crew-zoom-title").textContent = `${crew.name} (${crew.nickname})`;
+      document.getElementById("crew-zoom-img").src = crew.image;
+      document.getElementById("crew-zoom-quote").textContent = `"${crew.message}"`;
+      setZoom(1);
+      zoomModal.classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+    });
+
+    function closeZoom() {
+      setZoom(1);
+      zoomModal.classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    document.getElementById("crew-zoom-close").addEventListener("click", closeZoom);
+    document.getElementById("crew-zoom-in").addEventListener("click", () => setZoom(scale + 0.5));
+    document.getElementById("crew-zoom-out").addEventListener("click", () => setZoom(scale - 0.5));
+    document.getElementById("crew-zoom-reset").addEventListener("click", () => setZoom(1));
+    stage.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(scale + (e.deltaY < 0 ? 0.3 : -0.3)); }, { passive: false });
+    stage.addEventListener("pointerdown", (e) => {
+      if (scale <= 1) return;
+      dragging = true; moved = false;
+      startX = e.clientX - tx; startY = e.clientY - ty;
+      stage.classList.add("is-dragging");
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const nx = e.clientX - startX, ny = e.clientY - startY;
+      if (Math.abs(nx - tx) > 3 || Math.abs(ny - ty) > 3) moved = true;
+      tx = nx; ty = ny; applyZoom();
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false; stage.classList.remove("is-dragging");
+      if (stage.hasPointerCapture?.(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+    };
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
+    stage.addEventListener("click", () => { if (moved) { moved = false; return; } setZoom(scale > 1 ? 1 : 2); });
+    zoomModal.addEventListener("click", (e) => { if (e.target === zoomModal) closeZoom(); });
+
+    renderCrewStickers();
+  </script>
+</body>
+</html>
