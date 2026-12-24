@@ -300,6 +300,17 @@
 
         <ul id="vendor-modal-perks" class="grid sm:grid-cols-2 gap-2 text-xs sm:text-sm text-gray-700"></ul>
 
+        <!-- Dokumen Vendor (download-docs) -->
+        <div id="vendor-modal-docs-box" class="hidden rounded-2xl bg-plum-50/80 border border-plum-100 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-plum-900">
+              Price List/Brosur/Pamflet/Catalog
+            </p>
+            <span class="text-[10px] font-semibold text-plum-800">Folder: download-docs</span>
+          </div>
+          <div id="vendor-modal-docs-list" class="grid sm:grid-cols-2 gap-2"></div>
+        </div>
+
         <!-- Bar Aksi URL & Share -->
         <div class="relative rounded-2xl bg-plum-50/70 border border-plum-100 p-3.5 flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0 flex-1">
@@ -475,7 +486,14 @@
         shortDesc: "Konten vertikal siap posting (Reels/TikTok) dalam <24 jam plus file mentah.",
         bio: "Merekam persiapan pagi, reaksi keluarga, dan detail dekor agar pasangan langsung berbagi.",
         perks: ["3–5 Reels / TikTok", "Delivery < 24 Jam", "Full Raw Clips", "Arah Pose Cepat"],
-        waNumber: "6281314963272"
+        waNumber: "6281314963272",
+        docs: [
+          {
+            label: "Price List/Brosur/Pamfet/Catalog",
+            href: "../download-docs/yogaswcc-catalog.jpeg",
+            type: "IMG" // PDF | DOC | DOCX | IMG
+          }
+        ]
       }
     ];
 
@@ -594,6 +612,57 @@
       }).join("");
     }
 
+    function getVendorDocBadge(href, type) {
+      if (type) return String(type).toUpperCase();
+      const clean = (href || "").split("?")[0].split("#")[0].toLowerCase();
+      if (clean.endsWith(".pdf")) return "PDF";
+      if (clean.endsWith(".docx")) return "DOCX";
+      if (clean.endsWith(".doc")) return "DOC";
+      if (/\.(png|jpe?g|webp|gif)$/.test(clean)) return "IMG";
+      return "FILE";
+    }
+
+    function resolveVendorDocHref(href) {
+      if (!href) return "#";
+      if (/^https?:\/\//i.test(href)) return href;
+      const normalized = href.replace(/^\.?\//, "");
+      return normalized.startsWith("../") ? normalized : `../${normalized}`;
+    }
+
+    function renderVendorDocs(vendor) {
+      const box = document.getElementById("vendor-modal-docs-box");
+      const list = document.getElementById("vendor-modal-docs-list");
+      if (!box || !list) return;
+
+      const docs = Array.isArray(vendor?.docs) ? vendor.docs.filter((d) => d && d.href) : [];
+      if (!docs.length) {
+        box.classList.add("hidden");
+        list.innerHTML = "";
+        return;
+      }
+
+      box.classList.remove("hidden");
+      list.innerHTML = docs
+        .map((doc) => {
+          const safeHref = resolveVendorDocHref(doc.href);
+          const badge = getVendorDocBadge(safeHref, doc.type);
+          const title = doc.label || "Price List/Brosur/Pamfet/Catalog";
+          return `
+            <a
+              href="${safeHref}"
+              download
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between gap-3 rounded-xl bg-white border border-plum-200 hover:bg-plum-100 px-3.5 py-2.5 text-xs font-bold text-plum-950 transition-colors"
+            >
+              <span class="truncate">⬇ ${title}</span>
+              <span class="shrink-0 rounded-md bg-plum-950 text-gold text-[10px] font-extrabold px-2 py-0.5">${badge}</span>
+            </a>
+          `;
+        })
+        .join("");
+    }
+
     function openVendorModal(id) {
       const v = VENDOR_PROFILES.find((item) => item.id === id);
       if (!v || !modalEl) return;
@@ -616,6 +685,8 @@
 
       document.getElementById("vendor-modal-bio").textContent = v.bio;
       document.getElementById("vendor-modal-price").textContent = v.priceNote;
+
+      renderVendorDocs(v);
 
       const shareUrl = getVendorShareUrl(v);
       const shareText = getVendorShareText(v);
@@ -663,6 +734,7 @@
     function closeVendorModal() {
       const mapWrap = document.getElementById("vendor-modal-map-wrap");
       if (mapWrap) mapWrap.innerHTML = "";
+      renderVendorDocs(null);
       sharePopover?.classList.add("hidden");
       window.resetVendorZoom?.();
       modalEl?.classList.add("hidden");
