@@ -224,34 +224,37 @@
         <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-plum-800">
           Tim Di Balik Layar • MANJAH Squad
         </p>
-        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-plum-950">
-          Crew MANJAH Bulan Ini
-        </h2>
-        <p class="text-sm sm:text-base text-plum-950/85 leading-relaxed">
-          Kenali lebih dekat wajah-wajah hangat yang siap menjaga setiap detail acara tetap tenang—<strong>klik foto stiker untuk memperbesar</strong> dan melihat detail wajah crew yang mendampingi hari Anda.
-        </p>
 
-        <!-- Info Transparansi Freelancer Profesional (Icon i + Hover Tooltip) -->
-        <div class="mt-3 flex items-center justify-center">
-          <div class="relative inline-flex items-center group">
+        <div class="inline-flex items-center justify-center gap-2 flex-wrap">
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-plum-950">
+            Crew MANJAH Bulan Ini
+          </h2>
+
+          <!-- Info Transparansi Freelancer Profesional (Icon i + Hover Tooltip) -->
+          <div class="relative inline-flex items-center group align-middle" data-tooltip-wrap>
             <button
               type="button"
               aria-label="Catatan transparansi tim freelancer"
               aria-describedby="transparency-tooltip"
-              class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 hover:bg-plum-950 border border-plum-800/25 text-plum-950 hover:text-gold font-serif italic font-bold text-sm shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-gold"
+              aria-expanded="false"
+              class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/95 hover:bg-plum-950 border border-plum-800/25 text-plum-950 hover:text-gold font-serif italic font-bold text-xs shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-gold"
             >
               i
             </button>
             <div
               id="transparency-tooltip"
               role="tooltip"
-              class="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-200 absolute top-full left-1/2 -translate-x-1/2 mt-2.5 z-30 w-80 sm:w-96 rounded-2xl bg-plum-950 text-plum-100 border border-gold/40 p-4 text-xs leading-relaxed text-left shadow-2xl"
+              class="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 data-[open=true]:opacity-100 data-[open=true]:translate-y-0 data-[open=true]:pointer-events-auto transition-all duration-200 absolute top-full right-0 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 mt-2.5 z-30 w-72 sm:w-96 rounded-2xl bg-plum-950 text-plum-100 border border-gold/40 p-4 text-xs leading-relaxed text-left shadow-2xl"
             >
               <p class="font-extrabold text-gold mb-1">Catatan Transparansi</p>
-              Tim belakang layar MANJAH bukan pegawai eksklusif satu pintu saja, melainkan <strong class="text-white">para freelancer profesional</strong> lintas spesialisasi yang terkurasi dan berpengalaman di dunia <em class="italic">wedding organizer</em>—bekerja dengan standar SOP &amp; Leader MANJAH.
+              Tim belakang layar MANJAH bukan pegawai eksklusif satu pintu saja, melainkan <strong class="text-white">para freelancer profesional</strong> lintas spesialisasi yang terkurasi dan berpengalaman di dunia <em class="italic">wedding organizer</em>, bekerja dengan standar SOP &amp; Leader MANJAH.
             </div>
           </div>
         </div>
+
+        <p class="text-sm sm:text-base text-plum-950/85 leading-relaxed">
+          Kenali lebih dekat wajah-wajah Manjah yang siap menjaga setiap detail acara tetap tenang.<strong>Klik foto untuk memperbesar</strong> dan melihat detail wajah crew yang mendampingi hari bahagia Anda.
+        </p>
       </div>
 
       <div id="crew-role-filters" class="flex flex-wrap items-center justify-center gap-2">
@@ -342,8 +345,7 @@
         </video>
         <div class="flex flex-wrap gap-2">
           <button type="button" data-modal-video="../videos/teaser-1.mp4" class="modal-reel-btn rounded-xl bg-gold text-plum-950 text-xs font-extrabold px-3.5 py-2">Teaser 1</button>
-          <button type="button" data-modal-video="../videos/teaser-2.mp4" class="modal-reel-btn rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3.5 py-2">Teaser 2</button>
-          <button type="button" data-modal-video="../videos/teaser-3.mp4" class="modal-reel-btn rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3.5 py-2">Teaser 3</button>
+          <button type="button" data-modal-video="../videos/teaser-3.mp4" class="modal-reel-btn rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3.5 py-2">Teaser 2</button>
         </div>
       </div>
     </div>
@@ -379,8 +381,32 @@
   </div>
 
   <div id="manjah-bottom-nav-mount"></div>
+
   <script src="../assets/manjah-nav.js"></script>
+
   <script>
+    
+    (function initTransparencyTooltip() {
+        const wrap = document.querySelector("[data-tooltip-wrap]");
+        if (!wrap) return;
+        const btn = wrap.querySelector("button");
+        const tip = wrap.querySelector("#transparency-tooltip");
+
+        btn?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isOpen = tip?.dataset.open === "true";
+            if (tip) tip.dataset.open = String(!isOpen);
+            btn.setAttribute("aria-expanded", String(!isOpen));
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!wrap.contains(e.target) && tip) {
+            tip.dataset.open = "false";
+            btn?.setAttribute("aria-expanded", "false");
+            }
+        });
+        })();
+
     (function fixCrewNavPaths() {
       const mounts = [
         document.getElementById("manjah-header-mount"),
