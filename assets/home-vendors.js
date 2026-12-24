@@ -48,7 +48,7 @@
           {
             shortLabel: "Unduh Catalog",
             label: "Price List/Brosur/Pamfet/Catalog",
-            href: `${base}download-docs/pendopo-brosur.pdf`,
+            href: `${base}download-docs/manjah-brosur.png`,
           },
         ],
       },
@@ -70,7 +70,7 @@
           {
             shortLabel: "Unduh Catalog",
             label: "Price List/Brosur/Pamfet/Catalog",
-            href: `${base}download-docs/studiokata-pricelist.pdf`,
+            href: `${base}download-docs/manjah-brosur.png`,
           },
         ],
       },
@@ -92,7 +92,7 @@
           {
             shortLabel: "Unduh Catalog",
             label: "Price List/Brosur/Pamfet/Catalog",
-            href: `${base}download-docs/frameandvow-catalog.jpg`,
+            href: `${base}download-docs/manjah-brosur.png`,
           },
         ],
       },
