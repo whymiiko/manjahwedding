@@ -61,7 +61,7 @@
         role: "Bride & Family Concierge",
         message:
           "Fokus kami bikin pengantin dan orang tua merasa nyaman, terarah, dan tetap rileks di setiap sesi foto.",
-        igHandle: "@desy.manjah",
+        igHandle: "@desyindriany",
         igUrl: "https://www.instagram.com/desyindriany",
         image: `${base}images/crew-desy-1.jpg`,
         tilt: "-1.4deg",
@@ -223,7 +223,7 @@
               Crew MANJAH Bulan Ini
             </h2>
             <p class="text-sm sm:text-base text-gray-600 mt-2">
-              Klik foto stiker untuk memperbesar dan melihat detail wajah crew yang mendampingi hari Anda.
+              Kenali lebih dekat wajah-wajah hangat dan manjah yang siap menjaga setiap detail acara tetap tenang, hangat, dan tentunya bahagia. Klik foto untuk berkenalan lebih dekat.
             </p>
           </div>
 
