@@ -160,6 +160,29 @@
       </section>
     `;
 
+    // Toast lokal untuk feedback salin URL/share
+    let toastEl = document.getElementById("mhv-toast");
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.id = "mhv-toast";
+      toastEl.className = "fixed bottom-24 md:bottom-6 right-5 z-[110] hidden max-w-sm rounded-2xl bg-plum-950 text-white px-4 py-3 text-xs sm:text-sm shadow-2xl border border-white/15 items-center gap-2.5";
+      toastEl.innerHTML = `<span class="h-2.5 w-2.5 rounded-full bg-gold shrink-0"></span><span id="mhv-toast-msg">Tautan disalin.</span>`;
+      document.body.appendChild(toastEl);
+    }
+
+    function showToast(msg) {
+      const msgEl = document.getElementById("mhv-toast-msg");
+      if (!msgEl) return;
+      msgEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      toastEl.classList.add("flex");
+      clearTimeout(window.__mhvToastTimer);
+      window.__mhvToastTimer = setTimeout(() => {
+        toastEl.classList.add("hidden");
+        toastEl.classList.remove("flex");
+      }, 2800);
+    }
+
     let modalEl = document.getElementById("mhv-vendor-modal");
     if (!modalEl) {
       modalEl = document.createElement("div");
@@ -191,6 +214,39 @@
               </div>
             </div>
             <ul id="mhv-modal-perks" class="grid sm:grid-cols-2 gap-2 text-xs sm:text-sm text-gray-700"></ul>
+
+            <!-- Bar Aksi URL & Share -->
+            <div class="relative rounded-2xl bg-plum-50/70 border border-plum-100 p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-plum-800">Tautan Profil Vendor</p>
+                <p id="mhv-modal-url-preview" class="text-xs font-mono text-plum-950 truncate">-</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="mhv-modal-copy-url" type="button" class="rounded-xl border border-plum-200 bg-white hover:bg-plum-100 text-plum-950 text-xs font-bold px-3.5 py-2 transition-colors">
+                  🔗 URL
+                </button>
+                <button id="mhv-modal-share-btn" type="button" class="rounded-xl bg-gold hover:bg-gold/90 text-plum-950 text-xs font-extrabold px-3.5 py-2 transition-colors">
+                  📤 Share
+                </button>
+              </div>
+
+              <div
+                id="mhv-share-popover"
+                class="hidden absolute right-3 bottom-full mb-2 z-20 w-60 rounded-2xl bg-plum-950 text-white p-2.5 shadow-2xl border border-white/15 space-y-1.5 text-xs"
+              >
+                <p class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-gold">Bagikan ke</p>
+                <a id="mhv-share-wa" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-white/10 font-semibold">
+                  <span>WhatsApp</span><span>↗</span>
+                </a>
+                <a id="mhv-share-tg" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-white/10 font-semibold">
+                  <span>Telegram</span><span>↗</span>
+                </a>
+                <button id="mhv-share-copy-text" type="button" class="w-full flex items-center justify-between rounded-xl px-3 py-2 hover:bg-white/10 font-semibold text-left">
+                  <span>Salin Ringkasan &amp; Link</span><span>📋</span>
+                </button>
+              </div>
+            </div>
+
             <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-plum-100">
               <div>
                 <p class="text-[11px] text-gray-500">Kisaran / Skema</p>
@@ -207,9 +263,43 @@
       document.body.appendChild(modalEl);
     }
 
+    let currentVendor = null;
+    const sharePopover = document.getElementById("mhv-share-popover");
+
+    function getShareUrl(v) {
+      const origin = window.location.origin && window.location.origin !== "null"
+        ? new URL(`${base}vendor-profiling/index.html`, window.location.href).href
+        : window.location.href.split("#")[0];
+      return `${origin}#vendor=${encodeURIComponent(v.id)}`;
+    }
+
+    function getShareText(v) {
+      return `Profil Vendor Rekanan MANJAH: *${v.name}* (${v.categoryLabel} — ${v.area}). IG: ${v.igHandle}`;
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }
+    }
+
     function openModal(id) {
       const v = FEATURED_VENDORS.find((item) => item.id === id);
       if (!v) return;
+      currentVendor = v;
+      sharePopover?.classList.add("hidden");
+
       document.getElementById("mhv-modal-cat").textContent = v.categoryLabel;
       document.getElementById("mhv-modal-name").textContent = v.name;
       document.getElementById("mhv-modal-area").textContent = `Area: ${v.area}`;
@@ -219,6 +309,12 @@
       imgEl.alt = v.name;
       document.getElementById("mhv-modal-bio").textContent = v.bio;
       document.getElementById("mhv-modal-price").textContent = v.priceNote;
+
+      const shareUrl = getShareUrl(v);
+      const shareText = getShareText(v);
+      document.getElementById("mhv-modal-url-preview").textContent = shareUrl;
+      document.getElementById("mhv-share-wa").href = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`;
+      document.getElementById("mhv-share-tg").href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
 
       const locBox = document.getElementById("mhv-modal-location-box");
       const mapWrap = document.getElementById("mhv-modal-map-wrap");
@@ -256,9 +352,39 @@
     function closeModal() {
       const mapWrap = document.getElementById("mhv-modal-map-wrap");
       if (mapWrap) mapWrap.innerHTML = "";
+      sharePopover?.classList.add("hidden");
       modalEl.classList.add("hidden");
       document.body.classList.remove("overflow-hidden");
     }
+
+    document.getElementById("mhv-modal-copy-url")?.addEventListener("click", async () => {
+      if (!currentVendor) return;
+      const ok = await copyText(getShareUrl(currentVendor));
+      showToast(ok ? `URL profil ${currentVendor.name} disalin.` : "Gagal menyalin URL.");
+    });
+
+    document.getElementById("mhv-modal-share-btn")?.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (!currentVendor) return;
+      const url = getShareUrl(currentVendor);
+      const text = getShareText(currentVendor);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `${currentVendor.name} — MANJAH Vendor`, text, url });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      sharePopover?.classList.toggle("hidden");
+    });
+
+    document.getElementById("mhv-share-copy-text")?.addEventListener("click", async () => {
+      if (!currentVendor) return;
+      const ok = await copyText(`${getShareText(currentVendor)}\n${getShareUrl(currentVendor)}`);
+      sharePopover?.classList.add("hidden");
+      showToast(ok ? "Ringkasan & link vendor disalin." : "Gagal menyalin.");
+    });
 
     mountEl.addEventListener("click", (e) => {
       if (e.target.closest("a[href]")) return;
@@ -267,8 +393,16 @@
     });
 
     document.getElementById("mhv-modal-close")?.addEventListener("click", closeModal);
-    modalEl.addEventListener("click", (e) => { if (e.target === modalEl) closeModal(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modalEl.classList.contains("hidden")) closeModal(); });
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) {
+        closeModal();
+      } else if (!e.target.closest("#mhv-share-popover") && !e.target.closest("#mhv-modal-share-btn")) {
+        sharePopover?.classList.add("hidden");
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modalEl.classList.contains("hidden")) closeModal();
+    });
   }
 
   if (document.readyState === "loading") {
