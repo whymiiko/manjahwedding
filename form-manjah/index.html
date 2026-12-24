@@ -449,6 +449,14 @@
             >
               Simpan ID &amp; WA ↗
             </button>
+            <button
+              id="btn-go-appointment"
+              type="button"
+              disabled
+              class="w-full sm:w-auto rounded-2xl border-2 border-plum-950 bg-white hover:bg-plum-50 disabled:opacity-45 disabled:cursor-not-allowed text-plum-950 font-extrabold text-sm px-5 py-3.5 transition-colors"
+            >
+              📅 Janji Temu
+            </button>
           </div>
         </div>
 
@@ -1252,6 +1260,27 @@
         if (waChoiceBookingId) waChoiceBookingId.textContent = `Kode: ${bookingId}`;
         waChoiceModal?.classList.remove("hidden");
       });
+
+      const apptBtn = document.getElementById("btn-go-appointment");
+        function syncAppointmentButton(isFormValid) {
+          if (!apptBtn) return;
+          apptBtn.disabled = !isFormValid;
+        }
+
+        if (apptBtn && !apptBtn.dataset.bound) {
+          apptBtn.dataset.bound = "true";
+          apptBtn.addEventListener("click", () => {
+            if (apptBtn.disabled) return;
+            const code = (
+              window.currentBookingCode ||
+              document.getElementById("booking-code-display")?.textContent ||
+              ""
+            ).trim();
+            window.location.href = code
+              ? `../appointment/index.html#kode=${encodeURIComponent(code)}`
+              : "../appointment/index.html";
+          });
+        }
     })();
   </script>
 </body>
