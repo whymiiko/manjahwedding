@@ -237,7 +237,7 @@
               class="inline-flex items-center gap-2.5 rounded-2xl bg-plum-950 hover:bg-plum-800 text-gold font-extrabold text-sm px-6 py-3.5 shadow-lg transition-all"
             >
               <span>Lihat Halaman Squad &amp; Rekrutmen</span>
-              <span>→</span>
+              
             </a>
           </div>
         </div>
