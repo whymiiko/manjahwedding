@@ -1331,6 +1331,21 @@
       renderCalendar();
     }
 
+    function extractMeetingInfo(text = "") {
+      const raw = String(text || "");
+      const meetMatch = raw.match(/https?:\/\/meet\.google\.com\/[a-z0-9-]+/i);
+      const anyUrlMatch = raw.match(/https?:\/\/[^\s)]+/i);
+      const url = meetMatch ? meetMatch[0] : (anyUrlMatch ? anyUrlMatch[0] : "");
+      const pinMatch = raw.match(/PIN:\s*([0-9\s#]+)/i);
+      const pin = pinMatch ? pinMatch[1].trim() : "";
+      const cleanPlace = raw
+        .replace(/Google Meet joining info[\s\S]*$/i, "")
+        .replace(/Video call link:[\s\S]*$/i, "")
+        .replace(/Or dial:[\s\S]*$/i, "")
+        .trim();
+      return { url, pin, cleanPlace: cleanPlace || raw.trim() };
+    }
+
     function renderMyAppointments() {
       const list = getUserAppointments().filter(
         (item) => !activeBookingCode || String(item.bookingCode || "").toUpperCase() === activeBookingCode
@@ -1365,6 +1380,27 @@
           const statusLabel = isPending ? "Menunggu" : isApproved ? "Disetujui" : "Ditolak";
           const titleLabel = item.customActivity ? `${item.category}: ${item.customActivity}` : item.category;
 
+          const rawLoc = item.locationSummary || item.location || "-";
+          const info = extractMeetingInfo(rawLoc);
+          const meetUrl = item.meetLink || item.meetingUrl || info.url;
+
+          const linkRowHtml = meetUrl
+            ? `
+              <dt class="col-span-4 font-bold text-plum-950">Link Meeting</dt>
+              <dd class="col-span-8">
+                <a
+                  href="${escapeHtml(meetUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-bold text-plum-800 underline hover:text-plum-950 break-all"
+                >
+                  Buka Meeting ↗
+                </a>
+                ${info.pin ? `<span class="text-gray-500 ml-1.5">(PIN: ${escapeHtml(info.pin)})</span>` : ""}
+              </dd>
+            `
+            : "";
+
           return `
             <article class="rounded-2xl border ${cardCls} p-3.5 text-xs space-y-2">
               <div class="flex items-start justify-between gap-2">
@@ -1385,8 +1421,10 @@
                 <dt class="col-span-4 font-bold text-plum-950">Mode</dt>
                 <dd class="col-span-8">${escapeHtml(item.mode || "-")}</dd>
 
-                <dt class="col-span-4 font-bold text-plum-950">Lokasi / Link</dt>
-                <dd class="col-span-8 break-words">${escapeHtml(item.locationSummary || item.location || "-")}</dd>
+                <dt class="col-span-4 font-bold text-plum-950">Lokasi / Venue</dt>
+                <dd class="col-span-8 break-words">${escapeHtml(info.cleanPlace)}</dd>
+
+                ${linkRowHtml}
 
                 <dt class="col-span-4 font-bold text-plum-950">ID Agenda</dt>
                 <dd class="col-span-8 font-mono">${escapeHtml(item.id || "-")}</dd>
