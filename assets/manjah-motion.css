@@ -1,0 +1,99 @@
+/* MANJAH Motion System — Judul & Card */
+@keyframes manjahTitleIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes manjahCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes manjahGoldShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.manjah-gold-shimmer {
+  background: linear-gradient(90deg, #D4AF37 0%, #FFF2B2 45%, #D4AF37 75%, #E6CA67 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: manjahGoldShimmer 4.5s ease-in-out infinite;
+}
+
+/* Judul */
+[data-manjah-title] {
+  opacity: 0;
+  transform: translateY(18px);
+  will-change: transform, opacity;
+}
+[data-manjah-title].is-inview {
+  animation: manjahTitleIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.manjah-title-line {
+  position: relative;
+  display: inline-block;
+}
+.manjah-title-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  height: 3px;
+  width: 0;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #D4AF37, #E6CA67);
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+}
+[data-manjah-title].is-inview .manjah-title-line::after,
+.manjah-title-line.is-inview::after {
+  width: 100%;
+}
+
+/* Card / Item */
+[data-manjah-card] {
+  opacity: 0;
+  transform: translateY(22px) scale(0.985);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  will-change: transform, opacity;
+}
+[data-manjah-card].is-inview {
+  animation: manjahCardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--manjah-delay, 0ms);
+}
+[data-manjah-card].is-inview:hover {
+  transform: translateY(-6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manjah-gold-shimmer,
+  [data-manjah-title],
+  [data-manjah-title].is-inview,
+  [data-manjah-card],
+  [data-manjah-card].is-inview {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .manjah-title-line::after {
+    width: 100% !important;
+    transition: none !important;
+  }
+}
