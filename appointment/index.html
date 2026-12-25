@@ -1523,20 +1523,23 @@
         : "";
 
       document.getElementById("admin-modal-body").innerHTML = `
-        <dt class="col-span-4 font-bold text-plum-950">Klien</dt>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Klien</dt>
         <dd class="col-span-8">${escapeHtml(item.clientName || "-")}</dd>
-        <dt class="col-span-4 font-bold text-plum-950">Tanggal</dt>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Tanggal</dt>
         <dd class="col-span-8 font-mono">${escapeHtml(item.date || "-")}</dd>
-        <dt class="col-span-4 font-bold text-plum-950">Jam</dt>
-        <dd class="col-span-8 font-mono">${escapeHtml(item.timeSlot || "-")}</dd>
-        <dt class="col-span-4 font-bold text-plum-950">Mode</dt>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Jam</dt>
+        <dd class="col-span-8 font-mono tabular-nums">${escapeHtml(item.timeSlot || "-")}</dd>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Mode</dt>
         <dd class="col-span-8">${escapeHtml(item.mode || "-")}</dd>
-        <dt class="col-span-4 font-bold text-plum-950">Lokasi</dt>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Lokasi</dt>
         <dd class="col-span-8 break-words">${escapeHtml(info.cleanPlace)}</dd>
         ${linkRowHtml}
-        <dt class="col-span-4 font-bold text-plum-950">Kontak</dt>
-        <dd class="col-span-8">${escapeHtml(item.phone || "-")} • ${escapeHtml(item.email || "-")}</dd>
-        ${item.notes ? `<dt class="col-span-4 font-bold text-plum-950">Catatan</dt><dd class="col-span-8">${escapeHtml(item.notes)}</dd>` : ""}
+        <dt class="col-span-4 font-bold text-[#2D051F]">Kontak</dt>
+        <dd class="col-span-8">${escapeHtml(item.phone || "-")}</dd>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Email</dt>
+        <dd class="col-span-8 break-all">${escapeHtml(item.email || "-")}</dd>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Catatan</dt>
+        <dd class="col-span-8 break-words">${escapeHtml(item.notes || "")}</dd>
       `;
 
       const actionsEl = document.getElementById("admin-modal-actions");
