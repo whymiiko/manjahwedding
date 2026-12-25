@@ -70,6 +70,7 @@
   }
 
   function run() {
+    initBannerHoverReveal();
     autoTagTargets();
     const targets = Array.from(
       document.querySelectorAll("[data-manjah-title], [data-manjah-card]")
@@ -105,6 +106,38 @@
     document.addEventListener("DOMContentLoaded", run, { once: true });
   } else {
     run();
+  }
+
+  function initBannerHoverReveal() {
+    const containers = document.querySelectorAll("[data-hover-scope]");
+    if (!containers.length) return;
+
+    const coarsePointer =
+      window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches;
+
+    containers.forEach((scope) => {
+      const targets = scope.querySelectorAll("[data-hover-reveal]");
+      if (!targets.length) return;
+
+      if (coarsePointer) {
+        scope.classList.add("is-hover-active");
+        return;
+      }
+
+      if (scope.dataset.hoverBound === "1") return;
+      scope.dataset.hoverBound = "1";
+
+      const show = () => scope.classList.add("is-hover-active");
+      const hide = () => {
+        if (scope.contains(document.activeElement)) return;
+        scope.classList.remove("is-hover-active");
+      };
+
+      scope.addEventListener("pointerenter", show);
+      scope.addEventListener("pointerleave", hide);
+      scope.addEventListener("focusin", show);
+      scope.addEventListener("focusout", () => setTimeout(hide, 0));
+    });
   }
 
   // Expose helper kalau ada card/judul yang di-render dinamis (misal tab vendor)
