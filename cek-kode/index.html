@@ -2,7 +2,8 @@
 <html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2D051F" />
   <title>Cek Kode Booking — MANJAH Wedding Organizer</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,38 +43,56 @@
       },
     };
   </script>
+  <style>
+    .safe-pb {
+      padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) {
+      .safe-pb {
+        padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+      }
+    }
+  </style>
 </head>
 <body
   data-nav-mode="default"
   data-active-nav="formulir"
-  class="bg-plum-50/40 text-ink font-sans antialiased selection:bg-plum-800 selection:text-white overflow-x-hidden pb-24 md:pb-8"
+  class="bg-plum-50/40 text-ink font-sans antialiased selection:bg-plum-800 selection:text-white overflow-x-hidden safe-pb"
 >
   <div id="manjah-header-mount"></div>
 
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-    <!-- Card Input Kode -->
-    <section class="rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-6 sm:p-8 shadow-plum space-y-5">
-      <div class="space-y-1.5">
-        <span class="inline-flex items-center rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-semibold text-gold">
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5">
+    <!-- Header & Input Kode (Ringkas untuk PWA Mobile) -->
+    <section class="rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-5 sm:p-7 shadow-plum space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="inline-flex items-center rounded-full bg-white/10 border border-white/20 px-3 py-1 text-[11px] font-semibold text-gold">
           MANJAH Booking Portal
         </span>
-        <h1 class="font-serif text-3xl sm:text-4xl font-bold">Cek Kode Booking</h1>
-        <p class="text-sm text-plum-100/90 max-w-2xl">
-          Masukkan kode booking aktif untuk melihat ringkasan formulir pernikahan dan jadwal janji temu Anda.
+        <span id="active-code-pill" class="hidden rounded-full bg-emerald-400/20 border border-emerald-300/40 px-3 py-1 text-[11px] font-mono font-bold text-emerald-200">
+          -
+        </span>
+      </div>
+
+      <div class="space-y-1">
+        <h1 class="font-serif text-2xl sm:text-4xl font-bold leading-tight">Cek Kode Booking</h1>
+        <p class="text-xs sm:text-sm text-plum-100/90 max-w-2xl">
+          Masukkan kode booking aktif lalu pindah tab antara <strong>Formulir Konsultasi</strong> dan <strong>Agenda</strong> tanpa scroll panjang.
         </p>
       </div>
 
-      <form id="check-code-form" class="flex flex-col sm:flex-row gap-3">
+      <form id="check-code-form" class="flex flex-col sm:flex-row gap-2.5">
         <input
           id="code-input"
           type="text"
           required
-          placeholder="Contoh: MNJ-9K4P2A"
-          class="flex-1 rounded-2xl bg-white text-plum-950 px-4 py-3 text-base font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-gold"
+          autocomplete="off"
+          autocapitalize="characters"
+          placeholder="Contoh: MNJ-2TSEPB"
+          class="flex-1 min-h-[48px] rounded-2xl bg-white text-plum-950 px-4 py-3 text-sm sm:text-base font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-gold"
         />
         <button
           type="submit"
-          class="rounded-2xl bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-sm px-6 py-3 transition-colors shrink-0"
+          class="min-h-[48px] rounded-2xl bg-gold hover:bg-gold-light active:scale-[0.99] text-plum-950 font-extrabold text-sm px-6 py-3 transition-all shrink-0"
         >
           Cek Kode Booking
         </button>
@@ -85,61 +104,112 @@
     </section>
 
     <!-- Status Kadaluarsa / Tidak Ditemukan -->
-    <section id="expired-panel" class="hidden rounded-3xl bg-white border-2 border-rose-200 shadow-card p-6 sm:p-8 space-y-4">
+    <section id="expired-panel" class="hidden rounded-3xl bg-white border-2 border-rose-200 shadow-card p-5 sm:p-7 space-y-4">
       <div class="inline-flex items-center rounded-full bg-rose-100 text-rose-800 px-3 py-1 text-xs font-extrabold">
         Kode Kadaluarsa / Tidak Aktif
       </div>
-      <h2 class="font-serif text-2xl font-bold text-plum-950">Kode Booking Tidak Dapat Digunakan</h2>
+      <h2 class="font-serif text-xl sm:text-2xl font-bold text-plum-950">Kode Booking Tidak Dapat Digunakan</h2>
       <p id="expired-reason" class="text-sm text-gray-600">
         Kode booking sudah kadaluarsa atau tidak ditemukan. Silakan isi Formulir MANJAH kembali untuk menerbitkan kode baru sebelum mengajukan janji temu.
       </p>
-      <div class="flex flex-wrap gap-3 pt-1">
+      <div class="flex flex-wrap gap-2.5 pt-1">
         <a
           href="../form-manjah/index.html"
-          class="rounded-2xl bg-plum-950 hover:bg-plum-800 text-white text-sm font-bold px-5 py-3 transition-colors"
+          class="min-h-[44px] inline-flex items-center rounded-2xl bg-plum-950 hover:bg-plum-800 text-white text-sm font-bold px-5 py-2.5 transition-colors"
         >
           Isi Form MANJAH Sekarang →
         </a>
         <button
           id="btn-auto-redirect-form"
           type="button"
-          class="rounded-2xl border border-plum-200 text-plum-900 hover:bg-plum-50 text-sm font-bold px-4 py-3 transition-colors"
+          class="min-h-[44px] rounded-2xl border border-plum-200 text-plum-900 hover:bg-plum-50 text-sm font-bold px-4 py-2.5 transition-colors"
         >
           Batal Auto-Redirect
         </button>
       </div>
     </section>
 
-    <!-- Preview Aktif: Form Manjah + Janji Temu -->
-    <section id="active-panel" class="hidden space-y-6">
-      <div class="rounded-3xl bg-white border border-plum-100 shadow-card p-6 space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-plum-100 pb-4">
-          <div>
-            <span class="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1">
-              Kode Aktif: <span id="active-code-badge" class="font-mono ml-1">-</span>
-            </span>
-            <h2 class="font-serif text-2xl font-bold text-plum-950 mt-2">Preview Formulir MANJAH</h2>
-            <p id="active-expiry-text" class="text-xs text-gray-500 mt-0.5">-</p>
+    <!-- Panel Aktif: Switcher Tab (Tanpa Scroll Panjang) -->
+    <section id="active-panel" class="hidden space-y-4">
+      <!-- Tab Bar (Sticky di Mobile PWA) -->
+      <div
+        role="tablist"
+        aria-label="Navigasi Detail Booking"
+        class="sticky top-16 md:top-20 z-20 grid grid-cols-2 gap-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-plum-100 p-1.5 shadow-card"
+      >
+        <button
+          id="tab-btn-form"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="tab-panel-form"
+          data-tab="form"
+          class="min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-plum-950 text-white shadow-sm"
+        >
+          <span>Formulir Konsultasi</span>
+        </button>
+
+        <button
+          id="tab-btn-agenda"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-panel-agenda"
+          data-tab="agenda"
+          class="min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all text-plum-900 hover:bg-plum-50"
+        >
+          <span>Agenda</span>
+          <span id="agenda-count-badge" class="rounded-full bg-plum-100 text-plum-950 text-[10px] font-extrabold px-2 py-0.5 tabular-nums">
+            0
+          </span>
+        </button>
+      </div>
+
+      <!-- TAB 1: Formulir Konsultasi (1 Halaman Ringkas, Step 1 - Step 5) -->
+      <div
+        id="tab-panel-form"
+        role="tabpanel"
+        aria-labelledby="tab-btn-form"
+        class="rounded-3xl bg-white border border-plum-100 shadow-card p-5 sm:p-6 space-y-4"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-plum-100 pb-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-0.5">
+                Kode Aktif: <span id="active-code-badge" class="font-mono ml-1">-</span>
+              </span>
+              <span id="active-expiry-text" class="text-[11px] text-gray-500">-</span>
+            </div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-plum-950">Formulir Konsultasi MANJAH</h2>
           </div>
+
           <a
             id="btn-edit-form"
             href="../form-manjah/index.html"
-            class="rounded-xl bg-plum-950 hover:bg-plum-800 text-white text-xs font-bold px-4 py-2.5 transition-colors shrink-0"
+            class="min-h-[42px] inline-flex items-center justify-center rounded-xl bg-plum-950 hover:bg-plum-800 text-white text-xs font-bold px-4 py-2.5 transition-colors shrink-0"
           >
-            ✎ Edit Formulir MANJAH
+            ✎ Edit Formulir
           </a>
         </div>
-        <div id="form-preview-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-sm"></div>
+
+        <div id="form-preview-sheet" class="divide-y divide-plum-100 text-sm"></div>
       </div>
 
-      <div class="rounded-3xl bg-white border border-plum-100 shadow-card p-6 space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-plum-100 pb-4">
+      <!-- TAB 2: Agenda / Janji Temu MANJAH (Gaya Google Calendar Poin per Poin) -->
+      <div
+        id="tab-panel-agenda"
+        role="tabpanel"
+        aria-labelledby="tab-btn-agenda"
+        class="hidden rounded-3xl bg-white border border-plum-100 shadow-card p-5 sm:p-6 space-y-4"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-plum-100 pb-4">
           <div>
-            <p class="text-xs font-extrabold uppercase tracking-wider text-plum-800">Status Jadwal</p>
-            <h2 class="font-serif text-2xl font-bold text-plum-950">Janji Temu Terikat Kode</h2>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-plum-800">Kalender Jadwal</p>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-plum-950">Agenda / Janji Temu MANJAH</h2>
           </div>
           <div id="appt-actions" class="flex flex-wrap gap-2"></div>
         </div>
+
         <div id="appt-preview-box" class="space-y-3 text-sm"></div>
       </div>
     </section>
@@ -152,8 +222,34 @@
     const STORE_BOOKINGS_KEY = "manjah_bookings_v1";
     const STORE_USER_APPTS_KEY = "manjah_user_appointments_v1";
     const STORE_ACTIVE_CODE_KEY = "manjah_active_booking_code";
+    const STORE_ACTIVE_TAB_KEY = "manjah_check_active_tab";
 
     let redirectTimer = null;
+    let currentTab = sessionStorage.getItem(STORE_ACTIVE_TAB_KEY) === "agenda" ? "agenda" : "form";
+
+    const FIELD_LABELS = {
+      bookingName: "Nama Klien",
+      partnerName: "Nama Pasangan",
+      bookingWa: "No. WhatsApp",
+      bookingEmail: "Email",
+      weddingService: "Jenis Layanan",
+      paket: "Paket Dipilih",
+      weddingPax: "Kapasitas Tamu",
+      addons: "Add-On",
+      eventDate: "Tanggal Acara",
+      eventCity: "Kota / Venue",
+      weddingTheme: "Tema Pernikahan",
+      budgetRange: "Estimasi Budget",
+      notes: "Catatan Tambahan",
+    };
+
+    const FORM_SECTIONS = [
+      { step: "1", title: "Data Utama & Kontak", keys: ["bookingName", "partnerName", "bookingWa", "bookingEmail"] },
+      { step: "2", title: "Paket & Layanan", keys: ["weddingService", "paket", "weddingPax", "addons"] },
+      { step: "3", title: "Waktu & Lokasi Acara", keys: ["eventDate", "eventCity"] },
+      { step: "4", title: "Konsep & Budget", keys: ["weddingTheme", "budgetRange"] },
+      { step: "5", title: "Catatan & Preferensi", keys: ["notes"] },
+    ];
 
     function escapeHtml(str = "") {
       return String(str)
@@ -161,6 +257,33 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function setActiveTab(tabName) {
+      currentTab = tabName === "agenda" ? "agenda" : "form";
+      try {
+        sessionStorage.setItem(STORE_ACTIVE_TAB_KEY, currentTab);
+      } catch (_) {}
+
+      const isAgenda = currentTab === "agenda";
+      const btnForm = document.getElementById("tab-btn-form");
+      const btnAgenda = document.getElementById("tab-btn-agenda");
+      const panelForm = document.getElementById("tab-panel-form");
+      const panelAgenda = document.getElementById("tab-panel-agenda");
+
+      btnForm.setAttribute("aria-selected", String(!isAgenda));
+      btnAgenda.setAttribute("aria-selected", String(isAgenda));
+
+      btnForm.className = !isAgenda
+        ? "min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-plum-950 text-white shadow-sm"
+        : "min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all text-plum-900 hover:bg-plum-50";
+
+      btnAgenda.className = isAgenda
+        ? "min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-plum-950 text-white shadow-sm"
+        : "min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all text-plum-900 hover:bg-plum-50";
+
+      panelForm.classList.toggle("hidden", isAgenda);
+      panelAgenda.classList.toggle("hidden", !isAgenda);
     }
 
     function getBookingRecord(code) {
@@ -189,9 +312,111 @@
       }
     }
 
+    function formatFieldValue(val) {
+      if (Array.isArray(val)) {
+        return val
+          .map((item) => (typeof item === "object" && item !== null ? item.name || item.label || JSON.stringify(item) : String(item)))
+          .filter(Boolean)
+          .join(", ");
+      }
+      if (typeof val === "object" && val !== null) {
+        return val.name || val.label || JSON.stringify(val);
+      }
+      return String(val);
+    }
+
+    function extractMeetingInfo(text = "") {
+      const raw = String(text || "");
+      const meetMatch = raw.match(/https?:\/\/meet\.google\.com\/[a-z0-9-]+/i);
+      const anyUrlMatch = raw.match(/https?:\/\/[^\s)]+/i);
+      const url = meetMatch ? meetMatch[0] : (anyUrlMatch ? anyUrlMatch[0] : "");
+      const pinMatch = raw.match(/PIN:\s*([0-9\s#]+)/i);
+      const pin = pinMatch ? pinMatch[1].trim() : "";
+      const cleanPlace = raw
+        .replace(/Google Meet joining info[\s\S]*$/i, "")
+        .replace(/Video call link:[\s\S]*$/i, "")
+        .trim();
+      return { url, pin, cleanPlace: cleanPlace || raw.trim() };
+    }
+
+    function formatCalendarDate(dateStr = "") {
+      if (!dateStr) return { day: "--", month: "---", full: "-" };
+      const parsed = new Date(dateStr);
+      if (Number.isNaN(parsed.getTime())) {
+        return { day: dateStr, month: "JADWAL", full: dateStr };
+      }
+      return {
+        day: parsed.toLocaleDateString("id-ID", { day: "2-digit" }),
+        month: parsed.toLocaleDateString("id-ID", { month: "short" }).toUpperCase(),
+        full: parsed.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
+      };
+    }
+
+    function renderCompactFormSheet(data = {}, code = "") {
+      const usedKeys = new Set();
+      const sectionsHtml = FORM_SECTIONS.map((sec) => {
+        const rows = sec.keys
+          .map((key) => {
+            const raw = data[key];
+            if (raw === undefined || raw === null || raw === "") return "";
+            const formatted = formatFieldValue(raw);
+            if (!formatted) return "";
+            usedKeys.add(key);
+            const label = FIELD_LABELS[key] || key;
+            return `
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-0.5 sm:gap-4 py-1.5">
+                <dt class="sm:col-span-4 text-xs font-semibold text-gray-500">${escapeHtml(label)}</dt>
+                <dd class="sm:col-span-8 font-medium text-plum-950 break-words">${escapeHtml(formatted)}</dd>
+              </div>
+            `;
+          })
+          .filter(Boolean)
+          .join("");
+
+        return `
+          <div class="py-3 first:pt-1 last:pb-1 space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-plum-100 text-plum-900 text-[11px] font-extrabold">${sec.step}</span>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-plum-800">${escapeHtml(sec.title)}</h3>
+            </div>
+            <dl class="pl-7 border-l border-plum-100">
+              ${rows || '<p class="text-xs text-gray-400 italic py-0.5">Belum diisi</p>'}
+            </dl>
+          </div>
+        `;
+      }).join("");
+
+      const extraEntries = Object.entries(data).filter(
+        ([k, v]) => !usedKeys.has(k) && v !== "" && v !== null && v !== undefined && !["expiresAt", "expiredAt", "code"].includes(k)
+      );
+
+      const extraHtml = extraEntries.length
+        ? `
+          <div class="py-3 space-y-1.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-plum-800">Informasi Tambahan</h3>
+            <dl class="pl-3 border-l border-plum-100">
+              ${extraEntries
+                .map(
+                  ([k, v]) => `
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-0.5 sm:gap-4 py-1">
+                      <dt class="sm:col-span-4 text-xs font-semibold text-gray-500">${escapeHtml(FIELD_LABELS[k] || k)}</dt>
+                      <dd class="sm:col-span-8 text-plum-950 break-words">${escapeHtml(formatFieldValue(v))}</dd>
+                    </div>
+                  `
+                )
+                .join("")}
+            </dl>
+          </div>
+        `
+        : "";
+
+      return sectionsHtml + extraHtml || `<p class="text-xs text-gray-500">Data formulir tersimpan untuk kode ${escapeHtml(code)}.</p>`;
+    }
+
     function showExpired(reason, autoRedirect = true) {
       clearTimeout(redirectTimer);
-      sessionStorage.removeItem(STORE_ACTIVE_CODE_KEY);
+      try { sessionStorage.removeItem(STORE_ACTIVE_CODE_KEY); } catch (_) {}
+      document.getElementById("active-code-pill").classList.add("hidden");
       document.getElementById("active-panel").classList.add("hidden");
       document.getElementById("expired-panel").classList.remove("hidden");
       document.getElementById("expired-reason").textContent = reason;
@@ -205,37 +430,29 @@
 
     function renderActiveCode(code, record) {
       clearTimeout(redirectTimer);
-      sessionStorage.setItem(STORE_ACTIVE_CODE_KEY, code);
+      try { sessionStorage.setItem(STORE_ACTIVE_CODE_KEY, code); } catch (_) {}
 
       document.getElementById("expired-panel").classList.add("hidden");
       document.getElementById("active-panel").classList.remove("hidden");
+
+      const pill = document.getElementById("active-code-pill");
+      pill.textContent = code;
+      pill.classList.remove("hidden");
+
       document.getElementById("active-code-badge").textContent = code;
       document.getElementById("btn-edit-form").href = `../form-manjah/index.html#kode=${encodeURIComponent(code)}`;
 
       const exp = record.expiresAt || record.expiredAt;
       document.getElementById("active-expiry-text").textContent = exp
-        ? `Masa berlaku sampai: ${new Date(exp).toLocaleString("id-ID")}`
+        ? `Berlaku s/d ${new Date(exp).toLocaleString("id-ID")}`
         : "Status: Aktif";
 
       const data = record.data || record;
-      const entries = Object.entries(data)
-        .filter(([, v]) => v !== "" && v !== null && v !== undefined && typeof v !== "object")
-        .slice(0, 12);
-
-      document.getElementById("form-preview-grid").innerHTML = entries.length
-        ? entries
-            .map(
-              ([k, v]) => `
-                <div class="rounded-2xl bg-plum-50/70 border border-plum-100 p-3.5">
-                  <p class="text-[11px] font-bold uppercase text-plum-800">${escapeHtml(k)}</p>
-                  <p class="font-semibold text-plum-950 mt-0.5 break-words">${escapeHtml(String(v))}</p>
-                </div>
-              `
-            )
-            .join("")
-        : `<p class="text-xs text-gray-500">Data formulir tersimpan untuk kode ${escapeHtml(code)}.</p>`;
+      document.getElementById("form-preview-sheet").innerHTML = renderCompactFormSheet(data, code);
 
       const appts = getAppointmentsForCode(code);
+      document.getElementById("agenda-count-badge").textContent = String(appts.length);
+
       const actionsEl = document.getElementById("appt-actions");
       const boxEl = document.getElementById("appt-preview-box");
 
@@ -243,14 +460,14 @@
         actionsEl.innerHTML = `
           <a
             href="../appointment/index.html#kode=${encodeURIComponent(code)}"
-            class="rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 transition-colors"
+            class="min-h-[42px] inline-flex items-center rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 transition-colors"
           >
             + Ajukan Janji Temu
           </a>
         `;
         boxEl.innerHTML = `
-          <div class="rounded-2xl border border-dashed border-plum-200 bg-plum-50/40 p-5 text-center space-y-2">
-            <p class="font-bold text-plum-950">Belum ada janji temu yang terikat pada kode ini.</p>
+          <div class="rounded-2xl border border-dashed border-plum-200 bg-plum-50/40 p-5 text-center space-y-1.5">
+            <p class="font-bold text-plum-950">Belum ada agenda janji temu untuk kode ini.</p>
             <p class="text-xs text-gray-600">Klik <strong>Ajukan Janji Temu</strong> untuk memilih tanggal dan slot jam.</p>
           </div>
         `;
@@ -259,38 +476,74 @@
         actionsEl.innerHTML = `
           <a
             href="../appointment/index.html?reschedule=${encodeURIComponent(latest.id)}#kode=${encodeURIComponent(code)}"
-            class="rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2.5 transition-colors"
+            class="min-h-[42px] inline-flex items-center rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2.5 transition-colors"
           >
-            ↻ Edit / Reschedule Tanggal
+            ↻ Reschedule
           </a>
         `;
+
         boxEl.innerHTML = appts
           .slice()
           .reverse()
-          .map(
-            (a) => `
-              <div class="rounded-2xl border border-plum-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="space-y-1">
-                  <div class="flex items-center gap-2">
-                    <span class="font-mono text-xs font-bold text-plum-800">${escapeHtml(a.id)}</span>
-                    <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
-                      a.status === "approved" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
-                    }">${a.status === "approved" ? "Disetujui" : "Menunggu Persetujuan"}</span>
-                  </div>
-                  <p class="font-bold text-plum-950">${escapeHtml(a.customActivity || a.category)} — ${escapeHtml(a.clientName)}</p>
-                  <p class="text-xs text-gray-600">${escapeHtml(a.date)} • ${escapeHtml(a.timeSlot)} • ${escapeHtml(a.mode)} (${escapeHtml(a.locationSummary || a.location || "-")})</p>
+          .map((a) => {
+            const cal = formatCalendarDate(a.date);
+            const locRaw = a.locationSummary || a.location || "-";
+            const info = extractMeetingInfo(locRaw);
+            const meetUrl = a.meetLink || a.meetingUrl || info.url;
+            const isApproved = a.status === "approved";
+
+            return `
+              <div class="rounded-2xl border border-plum-100 bg-plum-50/35 p-4 flex gap-3.5 items-start">
+                <!-- Blok Tanggal Google Calendar -->
+                <div class="w-14 shrink-0 rounded-xl bg-white border border-plum-200 text-center overflow-hidden shadow-sm">
+                  <div class="bg-plum-950 text-gold text-[10px] font-extrabold py-0.5 tracking-wider">${escapeHtml(cal.month)}</div>
+                  <div class="py-1.5 font-serif text-lg font-bold text-plum-950 leading-none tabular-nums">${escapeHtml(cal.day)}</div>
                 </div>
+
+                <!-- Poin-poin Agenda -->
+                <div class="flex-1 min-w-0 space-y-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="h-2.5 w-2.5 rounded-full ${isApproved ? "bg-emerald-500" : "bg-amber-500"}"></span>
+                    <p class="font-bold text-plum-950 leading-snug">${escapeHtml(a.customActivity || a.category)} — ${escapeHtml(a.clientName)}</p>
+                    <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                      isApproved ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                    }">${isApproved ? "Disetujui" : "Menunggu"}</span>
+                  </div>
+
+                  <ul class="space-y-1 text-xs text-gray-700 pl-4 list-disc">
+                    <li><strong>Jam:</strong> <span class="font-mono font-semibold text-plum-900 tabular-nums">${escapeHtml(a.timeSlot || "-")}</span> • ${escapeHtml(cal.full)}</li>
+                    <li><strong>Mode &amp; Lokasi:</strong> ${escapeHtml(a.mode || "-")} — ${escapeHtml(info.cleanPlace)}</li>
+                    <li><strong>Kode Agenda:</strong> <span class="font-mono">${escapeHtml(a.id)}</span></li>
+                    ${
+                      meetUrl
+                        ? `<li><strong>Link:</strong> <a href="${escapeHtml(meetUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-bold text-plum-800 underline hover:text-plum-950 break-all">Buka Meeting ↗</a>${info.pin ? ` <span class="text-gray-500">(PIN: ${escapeHtml(info.pin)})</span>` : ""}</li>`
+                        : ""
+                    }
+                  </ul>
+
+                  <div class="pt-1 flex sm:hidden">
+                    <a
+                      href="../appointment/index.html?reschedule=${encodeURIComponent(a.id)}#kode=${encodeURIComponent(code)}"
+                      class="rounded-lg border border-plum-200 bg-white text-plum-950 text-[11px] font-bold px-3 py-1.5"
+                    >
+                      Reschedule Jadwal
+                    </a>
+                  </div>
+                </div>
+
                 <a
                   href="../appointment/index.html?reschedule=${encodeURIComponent(a.id)}#kode=${encodeURIComponent(code)}"
-                  class="rounded-xl border border-plum-200 hover:bg-plum-50 text-plum-950 text-xs font-bold px-3.5 py-2 shrink-0 text-center"
+                  class="hidden sm:inline-flex rounded-xl border border-plum-200 bg-white hover:bg-plum-50 text-plum-950 text-xs font-bold px-3.5 py-2 shrink-0"
                 >
                   Reschedule
                 </a>
               </div>
-            `
-          )
+            `;
+          })
           .join("");
       }
+
+      setActiveTab(currentTab);
     }
 
     function runCheck(rawCode, autoRedirect = true) {
@@ -311,9 +564,13 @@
         return;
       }
 
-      feedback.textContent = `Kode ${code} aktif. Preview dimuat.`;
+      feedback.textContent = `Kode ${code} aktif. Gunakan tab di bawah untuk berpindah tampilan.`;
       renderActiveCode(code, record);
     }
+
+    document.querySelectorAll('[role="tab"][data-tab]').forEach((btn) => {
+      btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+    });
 
     document.getElementById("check-code-form").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -327,7 +584,9 @@
 
     const hashCode = (window.location.hash.match(/kode=([A-Z0-9-]+)/i) || [])[1];
     const queryCode = new URLSearchParams(window.location.search).get("kode");
-    const savedCode = sessionStorage.getItem(STORE_ACTIVE_CODE_KEY);
+    const savedCode = (() => {
+      try { return sessionStorage.getItem(STORE_ACTIVE_CODE_KEY); } catch (_) { return ""; }
+    })();
     const initial = (hashCode || queryCode || savedCode || "").toUpperCase();
     if (initial) {
       document.getElementById("code-input").value = initial;
