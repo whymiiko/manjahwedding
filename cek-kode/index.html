@@ -62,7 +62,7 @@
   <div id="manjah-header-mount"></div>
 
   <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5">
-    <!-- Header & Input Kode (Ringkas untuk PWA Mobile) -->
+    <!-- Header & Input Kode -->
     <section class="rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-5 sm:p-7 shadow-plum space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="inline-flex items-center rounded-full bg-white/10 border border-white/20 px-3 py-1 text-[11px] font-semibold text-gold">
@@ -129,9 +129,8 @@
       </div>
     </section>
 
-    <!-- Panel Aktif: Switcher Tab (Tanpa Scroll Panjang) -->
+    <!-- Panel Aktif: Switcher Tab -->
     <section id="active-panel" class="hidden space-y-4">
-      <!-- Tab Bar (Sticky di Mobile PWA) -->
       <div
         role="tablist"
         aria-label="Navigasi Detail Booking"
@@ -165,12 +164,12 @@
         </button>
       </div>
 
-      <!-- TAB 1: Formulir Konsultasi (1 Halaman Ringkas, Step 1 - Step 5) -->
+      <!-- TAB 1: Formulir Konsultasi Lengkap (Card 01 - Card 05 + Rincian Paket) -->
       <div
         id="tab-panel-form"
         role="tabpanel"
         aria-labelledby="tab-btn-form"
-        class="rounded-3xl bg-white border border-plum-100 shadow-card p-5 sm:p-6 space-y-4"
+        class="rounded-3xl bg-white border border-plum-100 shadow-card p-5 sm:p-6 space-y-5"
       >
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-plum-100 pb-4">
           <div class="space-y-1">
@@ -192,10 +191,10 @@
           </a>
         </div>
 
-        <div id="form-preview-sheet" class="divide-y divide-plum-100 text-sm"></div>
+        <div id="form-preview-sheet" class="space-y-4 text-sm"></div>
       </div>
 
-      <!-- TAB 2: Agenda / Janji Temu MANJAH (Gaya Google Calendar Poin per Poin) -->
+      <!-- TAB 2: Agenda / Janji Temu MANJAH -->
       <div
         id="tab-panel-agenda"
         role="tabpanel"
@@ -225,31 +224,33 @@
     const STORE_ACTIVE_TAB_KEY = "manjah_check_active_tab";
 
     let redirectTimer = null;
-    let currentTab = sessionStorage.getItem(STORE_ACTIVE_TAB_KEY) === "agenda" ? "agenda" : "form";
+    let currentTab = (() => {
+      try { return sessionStorage.getItem(STORE_ACTIVE_TAB_KEY) === "agenda" ? "agenda" : "form"; }
+      catch (_) { return "form"; }
+    })();
 
-    const FIELD_LABELS = {
-      bookingName: "Nama Klien",
-      partnerName: "Nama Pasangan",
-      bookingWa: "No. WhatsApp",
-      bookingEmail: "Email",
-      weddingService: "Jenis Layanan",
-      paket: "Paket Dipilih",
-      weddingPax: "Kapasitas Tamu",
-      addons: "Add-On",
-      eventDate: "Tanggal Acara",
-      eventCity: "Kota / Venue",
-      weddingTheme: "Tema Pernikahan",
-      budgetRange: "Estimasi Budget",
-      notes: "Catatan Tambahan",
+    const PAX_PRICES = {
+      "Intimate (200 Pax)": 45000000,
+      "Classic (400 Pax)": 72000000,
+      "Favorite & Medium (500 Pax)": 88500000,
+      "Elegance (600 Pax)": 95000000,
+      "Royal (800 Pax)": 115000000,
+      "Grand & Royal (1000 Pax)": 135500000,
     };
 
-    const FORM_SECTIONS = [
-      { step: "1", title: "Data Utama & Kontak", keys: ["bookingName", "partnerName", "bookingWa", "bookingEmail"] },
-      { step: "2", title: "Paket & Layanan", keys: ["weddingService", "paket", "weddingPax", "addons"] },
-      { step: "3", title: "Waktu & Lokasi Acara", keys: ["eventDate", "eventCity"] },
-      { step: "4", title: "Konsep & Budget", keys: ["weddingTheme", "budgetRange"] },
-      { step: "5", title: "Catatan & Preferensi", keys: ["notes"] },
-    ];
+    const ADDON_PRICES = {
+      "Live Band Akustik": 4500000,
+      "Photobooth Unlimited": 3500000,
+      "Konten Kreator & Reels": 5000000,
+      "Extra Crew WO": 3000000,
+    };
+
+    const SERVICE_PRICES = {
+      "Wedding Planner": 20000000,
+      "Wedding On The Day": 5000000,
+      "Engagement Planner": 20000000,
+      "All in Wedding": 80000000,
+    };
 
     function escapeHtml(str = "") {
       return String(str)
@@ -259,11 +260,13 @@
         .replace(/"/g, "&quot;");
     }
 
+    function formatRp(n) {
+      return "Rp " + Math.max(0, Number(n || 0)).toLocaleString("id-ID");
+    }
+
     function setActiveTab(tabName) {
       currentTab = tabName === "agenda" ? "agenda" : "form";
-      try {
-        sessionStorage.setItem(STORE_ACTIVE_TAB_KEY, currentTab);
-      } catch (_) {}
+      try { sessionStorage.setItem(STORE_ACTIVE_TAB_KEY, currentTab); } catch (_) {}
 
       const isAgenda = currentTab === "agenda";
       const btnForm = document.getElementById("tab-btn-form");
@@ -312,17 +315,175 @@
       }
     }
 
-    function formatFieldValue(val) {
-      if (Array.isArray(val)) {
-        return val
-          .map((item) => (typeof item === "object" && item !== null ? item.name || item.label || JSON.stringify(item) : String(item)))
-          .filter(Boolean)
-          .join(", ");
-      }
-      if (typeof val === "object" && val !== null) {
-        return val.name || val.label || JSON.stringify(val);
-      }
-      return String(val);
+    function renderReadonlyField(label, value, extraClass = "") {
+      const display = value !== undefined && value !== null && String(value).trim() !== ""
+        ? escapeHtml(String(value))
+        : '<span class="text-gray-400 italic">-</span>';
+      return `
+        <div class="${extraClass}">
+          <div class="text-[11px] font-bold text-plum-950 mb-1">${escapeHtml(label)}</div>
+          <div class="w-full rounded-xl border border-plum-200 bg-plum-50/50 px-3.5 py-2.5 text-sm font-medium text-plum-950 break-words">
+            ${display}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPricingBreakdown(record) {
+      const wp = record.weddingPax || {};
+      const data = record.data || {};
+      const paxName = wp.paxName || data.weddingPax || "";
+      const paxBase = Number(wp.paxBase ?? PAX_PRICES[paxName] ?? 0);
+
+      const rawAddons = Array.isArray(wp.addons) ? wp.addons : [];
+      const addons = rawAddons.map((a) => {
+        if (typeof a === "object" && a !== null) {
+          return { name: a.name || "", price: Number(a.price ?? ADDON_PRICES[a.name] ?? 0) };
+        }
+        return { name: String(a), price: Number(ADDON_PRICES[String(a)] ?? 0) };
+      }).filter((a) => a.name);
+
+      const addonsSubtotal = Number(wp.addonsSubtotal ?? addons.reduce((s, a) => s + a.price, 0));
+      const serviceName = wp.serviceName ?? data.weddingService ?? "";
+      const serviceSubtotal = Number(wp.serviceSubtotal ?? (serviceName ? (SERVICE_PRICES[serviceName] || 0) : 0));
+      const total = Number(wp.total ?? (paxBase + addonsSubtotal + serviceSubtotal));
+
+      return { paxName, paxBase, addons, addonsSubtotal, serviceName, serviceSubtotal, total };
+    }
+
+    function renderManjahFormSheet(record, code) {
+      const data = record.data || record;
+      const receiver = record.bookingReceiver || {};
+      const cpw = data.cpw || {};
+      const cpp = data.cpp || {};
+      const ev = record.event || {};
+      const pricing = buildPricingBreakdown(record);
+
+      const bookingName = receiver.name || data.bookingName || "";
+      const bookingWa = receiver.wa || data.bookingWa || "";
+      const bookingEmail = receiver.email || data.bookingEmail || "";
+
+      const eventDate = ev.date || data.eventDate || "";
+      const eventCity = ev.city || data.eventCity || "";
+      const eventTheme = ev.theme || data.weddingTheme || "";
+      const venueSummary = ev.venueSummary || ev.venueOption || "-";
+      const cateringSummary = ev.cateringSummary || ev.cateringOption || "-";
+      const notes = ev.notes || data.notes || "";
+
+      const addonsRows = pricing.addons.length
+        ? pricing.addons
+            .map(
+              (a) => `
+                <div class="flex items-center justify-between gap-2 py-1.5 px-3 rounded-xl bg-white border border-plum-100 text-xs">
+                  <span class="font-semibold text-plum-950">${escapeHtml(a.name)}</span>
+                  <span class="font-mono font-bold text-plum-800">+${escapeHtml(formatRp(a.price))}</span>
+                </div>
+              `
+            )
+            .join("")
+        : `<p class="text-xs text-gray-500 italic">Tidak ada add-on dipilih.</p>`;
+
+      return `
+        <!-- Card 01 -->
+        <section class="rounded-2xl border border-plum-100 bg-white p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">Card 01</span>
+              <h3 class="font-serif text-lg font-bold text-plum-950">Data Penerima Kode Booking</h3>
+            </div>
+            <span class="font-mono text-xs font-bold text-plum-900 bg-plum-50 border border-plum-200 rounded-full px-3 py-1">${escapeHtml(code)}</span>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3">
+            ${renderReadonlyField("Nama Penerima", bookingName)}
+            ${renderReadonlyField("Nomor WA", bookingWa)}
+            ${renderReadonlyField("Email", bookingEmail)}
+          </div>
+        </section>
+
+        <!-- Card 02 -->
+        <section class="rounded-2xl border border-plum-100 bg-white p-4 sm:p-5 space-y-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">Card 02</span>
+            <h3 class="font-serif text-lg font-bold text-plum-950">Identitas, Kontak &amp; IG CPW / CPP</h3>
+          </div>
+          <div class="rounded-2xl bg-plum-50/50 border border-plum-100 p-3.5 space-y-2.5">
+            <p class="text-xs font-extrabold text-plum-950">CPW (Wanita)</p>
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              ${renderReadonlyField("Nama Lengkap CPW", cpw.full)}
+              ${renderReadonlyField("Panggilan CPW", cpw.nick)}
+            </div>
+            <div class="grid sm:grid-cols-3 gap-2.5">
+              ${renderReadonlyField("WA CPW", cpw.wa)}
+              ${renderReadonlyField("Email CPW", cpw.email)}
+              ${renderReadonlyField("Instagram CPW", cpw.ig)}
+            </div>
+          </div>
+          <div class="rounded-2xl bg-plum-50/50 border border-plum-100 p-3.5 space-y-2.5">
+            <p class="text-xs font-extrabold text-plum-950">CPP (Pria)</p>
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              ${renderReadonlyField("Nama Lengkap CPP", cpp.full)}
+              ${renderReadonlyField("Panggilan CPP", cpp.nick)}
+            </div>
+            <div class="grid sm:grid-cols-3 gap-2.5">
+              ${renderReadonlyField("WA CPP", cpp.wa)}
+              ${renderReadonlyField("Email CPP", cpp.email)}
+              ${renderReadonlyField("Instagram CPP", cpp.ig)}
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 03 & Card 04 (Rincian Paket & Harga) -->
+        <section class="rounded-2xl border border-plum-100 bg-white p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">Card 03 &amp; 04</span>
+              <h3 class="font-serif text-lg font-bold text-plum-950">Rincian Paket, Add-On &amp; Service</h3>
+            </div>
+            <span class="rounded-full bg-plum-950 text-gold px-3.5 py-1 text-xs font-extrabold tabular-nums">
+              Total: ${escapeHtml(formatRp(pricing.total))}
+            </span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            ${renderReadonlyField("Paket Kapasitas Tamu (Pax)", pricing.paxName ? `${pricing.paxName} — ${formatRp(pricing.paxBase)}` : "")}
+            ${renderReadonlyField("Wedding Service", pricing.serviceName ? `${pricing.serviceName} — ${formatRp(pricing.serviceSubtotal)}` : "Tidak dipilih")}
+          </div>
+
+          <div class="rounded-2xl bg-plum-50/50 border border-plum-100 p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs font-extrabold text-plum-950">
+              <span>Add-On Dipilih</span>
+              <span class="font-mono text-plum-800">${escapeHtml(formatRp(pricing.addonsSubtotal))}</span>
+            </div>
+            <div class="space-y-1.5">${addonsRows}</div>
+          </div>
+
+          <div class="rounded-2xl bg-plum-950 text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-xs text-plum-100/85">
+              <div>Pax: <strong class="text-white">${escapeHtml(formatRp(pricing.paxBase))}</strong> + Add-On: <strong class="text-white">${escapeHtml(formatRp(pricing.addonsSubtotal))}</strong> + Service: <strong class="text-white">${escapeHtml(formatRp(pricing.serviceSubtotal))}</strong></div>
+              <div class="text-[11px] text-plum-100/65 mt-0.5">Belum termasuk biaya venue terpisah (jika ada).</div>
+            </div>
+            <div class="font-serif text-xl font-bold text-gold tabular-nums shrink-0">${escapeHtml(formatRp(pricing.total))}</div>
+          </div>
+        </section>
+
+        <!-- Card 05 -->
+        <section class="rounded-2xl border border-plum-100 bg-white p-4 sm:p-5 space-y-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">Card 05</span>
+            <h3 class="font-serif text-lg font-bold text-plum-950">Acara, Venue, Catering &amp; Catatan</h3>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3">
+            ${renderReadonlyField("Tanggal Acara", eventDate)}
+            ${renderReadonlyField("Kota / Area", eventCity)}
+            ${renderReadonlyField("Tema Impian", eventTheme)}
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            ${renderReadonlyField("Pilihan Venue", venueSummary)}
+            ${renderReadonlyField("Pilihan Catering", cateringSummary)}
+          </div>
+          ${renderReadonlyField("Catatan Acara", notes)}
+        </section>
+      `;
     }
 
     function extractMeetingInfo(text = "") {
@@ -350,67 +511,6 @@
         month: parsed.toLocaleDateString("id-ID", { month: "short" }).toUpperCase(),
         full: parsed.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
       };
-    }
-
-    function renderCompactFormSheet(data = {}, code = "") {
-      const usedKeys = new Set();
-      const sectionsHtml = FORM_SECTIONS.map((sec) => {
-        const rows = sec.keys
-          .map((key) => {
-            const raw = data[key];
-            if (raw === undefined || raw === null || raw === "") return "";
-            const formatted = formatFieldValue(raw);
-            if (!formatted) return "";
-            usedKeys.add(key);
-            const label = FIELD_LABELS[key] || key;
-            return `
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-0.5 sm:gap-4 py-1.5">
-                <dt class="sm:col-span-4 text-xs font-semibold text-gray-500">${escapeHtml(label)}</dt>
-                <dd class="sm:col-span-8 font-medium text-plum-950 break-words">${escapeHtml(formatted)}</dd>
-              </div>
-            `;
-          })
-          .filter(Boolean)
-          .join("");
-
-        return `
-          <div class="py-3 first:pt-1 last:pb-1 space-y-1.5">
-            <div class="flex items-center gap-2">
-              <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-plum-100 text-plum-900 text-[11px] font-extrabold">${sec.step}</span>
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-plum-800">${escapeHtml(sec.title)}</h3>
-            </div>
-            <dl class="pl-7 border-l border-plum-100">
-              ${rows || '<p class="text-xs text-gray-400 italic py-0.5">Belum diisi</p>'}
-            </dl>
-          </div>
-        `;
-      }).join("");
-
-      const extraEntries = Object.entries(data).filter(
-        ([k, v]) => !usedKeys.has(k) && v !== "" && v !== null && v !== undefined && !["expiresAt", "expiredAt", "code"].includes(k)
-      );
-
-      const extraHtml = extraEntries.length
-        ? `
-          <div class="py-3 space-y-1.5">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-plum-800">Informasi Tambahan</h3>
-            <dl class="pl-3 border-l border-plum-100">
-              ${extraEntries
-                .map(
-                  ([k, v]) => `
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-0.5 sm:gap-4 py-1">
-                      <dt class="sm:col-span-4 text-xs font-semibold text-gray-500">${escapeHtml(FIELD_LABELS[k] || k)}</dt>
-                      <dd class="sm:col-span-8 text-plum-950 break-words">${escapeHtml(formatFieldValue(v))}</dd>
-                    </div>
-                  `
-                )
-                .join("")}
-            </dl>
-          </div>
-        `
-        : "";
-
-      return sectionsHtml + extraHtml || `<p class="text-xs text-gray-500">Data formulir tersimpan untuk kode ${escapeHtml(code)}.</p>`;
     }
 
     function showExpired(reason, autoRedirect = true) {
@@ -447,8 +547,7 @@
         ? `Berlaku s/d ${new Date(exp).toLocaleString("id-ID")}`
         : "Status: Aktif";
 
-      const data = record.data || record;
-      document.getElementById("form-preview-sheet").innerHTML = renderCompactFormSheet(data, code);
+      document.getElementById("form-preview-sheet").innerHTML = renderManjahFormSheet(record, code);
 
       const appts = getAppointmentsForCode(code);
       document.getElementById("agenda-count-badge").textContent = String(appts.length);
@@ -494,13 +593,11 @@
 
             return `
               <div class="rounded-2xl border border-plum-100 bg-plum-50/35 p-4 flex gap-3.5 items-start">
-                <!-- Blok Tanggal Google Calendar -->
                 <div class="w-14 shrink-0 rounded-xl bg-white border border-plum-200 text-center overflow-hidden shadow-sm">
                   <div class="bg-plum-950 text-gold text-[10px] font-extrabold py-0.5 tracking-wider">${escapeHtml(cal.month)}</div>
                   <div class="py-1.5 font-serif text-lg font-bold text-plum-950 leading-none tabular-nums">${escapeHtml(cal.day)}</div>
                 </div>
 
-                <!-- Poin-poin Agenda -->
                 <div class="flex-1 min-w-0 space-y-2">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="h-2.5 w-2.5 rounded-full ${isApproved ? "bg-emerald-500" : "bg-amber-500"}"></span>
