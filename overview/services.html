@@ -58,10 +58,33 @@
       transform: scale(1);
     }
 
+    /* Gold shimmer diperkuat agar kontras di atas banner terang maupun gelap */
+    .manjah-gold-shimmer {
+      background: linear-gradient(
+        115deg,
+        #8A6208 0%,
+        #D4AF37 28%,
+        #FFF3B0 50%,
+        #C59B27 72%,
+        #7A5404 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(45, 5, 31, 0.55));
+      animation: manjahGoldShimmer 5s ease-in-out infinite;
+    }
+
+    @keyframes manjahGoldShimmer {
+      0%, 100% { background-position: 0% center; }
+      50% { background-position: 100% center; }
+    }
+
     @keyframes slideTextIn {
       from {
         opacity: 0;
-        transform: translateY(14px);
+        transform: translateY(12px);
       }
       to {
         opacity: 1;
@@ -69,7 +92,7 @@
       }
     }
     .slide-text-animate {
-      animation: slideTextIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: slideTextIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes progressFill {
@@ -88,6 +111,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       .hero-slide-bg,
+      .manjah-gold-shimmer,
       .slide-text-animate,
       .hero-progress-fill {
         animation: none !important;
@@ -107,21 +131,27 @@
   <div id="manjah-header-mount"></div>
 
   <main>
-    <!-- 1. HERO SLIDE BANNER DINAMIS (Transparan, tanpa nuansa gelap ungu, konten ringkas di sisi bawah) -->
+    <!-- 1. HERO SLIDE BANNER DINAMIS -->
     <section
       id="services-hero"
       data-hero-video-nav
       aria-label="Highlight Layanan One-Stop Wedding Service"
-      class="relative overflow-hidden bg-transparent text-white min-h-[88vh] flex flex-col justify-end pt-28 pb-8 sm:pb-10"
+      class="relative overflow-hidden bg-transparent text-white min-h-[88vh] flex flex-col justify-end pt-28 pb-14 sm:pb-16"
     >
       <!-- Layer Gambar Slide (di-render oleh JS dari HERO_BANNERS) -->
       <div id="hero-slides-bg" class="absolute inset-0 z-0 overflow-hidden bg-transparent"></div>
 
-      <!-- Konten Hero: Diposisikan di Sisi Bawah agar Banner Terlihat Penuh & Jelas -->
-      <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Gradasi ungu gelap tipis khusus di bagian atas agar navbar terlihat -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute top-0 left-0 right-0 h-32 z-[1] bg-gradient-to-b from-plum-950/75 via-plum-950/35 to-transparent"
+      ></div>
+
+      <!-- Konten Hero di Sisi Bawah -->
+      <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div class="grid lg:grid-cols-12 gap-5 items-end">
-          <!-- Kiri Bawah: Judul Layanan + Deskripsi Singkat + Tombol Kecil -->
-          <div class="lg:col-span-8 space-y-3">
+          <!-- Kiri Bawah: Judul Tetap Besar + Deskripsi Slide + Tombol Kecil -->
+          <div class="lg:col-span-8 space-y-2.5">
             <div class="flex flex-wrap items-center gap-2">
               <span
                 id="hero-slide-counter"
@@ -131,23 +161,31 @@
               </span>
               <span
                 id="hero-slide-badge"
-                class="inline-flex items-center gap-1.5 rounded-full bg-black/35 backdrop-blur-md border border-gold/50 px-3 py-0.5 text-[11px] font-bold tracking-wide text-gold"
+                class="inline-flex items-center gap-1.5 rounded-full bg-plum-950/65 backdrop-blur-md border border-gold/50 px-3 py-0.5 text-[11px] font-bold tracking-wide text-gold"
               >
-                ONE-STOP WEDDING SERVICE
+                LAYANAN 01 • ONE-STOP PLANNING
               </span>
             </div>
 
-            <div id="hero-text-stage" class="space-y-2">
-              <h1
-                id="hero-slide-title"
-                class="font-serif text-2xl sm:text-4xl lg:text-[2.6rem] font-bold leading-tight tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]"
+            <!-- Judul Utama Tetap (Tidak Berubah Saat Slide Berganti) -->
+            <h1
+              class="font-serif text-3xl sm:text-5xl lg:text-[3.35rem] font-bold leading-[1.08] tracking-tight text-white drop-shadow-[0_3px_14px_rgba(45,5,31,0.8)]"
+            >
+              One-Stop <span class="manjah-gold-shimmer italic">Wedding Service</span>
+            </h1>
+
+            <!-- Detail Layanan Berganti Mengikuti Slide -->
+            <div id="hero-text-stage" class="space-y-1.5">
+              <p
+                id="hero-slide-subtitle"
+                class="text-sm sm:text-base font-bold text-gold drop-shadow-[0_2px_8px_rgba(45,5,31,0.85)]"
               >
                 Full Wedding Planning &amp; Concepting
-              </h1>
+              </p>
 
               <p
                 id="hero-slide-desc"
-                class="text-xs sm:text-sm text-white/95 leading-relaxed max-w-xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+                class="text-xs sm:text-sm text-white leading-relaxed max-w-xl bg-plum-950/45 backdrop-blur-sm rounded-xl px-3 py-2 border border-white/15"
               >
                 Perencanaan menyeluruh dari konsep adat maupun modern, timeline persiapan, hingga manajemen anggaran transparan—biar persiapan terasa seru tanpa pusing.
               </p>
@@ -168,7 +206,7 @@
               </a>
               <a
                 href="#layanan-lengkap"
-                class="inline-flex items-center gap-1.5 rounded-full bg-black/35 hover:bg-black/55 backdrop-blur-md border border-white/40 text-white font-bold text-xs px-4 py-2 transition-colors"
+                class="inline-flex items-center gap-1.5 rounded-full bg-plum-950/60 hover:bg-plum-950/80 backdrop-blur-md border border-white/35 text-white font-bold text-xs px-4 py-2 transition-colors"
               >
                 <span>Jelajahi Layanan</span>
                 <span>↓</span>
@@ -176,42 +214,42 @@
             </div>
           </div>
 
-          <!-- Pojok Kanan Bawah: MANJAH Promise Ringkas + Navigasi Slide -->
-          <div class="lg:col-span-4 flex flex-col items-stretch lg:items-end gap-2.5">
-            <div class="w-full max-w-sm rounded-2xl bg-black/35 border border-white/25 backdrop-blur-md px-4 py-3.5 shadow-xl space-y-1.5">
+          <!-- Pojok Kanan Bawah: MANJAH Promise Ringkas -->
+          <div class="lg:col-span-4 flex flex-col items-stretch lg:items-end">
+            <div class="w-full max-w-sm rounded-2xl bg-plum-950/55 border border-white/25 backdrop-blur-md px-4 py-3.5 shadow-xl space-y-1.5">
               <p class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold">
                 MANJAH Promise
               </p>
               <blockquote class="font-serif text-base sm:text-lg italic font-semibold leading-snug text-white">
                 “Making your big day stress free and full of love”
               </blockquote>
-              <p class="text-[11px] text-white/85 border-t border-white/15 pt-1.5">
+              <p class="text-[11px] text-white/90 border-t border-white/15 pt-1.5">
                 “Your Trusted Partner for a Seamless Wedding Experience.”
               </p>
             </div>
+          </div>
+        </div>
 
-            <!-- Kontrol Prev / Next + Dot -->
-            <div class="w-full max-w-sm flex items-center justify-between gap-3 rounded-full bg-black/35 border border-white/20 backdrop-blur-md px-3.5 py-2">
-              <div id="hero-slide-dots" class="flex items-center gap-1.5" role="tablist" aria-label="Pilih Banner Layanan"></div>
-              <div class="flex items-center gap-1.5">
-                <button
-                  id="hero-prev-btn"
-                  type="button"
-                  aria-label="Banner sebelumnya"
-                  class="h-7 w-7 rounded-full bg-white/15 hover:bg-gold text-white hover:text-plum-950 border border-white/25 flex items-center justify-center text-sm font-bold transition-colors"
-                >
-                  ‹
-                </button>
-                <button
-                  id="hero-next-btn"
-                  type="button"
-                  aria-label="Banner berikutnya"
-                  class="h-7 w-7 rounded-full bg-white/15 hover:bg-gold text-white hover:text-plum-950 border border-white/25 flex items-center justify-center text-sm font-bold transition-colors"
-                >
-                  ›
-                </button>
-              </div>
-            </div>
+        <!-- Tombol Slide di Tengah Bagian Bawah -->
+        <div class="flex justify-center pt-1">
+          <div class="inline-flex items-center gap-3 rounded-full bg-plum-950/60 border border-white/25 backdrop-blur-md px-3.5 py-1.5 shadow-lg">
+            <button
+              id="hero-prev-btn"
+              type="button"
+              aria-label="Banner sebelumnya"
+              class="h-7 w-7 rounded-full bg-white/15 hover:bg-gold text-white hover:text-plum-950 border border-white/25 flex items-center justify-center text-sm font-bold transition-colors"
+            >
+              ‹
+            </button>
+            <div id="hero-slide-dots" class="flex items-center gap-1.5 px-1" role="tablist" aria-label="Pilih Banner Layanan"></div>
+            <button
+              id="hero-next-btn"
+              type="button"
+              aria-label="Banner berikutnya"
+              class="h-7 w-7 rounded-full bg-white/15 hover:bg-gold text-white hover:text-plum-950 border border-white/25 flex items-center justify-center text-sm font-bold transition-colors"
+            >
+              ›
+            </button>
           </div>
         </div>
       </div>
@@ -382,7 +420,6 @@
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-3.5 pt-2">
-          <!-- Tombol Paket Pax -->
           <a
             href="../index.html#paket"
             class="inline-flex items-center justify-center gap-2 rounded-full bg-white/12 hover:bg-white/22 border border-white/30 text-white font-bold text-sm sm:text-base px-6 py-3.5 transition-colors"
@@ -391,7 +428,6 @@
             <span>→</span>
           </a>
 
-          <!-- Tombol Paket Wedding Service -->
           <a
             href="../index.html#kalkulator"
             class="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-plum-100 text-plum-950 font-extrabold text-sm sm:text-base px-6 py-3.5 shadow-lg transition-colors"
@@ -400,7 +436,6 @@
             <span>→</span>
           </a>
 
-          <!-- Tombol Konsultasi Gratis (mengarah ke form-manjah) -->
           <a
             href="../form-manjah/index.html?source=Services%20CTA%20Konsultasi%20Gratis"
             data-manjah-form-link
@@ -424,15 +459,12 @@
   <!-- Script Hero Slide Banner (Atur jumlah banner cukup di array HERO_BANNERS) -->
   <script>
     (function initServicesHeroSlider() {
-      // =========================================================
-      // ATUR JUMLAH BANNER DI SINI (tambah / kurangi object saja)
-      // =========================================================
       const SLIDE_INTERVAL_MS = 6000;
 
       const HERO_BANNERS = [
         {
           badge: "LAYANAN 01 • ONE-STOP PLANNING",
-          title: "Full Wedding Planning & Concepting",
+          subtitle: "Full Wedding Planning & Concepting",
           description:
             "Perencanaan menyeluruh dari konsep adat maupun modern, timeline persiapan, hingga manajemen anggaran transparan—biar persiapan terasa seru tanpa pusing.",
           image: "../images/banner1.jpg",
@@ -440,7 +472,7 @@
         },
         {
           badge: "LAYANAN 02 • CURATED VENDORS",
-          title: "All-In Vendor & Venue Integration",
+          subtitle: "All-In Vendor & Venue Integration",
           description:
             "Venue, katering, dekorasi, MUA, dokumentasi, MC, musik, hingga Wedding Content Creator disatukan dalam satu koordinasi rapi dan terukur.",
           image: "../images/banner2.jpg",
@@ -448,7 +480,7 @@
         },
         {
           badge: "LAYANAN 03 • ON-THE-DAY EXECUTION",
-          title: "Wedding Day Organizer & Sat-Set Crew",
+          subtitle: "Wedding Day Organizer & Sat-Set Crew",
           description:
             "Eksekusi hari-H dengan SOP ketat, rundown presisi, serta kru lapangan yang sigap mengawal pengantin, keluarga besar, dan tamu VIP.",
           image: "../images/banner3.jpg",
@@ -461,7 +493,7 @@
       const dotsContainer = document.getElementById("hero-slide-dots");
       const counterEl = document.getElementById("hero-slide-counter");
       const badgeEl = document.getElementById("hero-slide-badge");
-      const titleEl = document.getElementById("hero-slide-title");
+      const subtitleEl = document.getElementById("hero-slide-subtitle");
       const descEl = document.getElementById("hero-slide-desc");
       const highlightsEl = document.getElementById("hero-slide-highlights");
       const textStageEl = document.getElementById("hero-text-stage");
@@ -475,13 +507,12 @@
       let timerId = null;
       let touchStartX = 0;
 
-      // Render background slides & dots sesuai jumlah HERO_BANNERS
       bgContainer.innerHTML = HERO_BANNERS.map(
         (item, idx) => `
           <div class="hero-slide-bg ${idx === 0 ? "is-active" : ""}" data-slide-bg="${idx}">
             <img
               src="${item.image}"
-              alt="${item.title}"
+              alt="${item.subtitle}"
               class="w-full h-full object-cover object-center"
               loading="${idx === 0 ? "eager" : "lazy"}"
               onerror="this.style.opacity='0'"
@@ -495,7 +526,7 @@
           <button
             type="button"
             role="tab"
-            aria-label="Banner ${idx + 1}: ${item.title}"
+            aria-label="Banner ${idx + 1}: ${item.subtitle}"
             aria-selected="${idx === 0 ? "true" : "false"}"
             data-slide-dot="${idx}"
             class="h-2 rounded-full transition-all duration-300 ${
@@ -522,12 +553,10 @@
         currentIndex = ((nextIdx % total) + total) % total;
         const active = HERO_BANNERS[currentIndex];
 
-        // Update background aktif
         bgContainer.querySelectorAll("[data-slide-bg]").forEach((el, idx) => {
           el.classList.toggle("is-active", idx === currentIndex);
         });
 
-        // Update dots aktif
         dotsContainer.querySelectorAll("[data-slide-dot]").forEach((dot, idx) => {
           const isCurrent = idx === currentIndex;
           dot.setAttribute("aria-selected", isCurrent ? "true" : "false");
@@ -536,15 +565,14 @@
           }`;
         });
 
-        // Update teks & animasi ganti judul
         counterEl.textContent = `${pad2(currentIndex + 1)} / ${pad2(total)}`;
         badgeEl.textContent = active.badge;
-        titleEl.textContent = active.title;
+        subtitleEl.textContent = active.subtitle;
         descEl.textContent = active.description;
         highlightsEl.innerHTML = (active.highlights || [])
           .map(
             (tag) =>
-              `<span class="inline-flex items-center rounded-full bg-black/30 border border-white/30 backdrop-blur-sm px-2.5 py-0.5 text-[11px] font-semibold text-white">✓ ${tag}</span>`
+              `<span class="inline-flex items-center rounded-full bg-plum-950/60 border border-white/25 backdrop-blur-sm px-2.5 py-0.5 text-[11px] font-semibold text-white">✓ ${tag}</span>`
           )
           .join("");
 
@@ -591,7 +619,6 @@
       heroSection?.addEventListener("mouseenter", pauseAutoplay);
       heroSection?.addEventListener("mouseleave", resumeAutoplay);
 
-      // Dukungan swipe mobile
       heroSection?.addEventListener(
         "touchstart",
         (e) => {
@@ -611,7 +638,6 @@
         { passive: true }
       );
 
-      // Inisialisasi slide pertama
       showSlide(0);
       startAutoplay();
     })();
