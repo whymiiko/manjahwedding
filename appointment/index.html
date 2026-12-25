@@ -73,7 +73,7 @@
   </div>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-    <!-- Hero Strip (Fokus Judul & Deskripsi) -->
+    <!-- Hero Strip -->
     <section class="rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-6 sm:p-8 shadow-plum">
       <div class="space-y-2 max-w-3xl">
         <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3.5 py-1 text-xs font-semibold text-gold">
@@ -88,35 +88,30 @@
       </div>
     </section>
 
-    <!-- Ringkasan Booking Tersimpan -->
-    <section id="booking-summary-card" class="hidden rounded-3xl bg-white border-2 border-plum-800/20 shadow-card p-6 sm:p-8 space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-plum-100 pb-4">
-        <div>
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1">
-            Kode Booking Aktif: <span id="summary-code" class="font-mono">-</span>
-          </span>
-          <h2 class="font-serif text-2xl font-bold text-plum-950 mt-2">Ringkasan Formulir Tersimpan</h2>
-          <p class="text-xs text-gray-500 mt-0.5">Tidak perlu isi form ulang. Klik Edit Form jika ingin mengubah data pernikahan.</p>
-        </div>
-        <div class="flex flex-wrap gap-2.5">
-          <a
-            id="btn-edit-booking-form"
-            href="../form-manjah/index.html"
-            class="rounded-xl bg-plum-950 hover:bg-plum-800 text-white text-xs font-bold px-4 py-2.5 transition-colors"
-          >
-            ✎ Edit Form di form-manjah
-          </a>
-          <a
-            id="btn-back-cek-kode"
-            href="../cek-kode/index.html"
-            class="rounded-xl border border-plum-200 text-plum-900 hover:bg-plum-50 text-xs font-bold px-4 py-2.5 transition-colors"
-          >
-            ← Portal Cek Kode
-          </a>
-        </div>
+    <!-- Ringkasan Booking Tersimpan (Hanya Tombol Akses Cek Kode) -->
+    <section id="booking-summary-card" class="hidden rounded-3xl bg-white border border-plum-100 shadow-card px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1">
+          Kode Booking Aktif: <span id="summary-code" class="font-mono">-</span>
+        </span>
+        <span class="text-xs text-gray-500">Detail formulir lengkap ada di halaman Cek Kode.</span>
       </div>
-
-      <div id="summary-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm"></div>
+      <div class="flex flex-wrap gap-2">
+        <a
+          id="btn-open-cek-kode-active"
+          href="../cek-kode/index.html"
+          class="rounded-xl bg-plum-950 hover:bg-plum-800 text-gold text-xs font-extrabold px-4 py-2.5 transition-colors"
+        >
+          Lihat Formulir di Cek Kode →
+        </a>
+        <a
+          id="btn-edit-booking-form"
+          href="../form-manjah/index.html"
+          class="rounded-xl border border-plum-200 text-plum-950 hover:bg-plum-50 text-xs font-bold px-3.5 py-2.5 transition-colors"
+        >
+          ✎ Edit Form
+        </a>
+      </div>
     </section>
 
     <!-- Grid Utama: Kalender + Form Janji Temu -->
@@ -188,7 +183,7 @@
         </div>
       </section>
 
-      <!-- Kolom Kanan: Card Form Janji Temu -->
+      <!-- Kolom Kanan: Card Form Janji Temu & Panel Admin MANJAH -->
       <section class="lg:col-span-5 rounded-3xl bg-white border border-plum-100 shadow-card p-5 sm:p-6 space-y-5">
         <div>
           <p class="text-xs font-extrabold uppercase tracking-widest text-plum-800">Pengajuan Jadwal</p>
@@ -198,19 +193,18 @@
           </p>
         </div>
 
-        <!-- Gate Lokal + Input Kode Booking Aktif (Warning Kuning) -->
+        <!-- Gate Lokal + Input Kode Booking Aktif -->
         <div id="form-booking-gate" class="rounded-2xl border-2 border-amber-300 bg-amber-50/95 p-4 space-y-3.5">
           <div class="flex items-start gap-2.5">
             <span class="inline-flex h-6 w-6 rounded-full bg-amber-300 text-amber-950 font-extrabold text-xs items-center justify-center shrink-0 mt-0.5">!</span>
             <div class="space-y-1">
               <p class="text-xs font-extrabold text-amber-950">Pengecekan Kode Booking Diperlukan</p>
               <p id="form-gate-reason" class="text-xs text-amber-900/90 leading-relaxed">
-                Anda tetap bisa melihat kalender. Masukkan kode booking aktif untuk langsung membuka data di halaman cek kode, atau isi form konsultasi jika Anda lupa/belum punya kode.
+                Anda tetap bisa melihat kalender. Masukkan kode booking aktif untuk membuka data di halaman cek kode, atau isi form konsultasi jika Anda lupa/belum punya kode.
               </p>
             </div>
           </div>
 
-          <!-- Card Input Kode Booking Aktif -->
           <div class="rounded-xl bg-white border border-amber-200 p-3 space-y-2 shadow-sm">
             <label for="booking-code-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-plum-900">
               Kode Booking Aktif
@@ -236,7 +230,6 @@
             </div>
           </div>
 
-          <!-- Opsi jika lupa / belum punya kode -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
             <span class="text-[11px] font-medium text-amber-900/90">Lupa atau belum punya kode booking?</span>
             <a
@@ -252,7 +245,7 @@
         <div id="reschedule-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-950 flex items-center justify-between gap-3">
           <div>
             <p class="font-extrabold">Mode Reschedule Aktif: <span id="reschedule-id-label" class="font-mono">-</span></p>
-            <p class="mt-0.5 text-[11px]">Perubahan jadwal akan memperbarui data lama dan berstatus <strong>Menunggu Persetujuan Admin</strong>.</p>
+            <p class="mt-0.5 text-[11px]">Perubahan jadwal akan memperbarui data lama dan berstatus <strong>Menunggu</strong> persetujuan Admin MANJAH.</p>
           </div>
           <a id="cancel-reschedule-link" href="index.html" class="rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-bold shrink-0">
             Batal
@@ -260,7 +253,6 @@
         </div>
 
         <form id="appointment-form" class="space-y-4 opacity-50 pointer-events-none select-none transition-opacity" novalidate>
-          <!-- Kategori -->
           <div>
             <label for="appt-category" class="block text-xs font-bold text-plum-950 mb-1">
               Kategori Janji Temu <span class="text-rose-600">*</span>
@@ -273,7 +265,6 @@
             </select>
           </div>
 
-          <!-- Kolom Nama Kegiatan (Muncul saat pilih Kegiatan Lainnya) -->
           <div id="appt-custom-activity-wrap" class="hidden">
             <label for="appt-custom-activity" class="block text-xs font-bold text-plum-950 mb-1">
               Nama Kegiatan <span class="text-rose-600">*</span>
@@ -286,7 +277,6 @@
             />
           </div>
 
-          <!-- Tanggal & Jam -->
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
               <label for="appt-date" class="block text-xs font-bold text-plum-950 mb-1">
@@ -308,7 +298,6 @@
             </div>
           </div>
 
-          <!-- Mode Pertemuan -->
           <div id="appt-mode-wrap">
             <label class="block text-xs font-bold text-plum-950 mb-1.5">
               Mode Pertemuan <span class="text-rose-600">*</span>
@@ -325,7 +314,6 @@
             </div>
           </div>
 
-          <!-- Lokasi Online -->
           <div id="appt-online-wrap">
             <label for="appt-online-link" class="block text-xs font-bold text-plum-950 mb-1">
               Link Meeting / Platform Online <span class="text-rose-600">*</span>
@@ -338,7 +326,6 @@
             />
           </div>
 
-          <!-- Lokasi Offline (Peta + GMap) -->
           <div id="appt-offline-wrap" class="hidden rounded-2xl border border-plum-200 bg-plum-50/40 p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <p class="text-xs font-extrabold uppercase tracking-wider text-plum-900">
@@ -413,7 +400,6 @@
             </div>
           </div>
 
-          <!-- Card Data Penerima Kode Booking -->
           <div class="rounded-2xl border border-plum-200 bg-plum-50/50 p-4 space-y-3">
             <div>
               <p class="text-xs font-extrabold uppercase tracking-wider text-plum-900">Data Penerima Kode Booking</p>
@@ -461,7 +447,6 @@
             </div>
           </div>
 
-          <!-- Catatan -->
           <div>
             <label for="appt-notes" class="block text-xs font-bold text-plum-950 mb-1">
               Catatan / Agenda Tambahan
@@ -469,7 +454,6 @@
             <textarea id="appt-notes" rows="2" placeholder="Vendor yang ingin dibahas, jumlah keluarga hadir, dll." class="w-full rounded-2xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800"></textarea>
           </div>
 
-          <!-- Tombol Simpan ID & WA -->
           <div class="space-y-1.5">
             <button
               id="btn-submit-appt"
@@ -485,13 +469,16 @@
           </div>
         </form>
 
-        <!-- Riwayat Pengajuan User -->
-        <div class="pt-4 border-t border-plum-100 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-extrabold uppercase tracking-wider text-plum-800">Pengajuan Anda (Lokal)</p>
-            <span class="text-[11px] text-gray-500">Klik "Setujui (Demo)" untuk uji tampil di kalender</span>
+        <!-- Panel Admin MANJAH (Persetujuan / Reschedule / Tolak Pengajuan Lokal) -->
+        <div class="pt-4 border-t border-plum-100 space-y-3">
+          <div class="rounded-2xl bg-plum-950 text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-widest text-gold">Panel Admin MANJAH</p>
+              <p class="text-xs font-bold">Persetujuan Pengajuan Janji Temu (Lokal)</p>
+            </div>
+            <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold text-plum-100">Admin Only</span>
           </div>
-          <div id="my-appointments-list" class="space-y-2"></div>
+          <div id="my-appointments-list" class="space-y-3"></div>
         </div>
       </section>
     </div>
@@ -524,7 +511,7 @@
         <span id="saved-appt-id-badge" class="font-mono font-extrabold text-plum-950">-</span>
       </div>
       <p class="text-xs text-gray-600">
-        Pengajuan tersimpan dengan status <strong>Menunggu Persetujuan Admin</strong>. Pilih PIC WhatsApp untuk konfirmasi:
+        Pengajuan tersimpan dengan status <strong>Menunggu</strong> persetujuan Admin MANJAH. Pilih PIC WhatsApp untuk konfirmasi:
       </p>
       <div class="space-y-2.5">
         <a id="wa-link-addo" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-2xl bg-plum-950 hover:bg-plum-800 text-white px-4 py-3.5 text-sm font-bold transition-colors">
@@ -1259,32 +1246,17 @@
         setFormGateLock(false, "");
         const inputEl = document.getElementById("booking-code-input");
         if (inputEl) inputEl.value = clean;
+
+        const cekKodeHref = `../cek-kode/index.html#kode=${encodeURIComponent(clean)}`;
         document.getElementById("summary-code").textContent = clean;
+        document.getElementById("btn-open-cek-kode-active").href = cekKodeHref;
         document.getElementById("btn-edit-booking-form").href = `../form-manjah/index.html#kode=${encodeURIComponent(clean)}`;
-        document.getElementById("btn-back-cek-kode").href = `../cek-kode/index.html#kode=${encodeURIComponent(clean)}`;
-
-        const data = record.data || record;
-        const entries = Object.entries(data)
-          .filter(([, v]) => v !== "" && v !== null && v !== undefined && typeof v !== "object")
-          .slice(0, 9);
-
-        document.getElementById("summary-grid").innerHTML = entries.length
-          ? entries
-              .map(
-                ([k, v]) => `
-                  <div class="rounded-2xl bg-plum-50/70 border border-plum-100 p-3.5">
-                    <p class="text-[11px] font-bold uppercase text-plum-800">${escapeHtml(k)}</p>
-                    <p class="text-sm font-semibold text-plum-950 mt-0.5 break-words">${escapeHtml(String(v))}</p>
-                  </div>
-                `
-              )
-              .join("")
-          : `<p class="text-xs text-gray-500">Data tersimpan untuk kode ${escapeHtml(clean)}.</p>`;
 
         document.getElementById("booking-summary-card").classList.remove("hidden");
         const pill = document.getElementById("booking-status-pill");
         if (pill) pill.textContent = `Kode aktif: ${clean} (terverifikasi).`;
 
+        const data = record.data || record;
         const receiver = record.bookingReceiver || {};
         const couple =
           data.cpw?.nick && data.cpp?.nick
@@ -1373,36 +1345,85 @@
         .slice()
         .reverse()
         .map((item) => {
-          const isApproved = item.status === "approved";
+          const st = String(item.status || "pending").toLowerCase();
+          const isApproved = st === "approved";
+          const isRejected = st === "rejected" || st === "cancelled";
+          const isPending = !isApproved && !isRejected;
+
+          const cardCls = isPending
+            ? "border-2 border-rose-300 bg-rose-50/75"
+            : isApproved
+              ? "border-emerald-200 bg-emerald-50/35"
+              : "border-gray-200 bg-gray-50/70";
+
+          const badgeCls = isPending
+            ? "bg-rose-600 text-white"
+            : isApproved
+              ? "bg-emerald-100 text-emerald-800"
+              : "bg-gray-200 text-gray-800";
+
+          const statusLabel = isPending ? "Menunggu" : isApproved ? "Disetujui" : "Ditolak";
           const titleLabel = item.customActivity ? `${item.category}: ${item.customActivity}` : item.category;
+
           return `
-            <div class="rounded-2xl border border-plum-100 p-3 text-xs space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-plum-950">${escapeHtml(titleLabel)} — ${escapeHtml(item.clientName)}</span>
-                <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                  isApproved ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
-                }">${isApproved ? "Disetujui" : "Menunggu Persetujuan"}</span>
+            <article class="rounded-2xl border ${cardCls} p-3.5 text-xs space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-bold text-plum-950 leading-snug">${escapeHtml(titleLabel)}</div>
+                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold shrink-0 ${badgeCls}">${statusLabel}</span>
               </div>
-              <p class="text-gray-600">${escapeHtml(item.date)} • ${escapeHtml(item.timeSlot)} • ${escapeHtml(item.mode)} (${escapeHtml(item.locationSummary || item.location || "-")})</p>
-              <div class="flex flex-wrap gap-1.5 pt-0.5">
-                ${
-                  !isApproved
-                    ? `<button type="button" data-approve-appt="${escapeHtml(item.id)}" class="rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-2.5 py-1 text-[10px]">Setujui (Demo Admin)</button>`
-                    : ""
-                }
-                <a href="index.html?reschedule=${encodeURIComponent(item.id)}#kode=${encodeURIComponent(activeBookingCode)}" class="rounded-lg border border-plum-200 hover:bg-plum-50 text-plum-950 font-bold px-2.5 py-1 text-[10px]">
-                  ↻ Reschedule
+
+              <dl class="grid grid-cols-12 gap-y-1 gap-x-2 border-l-2 ${isPending ? "border-rose-400" : "border-plum-200"} pl-2.5 text-[11px] text-gray-700">
+                <dt class="col-span-4 font-bold text-plum-950">Klien</dt>
+                <dd class="col-span-8">${escapeHtml(item.clientName || "-")}</dd>
+
+                <dt class="col-span-4 font-bold text-plum-950">Tanggal</dt>
+                <dd class="col-span-8">${escapeHtml(item.date || "-")}</dd>
+
+                <dt class="col-span-4 font-bold text-plum-950">Jam</dt>
+                <dd class="col-span-8 font-mono">${escapeHtml(item.timeSlot || "-")}</dd>
+
+                <dt class="col-span-4 font-bold text-plum-950">Mode</dt>
+                <dd class="col-span-8">${escapeHtml(item.mode || "-")}</dd>
+
+                <dt class="col-span-4 font-bold text-plum-950">Lokasi / Link</dt>
+                <dd class="col-span-8 break-words">${escapeHtml(item.locationSummary || item.location || "-")}</dd>
+
+                <dt class="col-span-4 font-bold text-plum-950">ID Agenda</dt>
+                <dd class="col-span-8 font-mono">${escapeHtml(item.id || "-")}</dd>
+              </dl>
+
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button
+                  type="button"
+                  data-approve-appt="${escapeHtml(item.id)}"
+                  ${isApproved ? "disabled" : ""}
+                  class="rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white font-bold px-3 py-1.5 text-[11px]"
+                >
+                  Disetujui
+                </button>
+                <a
+                  href="index.html?reschedule=${encodeURIComponent(item.id)}#kode=${encodeURIComponent(activeBookingCode)}"
+                  class="rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold px-3 py-1.5 text-[11px]"
+                >
+                  Reschedule
                 </a>
+                <button
+                  type="button"
+                  data-reject-appt="${escapeHtml(item.id)}"
+                  ${isRejected ? "disabled" : ""}
+                  class="rounded-lg border border-rose-300 bg-white hover:bg-rose-50 disabled:opacity-40 text-rose-700 font-bold px-3 py-1.5 text-[11px]"
+                >
+                  Tolak
+                </button>
               </div>
-            </div>
+            </article>
           `;
         })
         .join("");
 
-        window.manjahMotionRefresh?.();
+      window.manjahMotionRefresh?.();
     }
 
-    // Redirect otomatis ke cek-kode dengan membawa kode yang diinput
     function redirectToCekKode() {
       const code = (document.getElementById("booking-code-input")?.value || "").trim().toUpperCase();
       if (!code) {
@@ -1460,7 +1481,6 @@
     document.getElementById("appointment-form").addEventListener("input", validateAppointmentForm);
     document.getElementById("appointment-form").addEventListener("change", validateAppointmentForm);
 
-    // Tombol Cek Kode & Enter di input kode langsung arahkan ke tampilan data cek-kode
     document.getElementById("btn-load-booking").addEventListener("click", redirectToCekKode);
     document.getElementById("booking-code-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -1587,19 +1607,33 @@
     });
 
     document.getElementById("my-appointments-list").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-approve-appt]");
-      if (!btn) return;
-      const id = btn.dataset.approveAppt;
-      const list = getUserAppointments().map((item) =>
-        item.id === id ? { ...item, status: "approved" } : item
-      );
-      saveUserAppointments(list);
-      renderMyAppointments();
-      renderCalendar();
-      showToast("Janji temu disetujui (demo) dan tampil di kalender.");
+      const approveBtn = e.target.closest("[data-approve-appt]");
+      if (approveBtn) {
+        const id = approveBtn.dataset.approveAppt;
+        const list = getUserAppointments().map((item) =>
+          item.id === id ? { ...item, status: "approved", approvedAt: new Date().toISOString() } : item
+        );
+        saveUserAppointments(list);
+        renderMyAppointments();
+        renderCalendar();
+        showToast("Admin MANJAH: Janji temu disetujui & tampil di kalender.");
+        return;
+      }
+
+      const rejectBtn = e.target.closest("[data-reject-appt]");
+      if (rejectBtn) {
+        const id = rejectBtn.dataset.rejectAppt;
+        const list = getUserAppointments().map((item) =>
+          item.id === id ? { ...item, status: "rejected", rejectedAt: new Date().toISOString() } : item
+        );
+        saveUserAppointments(list);
+        renderMyAppointments();
+        renderCalendar();
+        showToast("Admin MANJAH: Pengajuan janji temu ditolak.");
+      }
     });
 
-    // Init: Kalender selalu terbuka; form dikunci sampai kode booking terverifikasi
+    // Init
     syncCategoryModeUI();
 
     const hashMatch = window.location.hash.match(/kode=([A-Z0-9-]+)/i);
