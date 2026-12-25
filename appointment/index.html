@@ -499,28 +499,88 @@
     </div>
   </div>
 
-  <!-- Modal Pilih PIC WhatsApp -->
-  <div id="wa-picker-modal" class="fixed inset-0 z-[96] hidden bg-plum-950/75 backdrop-blur-sm p-4 flex items-center justify-center">
-    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-serif text-xl font-bold text-plum-950">ID Tersimpan — Pilih PIC WhatsApp</h3>
-        <button id="close-wa-modal" type="button" class="h-8 w-8 rounded-full bg-plum-50 text-plum-950 font-bold">✕</button>
+  <!-- Modal Pilih PIC WhatsApp (Mobile-Friendly Success View) -->
+  <div id="wa-picker-modal" class="fixed inset-0 z-[96] hidden bg-plum-950/75 backdrop-blur-sm p-3 sm:p-5 flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <!-- Header + Ceklis Hijau -->
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-11 w-11 rounded-2xl bg-emerald-100 text-emerald-700 border border-emerald-200 items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
+          </span>
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Berhasil Tersimpan</p>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-plum-950 leading-tight">ID Tersimpan — Pilih PIC WA</h3>
+          </div>
+        </div>
+        <button
+          id="close-wa-modal"
+          type="button"
+          aria-label="Tutup modal"
+          class="h-9 w-9 rounded-full bg-plum-50 hover:bg-plum-100 text-plum-950 font-bold shrink-0 flex items-center justify-center"
+        >
+          ✕
+        </button>
       </div>
-      <div class="rounded-2xl bg-plum-50 border border-plum-200 px-4 py-2.5 text-xs flex items-center justify-between">
-        <span class="text-plum-900 font-semibold">ID Janji Temu:</span>
-        <span id="saved-appt-id-badge" class="font-mono font-extrabold text-plum-950">-</span>
+
+      <!-- ID Janji Temu Besar di Tengah -->
+      <div class="rounded-2xl bg-plum-50/70 border border-plum-200 px-4 py-4 text-center space-y-1.5">
+        <p class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">ID Janji Temu</p>
+        <div
+          id="saved-appt-id-badge"
+          class="font-mono text-2xl sm:text-3xl font-extrabold tracking-wider text-plum-950 select-all break-all"
+        >
+          -
+        </div>
+        <button
+          id="btn-copy-appt-id"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-plum-100 border border-plum-200 px-3 py-1.5 text-[11px] font-bold text-plum-900 transition-colors"
+        >
+          Salin ID
+        </button>
       </div>
-      <p class="text-xs text-gray-600">
-        Pengajuan tersimpan dengan status <strong>Menunggu</strong> persetujuan Admin MANJAH. Pilih PIC WhatsApp untuk konfirmasi:
-      </p>
-      <div class="space-y-2.5">
-        <a id="wa-link-addo" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-2xl bg-plum-950 hover:bg-plum-800 text-white px-4 py-3.5 text-sm font-bold transition-colors">
+
+      <!-- Blok Warning Kuning -->
+      <div class="rounded-2xl bg-amber-50 border border-amber-300 p-3.5 flex items-start gap-3 text-amber-950">
+        <span class="inline-flex h-7 w-7 rounded-xl bg-amber-400 text-amber-950 items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          </svg>
+        </span>
+        <div class="text-xs leading-relaxed space-y-0.5">
+          <p class="font-semibold">
+            Pengajuan tersimpan dengan status <strong class="font-extrabold underline decoration-amber-500">Menunggu</strong> persetujuan Admin MANJAH.
+          </p>
+          <p class="font-bold text-amber-900">Pilih PIC WhatsApp untuk konfirmasi:</p>
+        </div>
+      </div>
+
+      <!-- Tombol PIC WhatsApp (Stack di Mobile agar Mudah Ditekan) -->
+      <div class="space-y-2.5 pt-0.5">
+        <a
+          id="wa-link-addo"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 rounded-2xl bg-plum-950 hover:bg-plum-800 active:scale-[0.99] text-white px-4 py-3.5 text-sm font-bold transition-all"
+        >
           <span>Mr. Addo</span>
-          <span class="font-mono text-gold">0822-6156-8909</span>
+          <span class="font-mono text-xs sm:text-sm text-gold">0822-6156-8909</span>
         </a>
-        <a id="wa-link-novi" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-2xl bg-plum-900 hover:bg-plum-800 text-white px-4 py-3.5 text-sm font-bold transition-colors">
+        <a
+          id="wa-link-novi"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 rounded-2xl bg-plum-900 hover:bg-plum-800 active:scale-[0.99] text-white px-4 py-3.5 text-sm font-bold transition-all"
+        >
           <span>Ms. Novi</span>
-          <span class="font-mono text-gold">0811-805-1426</span>
+          <span class="font-mono text-xs sm:text-sm text-gold">0811-805-1426</span>
         </a>
       </div>
     </div>
@@ -1657,6 +1717,17 @@
 
     document.getElementById("close-wa-modal").addEventListener("click", () => {
       document.getElementById("wa-picker-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-copy-appt-id")?.addEventListener("click", async () => {
+      const idText = (document.getElementById("saved-appt-id-badge")?.textContent || "").trim();
+      if (!idText || idText === "-") return;
+      try {
+        await navigator.clipboard.writeText(idText);
+        showToast(`ID ${idText} disalin.`);
+      } catch (_) {
+        showToast("Tap & tahan ID untuk menyalin.");
+      }
     });
 
     document.getElementById("my-appointments-list").addEventListener("click", (e) => {
