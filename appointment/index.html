@@ -1504,6 +1504,19 @@
       const info = extractMeetingInfo(rawLoc);
       const meetUrl = item.meetLink || item.meetingUrl || info.url;
 
+      const linkRowHtml = meetUrl
+        ? `
+          <dt class="col-span-4 font-bold text-plum-950">Link</dt>
+          <dd class="col-span-8">
+            ${
+              isRejected
+                ? `<span class="text-gray-400 cursor-not-allowed select-none break-all" aria-disabled="true">${escapeHtml(meetUrl)}</span>`
+                : `<a href="${escapeHtml(meetUrl)}" target="_blank" rel="noopener noreferrer" class="text-plum-800 font-bold underline break-all">Buka Meeting ↗</a>`
+            }
+          </dd>
+        `
+        : "";
+
       document.getElementById("admin-modal-body").innerHTML = `
         <dt class="col-span-4 font-bold text-plum-950">Klien</dt>
         <dd class="col-span-8">${escapeHtml(item.clientName || "-")}</dd>
@@ -1515,7 +1528,7 @@
         <dd class="col-span-8">${escapeHtml(item.mode || "-")}</dd>
         <dt class="col-span-4 font-bold text-plum-950">Lokasi</dt>
         <dd class="col-span-8 break-words">${escapeHtml(info.cleanPlace)}</dd>
-        ${meetUrl ? `<dt class="col-span-4 font-bold text-plum-950">Link</dt><dd class="col-span-8"><a href="${escapeHtml(meetUrl)}" target="_blank" rel="noopener noreferrer" class="text-plum-800 font-bold underline">Buka Meeting ↗</a></dd>` : ""}
+        ${linkRowHtml}
         <dt class="col-span-4 font-bold text-plum-950">Kontak</dt>
         <dd class="col-span-8">${escapeHtml(item.phone || "-")} • ${escapeHtml(item.email || "-")}</dd>
         ${item.notes ? `<dt class="col-span-4 font-bold text-plum-950">Catatan</dt><dd class="col-span-8">${escapeHtml(item.notes)}</dd>` : ""}
@@ -1523,7 +1536,7 @@
 
       const actionsEl = document.getElementById("admin-modal-actions");
       if (isRejected) {
-        actionsEl.innerHTML = `<span class="rounded-xl border border-rose-300 bg-rose-100 text-rose-800 font-extrabold px-3.5 py-2 text-xs">Ditolak (View Only)</span>`;
+        actionsEl.innerHTML = `<span class="rounded-xl border border-rose-300 bg-rose-100 text-rose-800 font-extrabold px-3.5 py-2 text-xs cursor-not-allowed select-none" aria-disabled="true">Ditolak (View Only)</span>`;
       } else {
         actionsEl.innerHTML = `
           <button type="button" data-approve-appt="${escapeHtml(item.id)}" ${isApproved ? "disabled" : ""} class="rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white font-bold px-4 py-2 text-xs">Disetujui</button>
