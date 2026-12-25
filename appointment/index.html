@@ -1368,7 +1368,7 @@
           const cardCls = isRejected
             ? "border-2 border-rose-300 bg-rose-50/70 opacity-85 select-none"
             : isPending
-              ? "border-2 border-rose-300 bg-rose-50/75"
+              ? "border-2 border-plum-700/40 bg-plum-50/60"
               : isApproved
                 ? "border-emerald-200 bg-emerald-50/35"
                 : "border-gray-200 bg-gray-50/70";
@@ -1376,7 +1376,7 @@
           const badgeCls = isRejected
             ? "bg-rose-600 text-white"
             : isPending
-              ? "bg-rose-600 text-white"
+              ? "bg-plum-950 text-gold border border-gold/50"
               : isApproved
                 ? "bg-emerald-100 text-emerald-800"
                 : "bg-gray-200 text-gray-800";
@@ -1444,7 +1444,7 @@
                 <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold shrink-0 ${badgeCls}">${statusLabel}</span>
               </div>
 
-              <dl class="grid grid-cols-12 gap-y-1 gap-x-2 border-l-2 ${isPending || isRejected ? "border-rose-400" : "border-plum-200"} pl-2.5 text-[11px] text-gray-700">
+              <dl class="grid grid-cols-12 gap-y-1 gap-x-2 border-l-2 ${isRejected ? "border-rose-400" : isPending ? "border-plum-700" : "border-plum-200"} pl-2.5 text-[11px] text-gray-700">
                 <dt class="col-span-4 font-bold text-plum-950">Klien</dt>
                 <dd class="col-span-8">${escapeHtml(item.clientName || "-")}</dd>
 
