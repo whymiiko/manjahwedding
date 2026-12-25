@@ -231,20 +231,20 @@
   </main>
 
   <!-- Modal Detail Agenda -->
-  <div id="agenda-detail-modal" class="fixed inset-0 z-[110] hidden bg-plum-950/75 backdrop-blur-sm p-4 flex items-center justify-center">
-    <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-3 border-b border-plum-100 pb-3">
+  <div id="agenda-detail-modal" class="fixed inset-0 z-[110] hidden bg-plum-950/75 backdrop-blur-sm p-3 sm:p-5 flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-plum-100 pb-3.5">
         <div>
-          <span id="agenda-modal-status" class="inline-block rounded-full bg-plum-100 text-plum-900 px-2.5 py-0.5 text-[10px] font-extrabold">Status</span>
-          <h3 id="agenda-modal-title" class="font-serif text-xl font-bold text-plum-950 mt-1.5">-</h3>
+          <span id="agenda-modal-status" class="inline-block rounded-full bg-plum-950 text-gold border border-gold/60 px-2.5 py-0.5 text-[10px] font-extrabold">Menunggu</span>
+          <h3 id="agenda-modal-title" class="font-serif text-xl sm:text-2xl font-bold text-plum-950 mt-2">-</h3>
           <p id="agenda-modal-id" class="font-mono text-xs text-gray-500 mt-0.5">-</p>
         </div>
         <button id="close-agenda-detail-modal" type="button" aria-label="Tutup modal detail" class="h-9 w-9 rounded-full bg-plum-50 hover:bg-plum-100 text-plum-950 font-bold shrink-0">✕</button>
       </div>
 
-      <dl id="agenda-modal-body" class="grid grid-cols-12 gap-y-2 gap-x-2 text-xs text-gray-700"></dl>
+      <dl id="agenda-modal-body" class="grid grid-cols-12 gap-y-2.5 gap-x-3 text-xs sm:text-sm text-gray-700"></dl>
 
-      <div id="agenda-modal-actions" class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-plum-100"></div>
+      <div id="agenda-modal-actions" class="flex flex-wrap items-center justify-start gap-2 pt-3 border-t border-plum-100"></div>
     </div>
   </div>
 
@@ -416,7 +416,7 @@
       if (status === "approved") {
         return `<span class="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold">Disetujui</span>`;
       }
-      return `<span class="rounded-full bg-plum-100 text-plum-900 px-2.5 py-0.5 text-[10px] font-extrabold">Menunggu</span>`;
+      return `<span class="rounded-full bg-plum-950 text-gold border border-gold/60 px-2.5 py-0.5 text-[10px] font-extrabold">Menunggu</span>`;
     }
 
     function renderReadonlyField(label, value, extraClass = "") {
@@ -823,7 +823,7 @@
 
       const actionsEl = document.getElementById("agenda-modal-actions");
       if (isCancelled) {
-        actionsEl.innerHTML = `<span class="rounded-xl border border-rose-300 bg-rose-100 px-3.5 py-2 text-xs font-extrabold text-rose-800 cursor-not-allowed select-none" aria-disabled="true">Batal (View Only)</span>`;
+        actionsEl.innerHTML = `<span class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-extrabold text-rose-700 cursor-not-allowed select-none" aria-disabled="true">Batal (View Only)</span>`;
       } else {
         actionsEl.innerHTML = `
           <a
