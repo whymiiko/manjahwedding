@@ -209,10 +209,63 @@
           <div id="appt-actions" class="flex flex-wrap gap-2"></div>
         </div>
 
+        <!-- Ringkasan Status Agenda -->
+        <div id="agenda-status-summary" class="grid grid-cols-3 gap-2.5">
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-900">Disetujui</span>
+            <span id="count-approved" class="font-mono text-base font-extrabold text-emerald-800 tabular-nums">0</span>
+          </div>
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-900">Reschedule</span>
+            <span id="count-reschedule" class="font-mono text-base font-extrabold text-amber-800 tabular-nums">0</span>
+          </div>
+          <div class="rounded-2xl border border-rose-200 bg-rose-50/70 px-3.5 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-bold text-rose-900">Batal</span>
+            <span id="count-cancelled" class="font-mono text-base font-extrabold text-rose-800 tabular-nums">0</span>
+          </div>
+        </div>
+
         <div id="appt-preview-box" class="space-y-3 text-sm"></div>
       </div>
     </section>
   </main>
+
+  <!-- Modal Konfirmasi Pembatalan Agenda -->
+  <div id="cancel-appt-modal" class="fixed inset-0 z-[120] hidden bg-plum-950/75 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-widest text-rose-700">Konfirmasi Pembatalan</p>
+          <h3 class="font-serif text-xl font-bold text-plum-950">Batalkan Janji Temu?</h3>
+          <p id="cancel-appt-id-label" class="font-mono text-xs text-gray-500 mt-0.5">-</p>
+        </div>
+        <button id="close-cancel-modal" type="button" class="h-8 w-8 rounded-full bg-plum-50 text-plum-950 font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-gray-600 leading-relaxed">
+        Agenda akan tetap tersimpan di daftar dengan status <strong>Batal</strong> sebagai riwayat.
+      </p>
+
+      <div>
+        <label for="cancel-reason-input" class="block text-xs font-bold text-plum-950 mb-1">Alasan Pembatalan (Opsional)</label>
+        <input
+          id="cancel-reason-input"
+          type="text"
+          placeholder="Contoh: Penyesuaian jadwal keluarga / pindah tanggal"
+          class="w-full rounded-xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800"
+        />
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="abort-cancel-appt-btn" type="button" class="min-h-[42px] rounded-xl border border-plum-200 px-4 py-2 text-xs font-bold text-plum-950 hover:bg-plum-50">
+          Kembali
+        </button>
+        <button id="confirm-cancel-appt-btn" type="button" class="min-h-[42px] rounded-xl bg-rose-700 hover:bg-rose-800 px-4 py-2 text-xs font-extrabold text-white">
+          Ya, Batalkan Agenda
+        </button>
+      </div>
+    </div>
+  </div>
 
   <div id="manjah-bottom-nav-mount"></div>
   <script src="../assets/manjah-nav.js"></script>
@@ -224,6 +277,8 @@
     const STORE_ACTIVE_TAB_KEY = "manjah_check_active_tab";
 
     let redirectTimer = null;
+    let pendingCancelApptId = null;
+    let currentActiveCode = "";
     let currentTab = (() => {
       try { return sessionStorage.getItem(STORE_ACTIVE_TAB_KEY) === "agenda" ? "agenda" : "form"; }
       catch (_) { return "form"; }
@@ -306,13 +361,44 @@
       return Number.isFinite(ts) && Date.now() > ts;
     }
 
-    function getAppointmentsForCode(code) {
+    function readAllAppointments() {
       try {
         const list = JSON.parse(localStorage.getItem(STORE_USER_APPTS_KEY) || "[]");
-        return list.filter((item) => String(item.bookingCode || "").toUpperCase() === code);
+        return Array.isArray(list) ? list : [];
       } catch (_) {
         return [];
       }
+    }
+
+    function writeAllAppointments(list) {
+      try {
+        localStorage.setItem(STORE_USER_APPTS_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function getAppointmentsForCode(code) {
+      return readAllAppointments().filter((item) => String(item.bookingCode || "").toUpperCase() === code);
+    }
+
+    function normalizeApptStatus(a) {
+      const s = String(a?.status || "").toLowerCase();
+      if (s === "cancelled" || s === "canceled" || s === "batal") return "cancelled";
+      if (s === "reschedule" || s === "rescheduled" || a?.rescheduledAt) return "reschedule";
+      if (s === "approved") return "approved";
+      return "pending";
+    }
+
+    function getStatusBadge(status) {
+      if (status === "cancelled") {
+        return `<span class="rounded-full bg-rose-100 text-rose-800 px-2.5 py-0.5 text-[10px] font-extrabold">Batal</span>`;
+      }
+      if (status === "reschedule") {
+        return `<span class="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-[10px] font-extrabold">Reschedule</span>`;
+      }
+      if (status === "approved") {
+        return `<span class="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold">Disetujui</span>`;
+      }
+      return `<span class="rounded-full bg-plum-100 text-plum-900 px-2.5 py-0.5 text-[10px] font-extrabold">Menunggu</span>`;
     }
 
     function renderReadonlyField(label, value, extraClass = "") {
@@ -384,7 +470,6 @@
         : `<p class="text-xs text-gray-500 italic">Tidak ada add-on dipilih.</p>`;
 
       return `
-        <!-- Card 01 -->
         <section class="rounded-2xl border border-plum-100 bg-white p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -400,7 +485,6 @@
           </div>
         </section>
 
-        <!-- Card 02 -->
         <section class="rounded-2xl border border-plum-100 bg-white p-4 sm:p-5 space-y-3">
           <div>
             <span class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">Card 02</span>
@@ -432,7 +516,6 @@
           </div>
         </section>
 
-        <!-- Card 03 & Card 04 (Rincian Paket & Harga) -->
         <section class="rounded-2xl border border-plum-100 bg-white p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -466,7 +549,6 @@
           </div>
         </section>
 
-        <!-- Card 05 -->
         <section class="rounded-2xl border border-plum-100 bg-white p-4 sm:p-5 space-y-3">
           <div>
             <span class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">Card 05</span>
@@ -513,6 +595,149 @@
       };
     }
 
+    function renderAgendaSection(code) {
+      const appts = getAppointmentsForCode(code);
+      document.getElementById("agenda-count-badge").textContent = String(appts.length);
+
+      let approvedCount = 0;
+      let rescheduleCount = 0;
+      let cancelledCount = 0;
+
+      appts.forEach((a) => {
+        const st = normalizeApptStatus(a);
+        if (st === "cancelled") cancelledCount += 1;
+        else if (st === "reschedule") rescheduleCount += 1;
+        else if (st === "approved") approvedCount += 1;
+      });
+
+      document.getElementById("count-approved").textContent = String(approvedCount);
+      document.getElementById("count-reschedule").textContent = String(rescheduleCount);
+      document.getElementById("count-cancelled").textContent = String(cancelledCount);
+
+      const actionsEl = document.getElementById("appt-actions");
+      const boxEl = document.getElementById("appt-preview-box");
+
+      actionsEl.innerHTML = `
+        <a
+          href="../appointment/index.html#kode=${encodeURIComponent(code)}"
+          class="min-h-[42px] inline-flex items-center rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 transition-colors"
+        >
+          + Ajukan Janji Temu
+        </a>
+      `;
+
+      if (!appts.length) {
+        boxEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-plum-200 bg-plum-50/40 p-5 text-center space-y-1.5">
+            <p class="font-bold text-plum-950">Belum ada agenda janji temu untuk kode ini.</p>
+            <p class="text-xs text-gray-600">Klik <strong>Ajukan Janji Temu</strong> untuk memilih tanggal dan slot jam.</p>
+          </div>
+        `;
+        return;
+      }
+
+      boxEl.innerHTML = appts
+        .slice()
+        .reverse()
+        .map((a) => {
+          const st = normalizeApptStatus(a);
+          const isCancelled = st === "cancelled";
+          const cal = formatCalendarDate(a.date);
+          const locRaw = a.locationSummary || a.location || "-";
+          const info = extractMeetingInfo(locRaw);
+          const meetUrl = a.meetLink || a.meetingUrl || info.url;
+          const dotCls = isCancelled
+            ? "bg-rose-500"
+            : st === "reschedule"
+              ? "bg-amber-500"
+              : st === "approved"
+                ? "bg-emerald-500"
+                : "bg-plum-700";
+
+          return `
+            <article class="rounded-2xl border ${isCancelled ? "border-rose-200 bg-rose-50/35 opacity-90" : "border-plum-100 bg-plum-50/30"} p-4 flex flex-col sm:flex-row gap-3.5 items-start">
+              <div class="w-14 shrink-0 rounded-xl bg-white border border-plum-200 text-center overflow-hidden shadow-sm">
+                <div class="${isCancelled ? "bg-rose-800 text-white" : "bg-plum-950 text-gold"} text-[10px] font-extrabold py-0.5 tracking-wider">${escapeHtml(cal.month)}</div>
+                <div class="py-1.5 font-serif text-lg font-bold text-plum-950 leading-none tabular-nums">${escapeHtml(cal.day)}</div>
+              </div>
+
+              <div class="flex-1 min-w-0 space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="h-2.5 w-2.5 rounded-full ${dotCls}"></span>
+                  <h3 class="font-bold text-plum-950 leading-snug ${isCancelled ? "line-through text-gray-600" : ""}">
+                    ${escapeHtml(a.customActivity || a.category)} — ${escapeHtml(a.clientName)}
+                  </h3>
+                  ${getStatusBadge(st)}
+                </div>
+
+                <!-- Poin-poin terpisah (tidak digabung) -->
+                <dl class="grid grid-cols-1 sm:grid-cols-12 gap-y-1 gap-x-3 text-xs text-gray-700 border-l-2 border-plum-200 pl-3">
+                  <dt class="sm:col-span-3 font-bold text-plum-950">Tanggal</dt>
+                  <dd class="sm:col-span-9">${escapeHtml(cal.full)}</dd>
+
+                  <dt class="sm:col-span-3 font-bold text-plum-950">Jam</dt>
+                  <dd class="sm:col-span-9 font-mono font-semibold text-plum-900 tabular-nums">${escapeHtml(a.timeSlot || "-")}</dd>
+
+                  <dt class="sm:col-span-3 font-bold text-plum-950">Mode</dt>
+                  <dd class="sm:col-span-9">${escapeHtml(a.mode || "-")}</dd>
+
+                  <dt class="sm:col-span-3 font-bold text-plum-950">Lokasi / Venue</dt>
+                  <dd class="sm:col-span-9 break-words">${escapeHtml(info.cleanPlace)}</dd>
+
+                  ${
+                    meetUrl
+                      ? `
+                        <dt class="sm:col-span-3 font-bold text-plum-950">Link Meeting</dt>
+                        <dd class="sm:col-span-9">
+                          <a href="${escapeHtml(meetUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-plum-800 underline hover:text-plum-950 break-all">Buka Meeting ↗</a>
+                          ${info.pin ? `<span class="text-gray-500 ml-1.5">(PIN: ${escapeHtml(info.pin)})</span>` : ""}
+                        </dd>
+                      `
+                      : ""
+                  }
+
+                  <dt class="sm:col-span-3 font-bold text-plum-950">Kode Agenda</dt>
+                  <dd class="sm:col-span-9 font-mono">${escapeHtml(a.id)}</dd>
+
+                  ${
+                    isCancelled && a.cancelReason
+                      ? `
+                        <dt class="sm:col-span-3 font-bold text-rose-800">Alasan Batal</dt>
+                        <dd class="sm:col-span-9 text-rose-700">${escapeHtml(a.cancelReason)}</dd>
+                      `
+                      : ""
+                  }
+                </dl>
+              </div>
+
+              <!-- Tombol Aksi per Agenda -->
+              <div class="flex sm:flex-col gap-2 w-full sm:w-auto shrink-0">
+                ${
+                  isCancelled
+                    ? `<span class="rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-[11px] font-bold text-rose-700 text-center">Dibatalkan</span>`
+                    : `
+                      <a
+                        href="../appointment/index.html?reschedule=${encodeURIComponent(a.id)}#kode=${encodeURIComponent(code)}"
+                        class="flex-1 sm:flex-none rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold px-3.5 py-2 text-center transition-colors"
+                      >
+                        Reschedule
+                      </a>
+                      <button
+                        type="button"
+                        data-cancel-appt-id="${escapeHtml(a.id)}"
+                        class="flex-1 sm:flex-none rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-bold px-3.5 py-2 text-center transition-colors"
+                      >
+                        Batal
+                      </button>
+                    `
+                }
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
     function showExpired(reason, autoRedirect = true) {
       clearTimeout(redirectTimer);
       try { sessionStorage.removeItem(STORE_ACTIVE_CODE_KEY); } catch (_) {}
@@ -530,6 +755,7 @@
 
     function renderActiveCode(code, record) {
       clearTimeout(redirectTimer);
+      currentActiveCode = code;
       try { sessionStorage.setItem(STORE_ACTIVE_CODE_KEY, code); } catch (_) {}
 
       document.getElementById("expired-panel").classList.add("hidden");
@@ -548,98 +774,7 @@
         : "Status: Aktif";
 
       document.getElementById("form-preview-sheet").innerHTML = renderManjahFormSheet(record, code);
-
-      const appts = getAppointmentsForCode(code);
-      document.getElementById("agenda-count-badge").textContent = String(appts.length);
-
-      const actionsEl = document.getElementById("appt-actions");
-      const boxEl = document.getElementById("appt-preview-box");
-
-      if (!appts.length) {
-        actionsEl.innerHTML = `
-          <a
-            href="../appointment/index.html#kode=${encodeURIComponent(code)}"
-            class="min-h-[42px] inline-flex items-center rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 transition-colors"
-          >
-            + Ajukan Janji Temu
-          </a>
-        `;
-        boxEl.innerHTML = `
-          <div class="rounded-2xl border border-dashed border-plum-200 bg-plum-50/40 p-5 text-center space-y-1.5">
-            <p class="font-bold text-plum-950">Belum ada agenda janji temu untuk kode ini.</p>
-            <p class="text-xs text-gray-600">Klik <strong>Ajukan Janji Temu</strong> untuk memilih tanggal dan slot jam.</p>
-          </div>
-        `;
-      } else {
-        const latest = appts[appts.length - 1];
-        actionsEl.innerHTML = `
-          <a
-            href="../appointment/index.html?reschedule=${encodeURIComponent(latest.id)}#kode=${encodeURIComponent(code)}"
-            class="min-h-[42px] inline-flex items-center rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2.5 transition-colors"
-          >
-            ↻ Reschedule
-          </a>
-        `;
-
-        boxEl.innerHTML = appts
-          .slice()
-          .reverse()
-          .map((a) => {
-            const cal = formatCalendarDate(a.date);
-            const locRaw = a.locationSummary || a.location || "-";
-            const info = extractMeetingInfo(locRaw);
-            const meetUrl = a.meetLink || a.meetingUrl || info.url;
-            const isApproved = a.status === "approved";
-
-            return `
-              <div class="rounded-2xl border border-plum-100 bg-plum-50/35 p-4 flex gap-3.5 items-start">
-                <div class="w-14 shrink-0 rounded-xl bg-white border border-plum-200 text-center overflow-hidden shadow-sm">
-                  <div class="bg-plum-950 text-gold text-[10px] font-extrabold py-0.5 tracking-wider">${escapeHtml(cal.month)}</div>
-                  <div class="py-1.5 font-serif text-lg font-bold text-plum-950 leading-none tabular-nums">${escapeHtml(cal.day)}</div>
-                </div>
-
-                <div class="flex-1 min-w-0 space-y-2">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="h-2.5 w-2.5 rounded-full ${isApproved ? "bg-emerald-500" : "bg-amber-500"}"></span>
-                    <p class="font-bold text-plum-950 leading-snug">${escapeHtml(a.customActivity || a.category)} — ${escapeHtml(a.clientName)}</p>
-                    <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                      isApproved ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
-                    }">${isApproved ? "Disetujui" : "Menunggu"}</span>
-                  </div>
-
-                  <ul class="space-y-1 text-xs text-gray-700 pl-4 list-disc">
-                    <li><strong>Jam:</strong> <span class="font-mono font-semibold text-plum-900 tabular-nums">${escapeHtml(a.timeSlot || "-")}</span> • ${escapeHtml(cal.full)}</li>
-                    <li><strong>Mode &amp; Lokasi:</strong> ${escapeHtml(a.mode || "-")} — ${escapeHtml(info.cleanPlace)}</li>
-                    <li><strong>Kode Agenda:</strong> <span class="font-mono">${escapeHtml(a.id)}</span></li>
-                    ${
-                      meetUrl
-                        ? `<li><strong>Link:</strong> <a href="${escapeHtml(meetUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-bold text-plum-800 underline hover:text-plum-950 break-all">Buka Meeting ↗</a>${info.pin ? ` <span class="text-gray-500">(PIN: ${escapeHtml(info.pin)})</span>` : ""}</li>`
-                        : ""
-                    }
-                  </ul>
-
-                  <div class="pt-1 flex sm:hidden">
-                    <a
-                      href="../appointment/index.html?reschedule=${encodeURIComponent(a.id)}#kode=${encodeURIComponent(code)}"
-                      class="rounded-lg border border-plum-200 bg-white text-plum-950 text-[11px] font-bold px-3 py-1.5"
-                    >
-                      Reschedule Jadwal
-                    </a>
-                  </div>
-                </div>
-
-                <a
-                  href="../appointment/index.html?reschedule=${encodeURIComponent(a.id)}#kode=${encodeURIComponent(code)}"
-                  class="hidden sm:inline-flex rounded-xl border border-plum-200 bg-white hover:bg-plum-50 text-plum-950 text-xs font-bold px-3.5 py-2 shrink-0"
-                >
-                  Reschedule
-                </a>
-              </div>
-            `;
-          })
-          .join("");
-      }
-
+      renderAgendaSection(code);
       setActiveTab(currentTab);
     }
 
@@ -664,6 +799,54 @@
       feedback.textContent = `Kode ${code} aktif. Gunakan tab di bawah untuk berpindah tampilan.`;
       renderActiveCode(code, record);
     }
+
+    // Modal Pembatalan Agenda
+    const cancelModal = document.getElementById("cancel-appt-modal");
+    const cancelReasonInput = document.getElementById("cancel-reason-input");
+    const cancelIdLabel = document.getElementById("cancel-appt-id-label");
+
+    function openCancelModal(apptId) {
+      pendingCancelApptId = apptId;
+      cancelIdLabel.textContent = `Kode Agenda: ${apptId}`;
+      cancelReasonInput.value = "";
+      cancelModal.classList.remove("hidden");
+      cancelReasonInput.focus();
+    }
+
+    function closeCancelModal() {
+      pendingCancelApptId = null;
+      cancelModal.classList.add("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cancel-appt-id]");
+      if (btn) {
+        openCancelModal(btn.dataset.cancelApptId);
+      }
+    });
+
+    document.getElementById("close-cancel-modal").addEventListener("click", closeCancelModal);
+    document.getElementById("abort-cancel-appt-btn").addEventListener("click", closeCancelModal);
+    cancelModal.addEventListener("click", (e) => {
+      if (e.target === cancelModal) closeCancelModal();
+    });
+
+    document.getElementById("confirm-cancel-appt-btn").addEventListener("click", () => {
+      if (!pendingCancelApptId) return;
+      const all = readAllAppointments();
+      const idx = all.findIndex((item) => String(item.id) === String(pendingCancelApptId));
+      if (idx !== -1) {
+        all[idx] = {
+          ...all[idx],
+          status: "cancelled",
+          cancelReason: cancelReasonInput.value.trim(),
+          cancelledAt: new Date().toISOString(),
+        };
+        writeAllAppointments(all);
+      }
+      closeCancelModal();
+      if (currentActiveCode) renderAgendaSection(currentActiveCode);
+    });
 
     document.querySelectorAll('[role="tab"][data-tab]').forEach((btn) => {
       btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
