@@ -91,6 +91,19 @@
       filter: contrast(1.03) saturate(1.06);
     }
 
+    /* Hover-reveal card saat kursor diarahkan ke video/kolase berjalan */
+    [data-hover-scope] [data-hover-reveal] {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    [data-hover-scope].is-hover-active [data-hover-reveal] {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
     /* Animasi Judul Hidup */
     @keyframes heroFadeUp {
       from {
@@ -156,10 +169,15 @@
       .collage-track-left,
       .collage-track-right,
       .hero-reveal,
-      .text-gold-shimmer {
+      .text-gold-shimmer,
+      [data-hover-scope] [data-hover-reveal] {
         animation: none !important;
         opacity: 1 !important;
         transform: none !important;
+        transition: none !important;
+      }
+      [data-hover-scope] [data-hover-reveal] {
+        pointer-events: auto !important;
       }
       .title-animate {
         opacity: 1 !important;
@@ -183,10 +201,11 @@
   <div id="manjah-header-mount"></div>
 
   <main>
-    <!-- 1. Hero Section dengan Kolase Foto Bergerak (Jelas, Tanpa Overlay Ungu Pekat) -->
+    <!-- 1. Hero Section dengan Kolase Foto Bergerak -->
     <section
       data-hero-video-nav
-      class="relative overflow-hidden bg-neutral-950 text-white pt-28 sm:pt-32 pb-16 sm:pb-24 min-h-[82vh] flex items-center"
+      data-hover-scope
+      class="relative overflow-hidden bg-neutral-950 text-white pt-28 pb-7 sm:pb-9 min-h-[82vh] sm:min-h-[88vh] flex flex-col justify-end"
     >
       <!-- Background Kolase Foto Bergerak -->
       <div
@@ -195,23 +214,19 @@
         class="pointer-events-none absolute inset-0 z-0 flex flex-col justify-center gap-3 py-3 overflow-hidden select-none"
       ></div>
 
-      <!-- Scrim Netral Tipis (hanya untuk keterbacaan teks & navbar atas, foto tetap jernih) -->
+      <!-- Gradasi ungu tipis hanya di bagian atas agar navbar terlihat -->
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-plum-950/60 via-plum-900/20 to-plum-950/70"
-      ></div>
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-plum-950/80 via-plum-900/45 to-transparent"
+        class="pointer-events-none absolute top-0 left-0 right-0 h-32 z-[1] bg-gradient-to-b from-plum-950/80 via-plum-950/35 to-transparent"
       ></div>
 
-      <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-8 space-y-6">
+      <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 items-end">
+        <div class="lg:col-span-8 space-y-2.5">
           <div
             style="--delay: 60ms;"
-            class="hero-reveal inline-flex items-center gap-2 rounded-full bg-black/45 backdrop-blur-md border border-gold/50 px-4 py-1.5 text-xs font-extrabold tracking-wide text-gold"
+            class="hero-reveal inline-flex items-center gap-2 rounded-full bg-plum-950/65 backdrop-blur-md border border-gold/50 px-3 py-1 text-[11px] font-extrabold tracking-wide text-gold"
           >
-            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zm7 12l1 2.8L23 18l-2.8 1L19 22l-1-3-3-1 3-1.2L19 14zM5 15l.8 2.2L8 18l-2.2.8L5 21l-.8-2.2L2 18l2.2-.8L5 15z"/>
             </svg>
             <span>TENTANG KAMI • ANTI-DRAMA CLUB</span>
@@ -219,24 +234,24 @@
 
           <h1
             style="--delay: 160ms;"
-            class="hero-reveal font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.55)]"
+            class="hero-reveal font-serif text-2xl sm:text-4xl lg:text-[2.65rem] font-bold leading-tight tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]"
           >
             Urusan Nikah Harusnya <span class="text-gold-shimmer italic">Seru</span>, Bukan Bikin Pusing.
           </h1>
 
           <p
             style="--delay: 280ms;"
-            class="hero-reveal text-base sm:text-lg text-white/95 leading-relaxed max-w-2xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
+            class="hero-reveal text-xs sm:text-sm text-white/95 leading-relaxed max-w-2xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
           >
             Lahir tahun 2025, MANJAH Wedding Organizer hadir sebagai One-Stop Wedding Service yang mendobrak kesan kaku dunia pernikahan. Kami di sini untuk jadi sahabat terbaikmu di masa persiapan dan eksekutor paling sat-set di hari bahagiamu.
           </p>
 
-          <div style="--delay: 380ms;" class="hero-reveal flex flex-wrap gap-3 pt-1">
+          <div style="--delay: 380ms;" class="hero-reveal flex flex-wrap gap-2.5 pt-1">
             <a
               href="../form-manjah/index.html?source=Cerita%20MANJAH%20Hero"
               data-manjah-form-link
               data-source="Cerita MANJAH Hero"
-              class="inline-flex items-center gap-2 rounded-full bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-sm px-6 py-3.5 shadow-lg transition-colors"
+              class="inline-flex items-center gap-2 rounded-full bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-xs sm:text-sm px-5 py-2.5 shadow-lg transition-colors"
             >
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>
@@ -245,7 +260,7 @@
             </a>
             <a
               href="#filosofi"
-              class="inline-flex items-center gap-2 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md border border-white/35 text-white font-bold text-sm px-6 py-3.5 transition-colors"
+              class="inline-flex items-center gap-2 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md border border-white/35 text-white font-bold text-xs sm:text-sm px-5 py-2.5 transition-colors"
             >
               <span>Baca Cerita Kami</span>
               <span>↓</span>
@@ -253,9 +268,12 @@
           </div>
         </div>
 
-        <!-- Mini Badge Card -->
-        <div style="--delay: 320ms;" class="hero-reveal lg:col-span-4">
-          <div class="manjah-float rounded-3xl bg-black/45 border border-white/25 backdrop-blur-md p-6 space-y-4 shadow-2xl">
+        <!-- Mini Badge Card One-Stop WO (muncul saat kursor di area video/kolase berjalan) -->
+        <div class="lg:col-span-4 flex lg:justify-end">
+          <div
+            data-hover-reveal
+            class="w-full max-w-sm manjah-float rounded-3xl bg-black/55 border border-white/25 backdrop-blur-md p-5 space-y-3.5 shadow-2xl"
+          >
             <div class="flex items-center justify-between">
               <span class="manjah-sticker inline-flex items-center gap-1.5 rounded-full bg-gold text-plum-950 text-xs font-extrabold px-3.5 py-1">
                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -263,15 +281,15 @@
                 </svg>
                 Est. 2025
               </span>
-              <span class="text-xs font-semibold text-white/85">One-Stop WO</span>
+              <span class="text-xs font-semibold text-white/90">One-Stop WO</span>
             </div>
             <div class="grid grid-cols-2 gap-3 text-center">
-              <div class="rounded-2xl bg-black/45 border border-white/15 p-3.5">
-                <p class="font-serif text-2xl font-bold text-gold">0% Drama</p>
+              <div class="rounded-2xl bg-black/45 border border-white/15 p-3">
+                <p class="font-serif text-xl font-bold text-gold">0% Drama</p>
                 <p class="text-[11px] text-white/85 mt-0.5">Vibe Bersahabat</p>
               </div>
-              <div class="rounded-2xl bg-black/45 border border-white/15 p-3.5">
-                <p class="font-serif text-2xl font-bold text-gold">100% SOP</p>
+              <div class="rounded-2xl bg-black/45 border border-white/15 p-3">
+                <p class="font-serif text-xl font-bold text-gold">100% SOP</p>
                 <p class="text-[11px] text-white/85 mt-0.5">Eksekusi Sat-Set</p>
               </div>
             </div>
@@ -562,7 +580,6 @@
             .join("");
 
           const dirClass = cfg.dir === "right" ? "collage-track-right" : "collage-track-left";
-          // Duplikasi 2x agar animasi loop mulus tanpa putus
           return `
             <div class="collage-track ${dirClass}" style="--dur: ${cfg.dur};">
               ${tilesHtml}
