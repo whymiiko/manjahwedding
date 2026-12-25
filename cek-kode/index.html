@@ -416,7 +416,7 @@
       if (status === "approved") {
         return `<span class="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold">Disetujui</span>`;
       }
-      return `<span class="rounded-full bg-plum-950 text-gold border border-gold/60 px-2.5 py-0.5 text-[10px] font-extrabold">Menunggu</span>`;
+      return `<span class="rounded-full bg-[#2D051F] text-[#D4AF37] border border-[#D4AF37]/60 px-2.5 py-0.5 text-[10px] font-extrabold">Menunggu</span>`;
     }
 
     function renderReadonlyField(label, value, extraClass = "") {
@@ -769,35 +769,37 @@
 
       const st = normalizeApptStatus(a);
       const isCancelled = st === "cancelled";
-      const cal = formatCalendarDate(a.date);
       const locRaw = a.locationSummary || a.location || "-";
       const info = extractMeetingInfo(locRaw);
       const meetUrl = a.meetLink || a.meetingUrl || info.url;
 
-      const statusEl = document.getElementById("agenda-modal-status");
-      statusEl.outerHTML = `<span id="agenda-modal-status">${getStatusBadge(st).replace(/^<span[^>]*>|<\/span>$/g, "")}</span>`;
-      const refreshedStatus = document.getElementById("agenda-modal-status");
-      refreshedStatus.className =
+      const badge = document.getElementById("agenda-modal-status");
+      badge.textContent =
+        st === "cancelled" ? "Batal" :
+        st === "reschedule" ? "Reschedule" :
+        st === "approved" ? "Disetujui" : "Menunggu";
+
+      badge.className =
         st === "cancelled"
           ? "inline-block rounded-full bg-rose-600 text-white px-2.5 py-0.5 text-[10px] font-extrabold"
           : st === "reschedule"
             ? "inline-block rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-[10px] font-extrabold"
             : st === "approved"
               ? "inline-block rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold"
-              : "inline-block rounded-full bg-plum-100 text-plum-900 px-2.5 py-0.5 text-[10px] font-extrabold";
+              : "inline-block rounded-full bg-[#2D051F] text-[#D4AF37] border border-[#D4AF37]/60 px-2.5 py-0.5 text-[10px] font-extrabold";
 
       const titleLabel = a.customActivity ? `${a.category}: ${a.customActivity}` : a.category;
-      document.getElementById("agenda-modal-title").textContent = `${titleLabel || "Janji Temu"} — ${a.clientName || "-"}`;
+      document.getElementById("agenda-modal-title").textContent = titleLabel || "Janji Temu";
       document.getElementById("agenda-modal-id").textContent = `ID: ${a.id}`;
 
       const linkRowHtml = meetUrl
         ? `
-          <dt class="col-span-4 font-bold text-plum-950">Link Meeting</dt>
+          <dt class="col-span-4 font-bold text-[#2D051F]">Link</dt>
           <dd class="col-span-8">
             ${
               isCancelled
                 ? `<span class="text-gray-400 cursor-not-allowed select-none break-all" aria-disabled="true">${escapeHtml(meetUrl)}</span>`
-                : `<a href="${escapeHtml(meetUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-plum-800 underline hover:text-plum-950 break-all">Buka Meeting ↗</a>`
+                : `<a href="${escapeHtml(meetUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#540D3A] underline hover:text-[#2D051F] break-all">Buka Meeting ↗</a>`
             }
             ${info.pin ? `<span class="text-gray-500 ml-1.5">(PIN: ${escapeHtml(info.pin)})</span>` : ""}
           </dd>
@@ -805,15 +807,23 @@
         : "";
 
       document.getElementById("agenda-modal-body").innerHTML = `
-        <dt class="col-span-4 font-bold text-plum-950">Tanggal</dt>
-        <dd class="col-span-8">${escapeHtml(cal.full)}</dd>
-        <dt class="col-span-4 font-bold text-plum-950">Jam</dt>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Klien</dt>
+        <dd class="col-span-8">${escapeHtml(a.clientName || "-")}</dd>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Tanggal</dt>
+        <dd class="col-span-8 font-mono">${escapeHtml(a.date || "-")}</dd>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Jam</dt>
         <dd class="col-span-8 font-mono tabular-nums">${escapeHtml(a.timeSlot || "-")}</dd>
-        <dt class="col-span-4 font-bold text-plum-950">Mode</dt>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Mode</dt>
         <dd class="col-span-8">${escapeHtml(a.mode || "-")}</dd>
-        <dt class="col-span-4 font-bold text-plum-950">Lokasi / Venue</dt>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Lokasi</dt>
         <dd class="col-span-8 break-words">${escapeHtml(info.cleanPlace)}</dd>
         ${linkRowHtml}
+        <dt class="col-span-4 font-bold text-[#2D051F]">Kontak</dt>
+        <dd class="col-span-8">${escapeHtml(a.phone || "-")}</dd>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Email</dt>
+        <dd class="col-span-8 break-all">${escapeHtml(a.email || "-")}</dd>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Catatan</dt>
+        <dd class="col-span-8 break-words">${escapeHtml(a.notes || "")}</dd>
         ${
           isCancelled && a.cancelReason
             ? `<dt class="col-span-4 font-bold text-rose-800">Alasan Batal</dt><dd class="col-span-8 text-rose-700">${escapeHtml(a.cancelReason)}</dd>`
@@ -844,7 +854,7 @@
 
       agendaDetailModal.classList.remove("hidden");
     }
-
+    
     function closeAgendaDetailModal() {
       agendaDetailModal.classList.add("hidden");
     }
