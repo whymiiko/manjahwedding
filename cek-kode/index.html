@@ -266,7 +266,7 @@
       </div>
     </div>
   </div>
-
+  
   <div id="manjah-bottom-nav-mount"></div>
   <script src="../assets/manjah-nav.js"></script>
 
@@ -642,100 +642,39 @@
         .map((a) => {
           const st = normalizeApptStatus(a);
           const isCancelled = st === "cancelled";
-          const cal = formatCalendarDate(a.date);
-          const locRaw = a.locationSummary || a.location || "-";
-          const info = extractMeetingInfo(locRaw);
-          const meetUrl = a.meetLink || a.meetingUrl || info.url;
-          const dotCls = isCancelled
-            ? "bg-rose-500"
-            : st === "reschedule"
-              ? "bg-amber-500"
-              : st === "approved"
-                ? "bg-emerald-500"
-                : "bg-plum-700";
+          const rowCls = isCancelled
+            ? "border-rose-300 bg-rose-50/70"
+            : "border-plum-100 bg-white hover:border-plum-800 hover:bg-plum-50/40";
 
           return `
-            <article class="rounded-2xl border ${isCancelled ? "border-2 border-rose-300 bg-rose-50/70 opacity-90 select-none pointer-events-none" : "border-plum-100 bg-plum-50/30"} p-4 flex flex-col sm:flex-row gap-3.5 items-start">
-              <div class="w-14 shrink-0 rounded-xl bg-white border ${isCancelled ? "border-rose-300" : "border-plum-200"} text-center overflow-hidden shadow-sm">
-                <div class="${isCancelled ? "bg-rose-700 text-white" : "bg-plum-950 text-gold"} text-[10px] font-extrabold py-0.5 tracking-wider">${escapeHtml(cal.month)}</div>
-                <div class="py-1.5 font-serif text-lg font-bold text-plum-950 leading-none tabular-nums">${escapeHtml(cal.day)}</div>
+            <div
+              role="button"
+              tabindex="0"
+              data-view-agenda="${escapeHtml(a.id)}"
+              class="rounded-2xl border ${rowCls} px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors"
+            >
+              <div class="min-w-0 flex-1 grid grid-cols-2 sm:grid-cols-4 items-center gap-x-2 gap-y-1">
+                <span class="font-mono font-extrabold text-plum-950 truncate ${isCancelled ? "line-through text-rose-900" : ""}">
+                  ${escapeHtml(a.id || "-")}
+                </span>
+                <span class="text-gray-700 font-mono text-[11px]">${escapeHtml(a.date || "-")}</span>
+                <span class="text-gray-600 text-[11px]">${escapeHtml(a.mode || "-")}</span>
+                <span class="justify-self-start sm:justify-self-end">${getStatusBadge(st)}</span>
               </div>
 
-              <div class="flex-1 min-w-0 space-y-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="h-2.5 w-2.5 rounded-full ${dotCls}"></span>
-                  <h3 class="font-bold text-plum-950 leading-snug ${isCancelled ? "line-through text-rose-900" : ""}">
-                    ${escapeHtml(a.customActivity || a.category)} — ${escapeHtml(a.clientName)}
-                  </h3>
-                  ${getStatusBadge(st)}
-                </div>
-
-                <dl class="grid grid-cols-1 sm:grid-cols-12 gap-y-1 gap-x-3 text-xs text-gray-700 border-l-2 ${isCancelled ? "border-rose-400" : "border-plum-200"} pl-3">
-                  <dt class="sm:col-span-3 font-bold text-plum-950">Tanggal</dt>
-                  <dd class="sm:col-span-9">${escapeHtml(cal.full)}</dd>
-
-                  <dt class="sm:col-span-3 font-bold text-plum-950">Jam</dt>
-                  <dd class="sm:col-span-9 font-mono font-semibold text-plum-900 tabular-nums">${escapeHtml(a.timeSlot || "-")}</dd>
-
-                  <dt class="sm:col-span-3 font-bold text-plum-950">Mode</dt>
-                  <dd class="sm:col-span-9">${escapeHtml(a.mode || "-")}</dd>
-
-                  <dt class="sm:col-span-3 font-bold text-plum-950">Lokasi / Venue</dt>
-                  <dd class="sm:col-span-9 break-words">${escapeHtml(info.cleanPlace)}</dd>
-
-                  ${
-                    meetUrl && !isCancelled
-                      ? `
-                        <dt class="sm:col-span-3 font-bold text-plum-950">Link Meeting</dt>
-                        <dd class="sm:col-span-9">
-                          <a href="${escapeHtml(meetUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-plum-800 underline hover:text-plum-950 break-all">Buka Meeting ↗</a>
-                          ${info.pin ? `<span class="text-gray-500 ml-1.5">(PIN: ${escapeHtml(info.pin)})</span>` : ""}
-                        </dd>
-                      `
-                      : meetUrl
-                        ? `
-                          <dt class="sm:col-span-3 font-bold text-plum-950">Link Meeting</dt>
-                          <dd class="sm:col-span-9 text-gray-500 break-all">${escapeHtml(meetUrl)}</dd>
-                        `
-                        : ""
-                  }
-
-                  <dt class="sm:col-span-3 font-bold text-plum-950">Kode Agenda</dt>
-                  <dd class="sm:col-span-9 font-mono">${escapeHtml(a.id)}</dd>
-
-                  ${
-                    isCancelled && a.cancelReason
-                      ? `
-                        <dt class="sm:col-span-3 font-bold text-rose-800">Alasan Batal</dt>
-                        <dd class="sm:col-span-9 text-rose-700">${escapeHtml(a.cancelReason)}</dd>
-                      `
-                      : ""
-                  }
-                </dl>
-              </div>
-
-              <div class="flex sm:flex-col gap-2 w-full sm:w-auto shrink-0">
-                ${
-                  isCancelled
-                    ? `<span class="rounded-xl border border-rose-300 bg-rose-100 px-3.5 py-2 text-[11px] font-extrabold text-rose-800 text-center">Batal (View Only)</span>`
-                    : `
-                      <a
-                        href="../appointment/index.html?reschedule=${encodeURIComponent(a.id)}#kode=${encodeURIComponent(code)}"
-                        class="flex-1 sm:flex-none rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold px-3.5 py-2 text-center transition-colors"
-                      >
-                        Reschedule
-                      </a>
-                      <button
-                        type="button"
-                        data-cancel-appt-id="${escapeHtml(a.id)}"
-                        class="flex-1 sm:flex-none rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-bold px-3.5 py-2 text-center transition-colors"
-                      >
-                        Batal
-                      </button>
-                    `
-                }
-              </div>
-            </article>
+              <button
+                type="button"
+                data-view-agenda="${escapeHtml(a.id)}"
+                title="Lihat Detail"
+                aria-label="Lihat Detail ${escapeHtml(a.id)}"
+                class="h-9 w-9 rounded-xl border border-plum-200 bg-plum-50/70 hover:bg-plum-950 hover:text-gold text-plum-950 flex items-center justify-center shrink-0 transition-colors"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
           `;
         })
         .join("");
@@ -803,6 +742,113 @@
       renderActiveCode(code, record);
     }
 
+    const agendaDetailModal = document.getElementById("agenda-detail-modal");
+
+    function openAgendaDetailModal(apptId) {
+      const code = currentActiveCode;
+      const a = getAppointmentsForCode(code).find((item) => String(item.id) === String(apptId));
+      if (!a) return;
+
+      const st = normalizeApptStatus(a);
+      const isCancelled = st === "cancelled";
+      const cal = formatCalendarDate(a.date);
+      const locRaw = a.locationSummary || a.location || "-";
+      const info = extractMeetingInfo(locRaw);
+      const meetUrl = a.meetLink || a.meetingUrl || info.url;
+
+      const statusEl = document.getElementById("agenda-modal-status");
+      statusEl.outerHTML = `<span id="agenda-modal-status">${getStatusBadge(st).replace(/^<span[^>]*>|<\/span>$/g, "")}</span>`;
+      const refreshedStatus = document.getElementById("agenda-modal-status");
+      refreshedStatus.className =
+        st === "cancelled"
+          ? "inline-block rounded-full bg-rose-600 text-white px-2.5 py-0.5 text-[10px] font-extrabold"
+          : st === "reschedule"
+            ? "inline-block rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-[10px] font-extrabold"
+            : st === "approved"
+              ? "inline-block rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold"
+              : "inline-block rounded-full bg-plum-100 text-plum-900 px-2.5 py-0.5 text-[10px] font-extrabold";
+
+      const titleLabel = a.customActivity ? `${a.category}: ${a.customActivity}` : a.category;
+      document.getElementById("agenda-modal-title").textContent = `${titleLabel || "Janji Temu"} — ${a.clientName || "-"}`;
+      document.getElementById("agenda-modal-id").textContent = `ID: ${a.id}`;
+
+      const linkRowHtml = meetUrl
+        ? `
+          <dt class="col-span-4 font-bold text-plum-950">Link Meeting</dt>
+          <dd class="col-span-8">
+            ${
+              isCancelled
+                ? `<span class="text-gray-400 cursor-not-allowed select-none break-all" aria-disabled="true">${escapeHtml(meetUrl)}</span>`
+                : `<a href="${escapeHtml(meetUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-plum-800 underline hover:text-plum-950 break-all">Buka Meeting ↗</a>`
+            }
+            ${info.pin ? `<span class="text-gray-500 ml-1.5">(PIN: ${escapeHtml(info.pin)})</span>` : ""}
+          </dd>
+        `
+        : "";
+
+      document.getElementById("agenda-modal-body").innerHTML = `
+        <dt class="col-span-4 font-bold text-plum-950">Tanggal</dt>
+        <dd class="col-span-8">${escapeHtml(cal.full)}</dd>
+        <dt class="col-span-4 font-bold text-plum-950">Jam</dt>
+        <dd class="col-span-8 font-mono tabular-nums">${escapeHtml(a.timeSlot || "-")}</dd>
+        <dt class="col-span-4 font-bold text-plum-950">Mode</dt>
+        <dd class="col-span-8">${escapeHtml(a.mode || "-")}</dd>
+        <dt class="col-span-4 font-bold text-plum-950">Lokasi / Venue</dt>
+        <dd class="col-span-8 break-words">${escapeHtml(info.cleanPlace)}</dd>
+        ${linkRowHtml}
+        ${
+          isCancelled && a.cancelReason
+            ? `<dt class="col-span-4 font-bold text-rose-800">Alasan Batal</dt><dd class="col-span-8 text-rose-700">${escapeHtml(a.cancelReason)}</dd>`
+            : ""
+        }
+      `;
+
+      const actionsEl = document.getElementById("agenda-modal-actions");
+      if (isCancelled) {
+        actionsEl.innerHTML = `<span class="rounded-xl border border-rose-300 bg-rose-100 px-3.5 py-2 text-xs font-extrabold text-rose-800 cursor-not-allowed select-none" aria-disabled="true">Batal (View Only)</span>`;
+      } else {
+        actionsEl.innerHTML = `
+          <a
+            href="../appointment/index.html?reschedule=${encodeURIComponent(a.id)}#kode=${encodeURIComponent(code)}"
+            class="rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold px-4 py-2 transition-colors"
+          >
+            Reschedule
+          </a>
+          <button
+            type="button"
+            data-cancel-appt-id="${escapeHtml(a.id)}"
+            class="rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-bold px-4 py-2 transition-colors"
+          >
+            Batal
+          </button>
+        `;
+      }
+
+      agendaDetailModal.classList.remove("hidden");
+    }
+
+    function closeAgendaDetailModal() {
+      agendaDetailModal.classList.add("hidden");
+    }
+
+    document.getElementById("close-agenda-detail-modal").addEventListener("click", closeAgendaDetailModal);
+    agendaDetailModal.addEventListener("click", (e) => {
+      if (e.target === agendaDetailModal) closeAgendaDetailModal();
+    });
+
+    const agendaBoxEl = document.getElementById("appt-preview-box");
+    agendaBoxEl.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-view-agenda]");
+      if (target) openAgendaDetailModal(target.dataset.viewAgenda);
+    });
+    agendaBoxEl.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const target = e.target.closest("[data-view-agenda]");
+      if (!target) return;
+      e.preventDefault();
+      openAgendaDetailModal(target.dataset.viewAgenda);
+    });
+
     // Modal Pembatalan Agenda
     const cancelModal = document.getElementById("cancel-appt-modal");
     const cancelReasonInput = document.getElementById("cancel-reason-input");
@@ -848,6 +894,7 @@
         writeAllAppointments(all);
       }
       closeCancelModal();
+      closeAgendaDetailModal();
       if (currentActiveCode) renderAgendaSection(currentActiveCode);
     });
 

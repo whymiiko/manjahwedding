@@ -1450,7 +1450,12 @@
           const statusLabel = isRejected ? "Ditolak" : isApproved ? "Disetujui" : "Menunggu";
 
           return `
-            <div class="rounded-2xl border border-plum-100 bg-white px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <div
+              role="button"
+              tabindex="0"
+              data-view-appt="${escapeHtml(item.id)}"
+              class="rounded-2xl border border-plum-100 bg-white hover:border-plum-800 hover:bg-plum-50/40 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors"
+            >
               <div class="min-w-0 flex-1 grid grid-cols-2 sm:grid-cols-4 items-center gap-x-2 gap-y-1">
                 <span class="font-mono font-extrabold text-plum-950 truncate">${escapeHtml(item.id || "-")}</span>
                 <span class="text-gray-700 font-mono text-[11px]">${escapeHtml(item.date || "-")}</span>
@@ -1555,6 +1560,14 @@
     document.getElementById("my-appointments-list").addEventListener("click", (e) => {
       const viewBtn = e.target.closest("[data-view-appt]");
       if (viewBtn) openAdminAppointmentModal(viewBtn.dataset.viewAppt);
+    });
+
+    document.getElementById("my-appointments-list").addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const viewBtn = e.target.closest("[data-view-appt]");
+      if (!viewBtn) return;
+      e.preventDefault();
+      openAdminAppointmentModal(viewBtn.dataset.viewAppt);
     });
 
     document.getElementById("admin-modal-actions")?.addEventListener("click", (e) => {
