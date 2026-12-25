@@ -50,7 +50,7 @@
       height: 100%;
       object-fit: cover;
       object-position: center;
-      filter: saturate(1.08) contrast(1.04) brightness(0.76);
+      filter: saturate(1.08) contrast(1.04) brightness(0.84);
       transform: scale(1.02);
     }
 
@@ -144,7 +144,7 @@
 >
   <div id="manjah-header-mount" class="relative z-40"></div>
 
-  <header data-hero-video-nav class="relative min-h-[82vh] sm:min-h-[88vh] flex items-center overflow-hidden bg-plum-950 text-white">
+  <header data-hero-video-nav class="relative min-h-[82vh] sm:min-h-[88vh] flex flex-col justify-end overflow-hidden bg-plum-950 text-white pt-28 pb-8 sm:pb-10">
     <video
       id="hero-crew-video"
       class="crew-hero-video"
@@ -159,58 +159,48 @@
       <source src="../videos/teaser-3.mp4" type="video/mp4" />
     </video>
 
-    <div class="absolute inset-0 bg-gradient-to-r from-plum-950/82 via-plum-950/48 to-plum-900/20"></div>
-    <div class="absolute inset-0 bg-gradient-to-t from-plum-950/88 via-transparent to-plum-950/35"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-plum-950/82 via-plum-950/25 to-plum-950/45"></div>
 
-    <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-24 pb-16">
-      <div class="grid lg:grid-cols-12 gap-8 items-end">
-        <div class="lg:col-span-8 space-y-5">
-          <div class="inline-flex items-center gap-2 rounded-full bg-white/12 border border-gold/45 px-4 py-1.5 text-xs font-bold text-gold backdrop-blur-sm">
+    <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-6 items-end">
+        <div class="lg:col-span-8 space-y-2.5">
+          <div class="inline-flex items-center gap-2 rounded-full bg-plum-950/60 border border-gold/45 px-3 py-1 text-[11px] font-bold text-gold backdrop-blur-sm">
             <span>MANJAH Squad</span>
             <span class="opacity-65">•</span>
             <span>Galeri Crew &amp; Rekrutmen</span>
           </div>
 
-          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight drop-shadow">
+          <h1 class="font-serif text-2xl sm:text-4xl lg:text-[2.65rem] font-bold leading-tight tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
             Wajah-Wajah MANJAH di Balik <span class="manjah-gold-shimmer">Hari Bahagia</span> Anda.
           </h1>
 
-          <p class="text-base sm:text-lg text-plum-100/95 max-w-2xl leading-relaxed drop-shadow-sm">
-            Di balik setiap senyum pengantin dan transisi acara yang mulus, ada crew MANJAH yang sigap membaca situasi, menenangkan keluarga, dan menjaga rundown tetap presisi dari akad hingga resepsi.
+          <p class="text-xs sm:text-sm text-plum-100/95 max-w-xl leading-relaxed drop-shadow-sm">
+            Di balik setiap senyum pengantin dan transisi acara yang mulus, ada crew MANJAH yang sigap membaca situasi, menenangkan keluarga, dan menjaga rundown tetap presisi.
           </p>
 
-          <div class="flex flex-wrap items-center gap-3.5 pt-2">
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
             <button
               id="btn-watch-crew-video"
               type="button"
-              class="inline-flex items-center gap-2.5 rounded-2xl bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-sm sm:text-base px-6 py-3.5 shadow-plum transition-all"
+              class="inline-flex items-center gap-2 rounded-full bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-xs sm:text-sm px-4 py-2 shadow-plum transition-all"
             >
               <span>▶</span>
               <span>Tonton Video Crew MANJAH</span>
             </button>
             <a
               href="#tim-bulan-ini"
-              class="inline-flex items-center gap-2 rounded-2xl bg-white/14 hover:bg-white/24 border border-white/25 text-white font-bold text-sm sm:text-base px-5 py-3.5 backdrop-blur-sm transition-colors"
+              class="inline-flex items-center gap-1.5 rounded-full bg-plum-950/60 hover:bg-plum-950/80 border border-white/30 text-white font-bold text-xs sm:text-sm px-4 py-2 backdrop-blur-sm transition-colors"
             >
               <span>Lihat Crew Bulan Ini ↓</span>
             </a>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
-            <span class="text-plum-100/80 font-semibold">Reel Latar:</span>
-            <button type="button" data-video-src="../videos/teaser-1.mp4" class="hero-reel-btn rounded-full bg-gold text-plum-950 font-extrabold px-3 py-1">Teaser 1</button>
-            <button type="button" data-video-src="../videos/teaser-3.mp4" class="hero-reel-btn rounded-full bg-white/15 hover:bg-white/25 text-white font-bold px-3 py-1">Teaser 2</button>
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
+            <span class="text-plum-100/85 font-semibold">Reel Latar:</span>
+            <button type="button" data-video-src="../videos/teaser-1.mp4" class="hero-reel-btn rounded-full bg-gold text-plum-950 font-extrabold px-2.5 py-0.5">Teaser 1</button>
+            <button type="button" data-video-src="../videos/teaser-3.mp4" class="hero-reel-btn rounded-full bg-plum-950/55 hover:bg-plum-950/80 border border-white/20 text-white font-bold px-2.5 py-0.5">Teaser 2</button>
           </div>
         </div>
-
-        <!-- <div class="lg:col-span-4">
-          <div class="rounded-3xl bg-plum-950/55 border border-white/20 backdrop-blur-md p-5 space-y-2.5">
-            <p class="text-[11px] font-extrabold uppercase tracking-widest text-gold">Jaminan di Lapangan</p>
-            <p class="text-sm font-semibold text-white">
-              Koordinasi cepat, etika hangat, dan briefing vendor terstruktur agar Anda cukup menikmati momen.
-            </p>
-          </div>
-        </div> -->
       </div>
     </div>
   </header>
@@ -227,7 +217,6 @@
             Crew MANJAH Bulan Ini
           </h2>
 
-          <!-- Info Transparansi Freelancer Profesional (Responsif Mobile & Desktop) -->
           <div class="relative inline-flex items-center group shrink-0" data-tooltip-wrap>
             <button
               type="button"
@@ -388,8 +377,6 @@
   <div id="manjah-bottom-nav-mount"></div>
 
   <script src="../assets/manjah-nav.js"></script>
-
-  <!-- Motion -->
   <link rel="stylesheet" href="../assets/manjah-motion.css" />
   <script src="../assets/manjah-motion.js" defer></script>
 
@@ -545,8 +532,8 @@
         heroVideo.play().catch(() => {});
         document.querySelectorAll(".hero-reel-btn").forEach((b) => {
           b.className = b === btn
-            ? "hero-reel-btn rounded-full bg-gold text-plum-950 font-extrabold px-3 py-1"
-            : "hero-reel-btn rounded-full bg-white/15 hover:bg-white/25 text-white font-bold px-3 py-1";
+            ? "hero-reel-btn rounded-full bg-gold text-plum-950 font-extrabold px-2.5 py-0.5"
+            : "hero-reel-btn rounded-full bg-plum-950/55 hover:bg-plum-950/80 border border-white/20 text-white font-bold px-2.5 py-0.5";
         });
       });
     });
