@@ -499,6 +499,24 @@
     </div>
   </div>
 
+  <!-- Modal Detail & Approval Pengajuan Admin -->
+  <div id="admin-appt-modal" class="fixed inset-0 z-[97] hidden bg-plum-950/75 backdrop-blur-sm p-3 sm:p-5 flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-plum-100 pb-3">
+        <div>
+          <span id="admin-modal-status" class="inline-block rounded-full px-2.5 py-0.5 text-[10px] font-extrabold">Status</span>
+          <h3 id="admin-modal-title" class="font-serif text-xl font-bold text-plum-950 mt-1.5">-</h3>
+          <p id="admin-modal-id" class="text-xs font-mono text-gray-500 mt-0.5">-</p>
+        </div>
+        <button id="close-admin-appt-modal" type="button" aria-label="Tutup modal" class="h-9 w-9 rounded-full bg-plum-50 hover:bg-plum-100 text-plum-950 font-bold shrink-0">✕</button>
+      </div>
+
+      <dl id="admin-modal-body" class="grid grid-cols-12 gap-y-2 gap-x-2 text-xs text-gray-700"></dl>
+
+      <div id="admin-modal-actions" class="flex flex-wrap gap-2 pt-2 border-t border-plum-100"></div>
+    </div>
+  </div>
+
   <!-- Modal Pilih PIC WhatsApp (Mobile-Friendly Success View) -->
   <div id="wa-picker-modal" class="fixed inset-0 z-[96] hidden bg-plum-950/75 backdrop-blur-sm p-3 sm:p-5 flex items-end sm:items-center justify-center">
     <div class="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
@@ -1422,119 +1440,138 @@
           const st = String(item.status || "pending").toLowerCase();
           const isApproved = st === "approved";
           const isRejected = st === "rejected" || st === "cancelled";
-          const isPending = !isApproved && !isRejected;
-
-          const cardCls = isRejected
-            ? "border-2 border-rose-300 bg-rose-50/70 opacity-85 select-none"
-            : isPending
-              ? "border-2 border-plum-700/40 bg-plum-50/60"
-              : isApproved
-                ? "border-emerald-200 bg-emerald-50/35"
-                : "border-gray-200 bg-gray-50/70";
 
           const badgeCls = isRejected
             ? "bg-rose-600 text-white"
-            : isPending
-              ? "bg-plum-950 text-gold border border-gold/50"
-              : isApproved
-                ? "bg-emerald-100 text-emerald-800"
-                : "bg-gray-200 text-gray-800";
+            : isApproved
+              ? "bg-emerald-100 text-emerald-800"
+              : "bg-plum-950 text-gold border border-gold/50";
 
-          const statusLabel = isRejected ? "Ditolak" : isPending ? "Menunggu" : "Disetujui";
-          const titleLabel = item.customActivity ? `${item.category}: ${item.customActivity}` : item.category;
-
-          const rawLoc = item.locationSummary || item.location || "-";
-          const info = extractMeetingInfo(rawLoc);
-          const meetUrl = item.meetLink || item.meetingUrl || info.url;
-
-          const linkRowHtml = meetUrl
-            ? `
-              <dt class="col-span-4 font-bold text-plum-950">Link Meeting</dt>
-              <dd class="col-span-8">
-                ${
-                  isRejected
-                    ? `<span class="text-gray-500 break-all">${escapeHtml(meetUrl)}</span>`
-                    : `
-                      <a
-                        href="${escapeHtml(meetUrl)}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="font-bold text-plum-800 underline hover:text-plum-950 break-all"
-                      >
-                        Buka Meeting ↗
-                      </a>
-                    `
-                }
-                ${info.pin ? `<span class="text-gray-500 ml-1.5">(PIN: ${escapeHtml(info.pin)})</span>` : ""}
-              </dd>
-            `
-            : "";
-
-          const actionsHtml = isRejected
-            ? `<span class="rounded-lg border border-rose-300 bg-rose-100 text-rose-800 font-extrabold px-3 py-1.5 text-[11px] cursor-not-allowed">Ditolak (View Only)</span>`
-            : `
-              <button
-                type="button"
-                data-approve-appt="${escapeHtml(item.id)}"
-                ${isApproved ? "disabled" : ""}
-                class="rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-3 py-1.5 text-[11px]"
-              >
-                Disetujui
-              </button>
-              <a
-                href="index.html?reschedule=${encodeURIComponent(item.id)}#kode=${encodeURIComponent(activeBookingCode)}"
-                class="rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold px-3 py-1.5 text-[11px]"
-              >
-                Reschedule
-              </a>
-              <button
-                type="button"
-                data-reject-appt="${escapeHtml(item.id)}"
-                class="rounded-lg border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 font-bold px-3 py-1.5 text-[11px]"
-              >
-                Tolak
-              </button>
-            `;
+          const statusLabel = isRejected ? "Ditolak" : isApproved ? "Disetujui" : "Menunggu";
 
           return `
-            <article class="rounded-2xl border ${cardCls} p-3.5 text-xs space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <div class="font-bold text-plum-950 leading-snug ${isRejected ? "line-through text-rose-900" : ""}">${escapeHtml(titleLabel)}</div>
-                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold shrink-0 ${badgeCls}">${statusLabel}</span>
+            <div class="rounded-2xl border border-plum-100 bg-white px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0 flex-1 grid grid-cols-2 sm:grid-cols-4 items-center gap-x-2 gap-y-1">
+                <span class="font-mono font-extrabold text-plum-950 truncate">${escapeHtml(item.id || "-")}</span>
+                <span class="text-gray-700 font-mono text-[11px]">${escapeHtml(item.date || "-")}</span>
+                <span class="text-gray-600 text-[11px]">${escapeHtml(item.mode || "-")}</span>
+                <span class="justify-self-start sm:justify-self-end rounded-full px-2 py-0.5 text-[10px] font-extrabold ${badgeCls}">${statusLabel}</span>
               </div>
 
-              <dl class="grid grid-cols-12 gap-y-1 gap-x-2 border-l-2 ${isRejected ? "border-rose-400" : isPending ? "border-plum-700" : "border-plum-200"} pl-2.5 text-[11px] text-gray-700">
-                <dt class="col-span-4 font-bold text-plum-950">Klien</dt>
-                <dd class="col-span-8">${escapeHtml(item.clientName || "-")}</dd>
-
-                <dt class="col-span-4 font-bold text-plum-950">Tanggal</dt>
-                <dd class="col-span-8">${escapeHtml(item.date || "-")}</dd>
-
-                <dt class="col-span-4 font-bold text-plum-950">Jam</dt>
-                <dd class="col-span-8 font-mono">${escapeHtml(item.timeSlot || "-")}</dd>
-
-                <dt class="col-span-4 font-bold text-plum-950">Mode</dt>
-                <dd class="col-span-8">${escapeHtml(item.mode || "-")}</dd>
-
-                <dt class="col-span-4 font-bold text-plum-950">Lokasi / Venue</dt>
-                <dd class="col-span-8 break-words">${escapeHtml(info.cleanPlace)}</dd>
-
-                ${linkRowHtml}
-
-                <dt class="col-span-4 font-bold text-plum-950">ID Agenda</dt>
-                <dd class="col-span-8 font-mono">${escapeHtml(item.id || "-")}</dd>
-              </dl>
-
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                ${actionsHtml}
-              </div>
-            </article>
+              <button
+                type="button"
+                data-view-appt="${escapeHtml(item.id)}"
+                title="Lihat Detail"
+                aria-label="Lihat Detail ${escapeHtml(item.id)}"
+                class="h-9 w-9 rounded-xl border border-plum-200 bg-plum-50/70 hover:bg-plum-950 hover:text-gold text-plum-950 flex items-center justify-center shrink-0 transition-colors"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
           `;
         })
         .join("");
 
       window.manjahMotionRefresh?.();
     }
+
+    function openAdminAppointmentModal(apptId) {
+      const item = getUserAppointments().find((a) => a.id === apptId);
+      if (!item) return;
+
+      const st = String(item.status || "pending").toLowerCase();
+      const isApproved = st === "approved";
+      const isRejected = st === "rejected" || st === "cancelled";
+
+      const badge = document.getElementById("admin-modal-status");
+      badge.textContent = isRejected ? "Ditolak" : isApproved ? "Disetujui" : "Menunggu";
+      badge.className = `inline-block rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+        isRejected
+          ? "bg-rose-600 text-white"
+          : isApproved
+            ? "bg-emerald-100 text-emerald-800"
+            : "bg-plum-950 text-gold border border-gold/50"
+      }`;
+
+      const titleLabel = item.customActivity ? `${item.category}: ${item.customActivity}` : item.category;
+      document.getElementById("admin-modal-title").textContent = titleLabel || "Janji Temu";
+      document.getElementById("admin-modal-id").textContent = `ID: ${item.id}`;
+
+      const rawLoc = item.locationSummary || item.location || "-";
+      const info = extractMeetingInfo(rawLoc);
+      const meetUrl = item.meetLink || item.meetingUrl || info.url;
+
+      document.getElementById("admin-modal-body").innerHTML = `
+        <dt class="col-span-4 font-bold text-plum-950">Klien</dt>
+        <dd class="col-span-8">${escapeHtml(item.clientName || "-")}</dd>
+        <dt class="col-span-4 font-bold text-plum-950">Tanggal</dt>
+        <dd class="col-span-8 font-mono">${escapeHtml(item.date || "-")}</dd>
+        <dt class="col-span-4 font-bold text-plum-950">Jam</dt>
+        <dd class="col-span-8 font-mono">${escapeHtml(item.timeSlot || "-")}</dd>
+        <dt class="col-span-4 font-bold text-plum-950">Mode</dt>
+        <dd class="col-span-8">${escapeHtml(item.mode || "-")}</dd>
+        <dt class="col-span-4 font-bold text-plum-950">Lokasi</dt>
+        <dd class="col-span-8 break-words">${escapeHtml(info.cleanPlace)}</dd>
+        ${meetUrl ? `<dt class="col-span-4 font-bold text-plum-950">Link</dt><dd class="col-span-8"><a href="${escapeHtml(meetUrl)}" target="_blank" rel="noopener noreferrer" class="text-plum-800 font-bold underline">Buka Meeting ↗</a></dd>` : ""}
+        <dt class="col-span-4 font-bold text-plum-950">Kontak</dt>
+        <dd class="col-span-8">${escapeHtml(item.phone || "-")} • ${escapeHtml(item.email || "-")}</dd>
+        ${item.notes ? `<dt class="col-span-4 font-bold text-plum-950">Catatan</dt><dd class="col-span-8">${escapeHtml(item.notes)}</dd>` : ""}
+      `;
+
+      const actionsEl = document.getElementById("admin-modal-actions");
+      if (isRejected) {
+        actionsEl.innerHTML = `<span class="rounded-xl border border-rose-300 bg-rose-100 text-rose-800 font-extrabold px-3.5 py-2 text-xs">Ditolak (View Only)</span>`;
+      } else {
+        actionsEl.innerHTML = `
+          <button type="button" data-approve-appt="${escapeHtml(item.id)}" ${isApproved ? "disabled" : ""} class="rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white font-bold px-4 py-2 text-xs">Disetujui</button>
+          <a href="index.html?reschedule=${encodeURIComponent(item.id)}#kode=${encodeURIComponent(activeBookingCode)}" class="rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold px-4 py-2 text-xs">Reschedule</a>
+          <button type="button" data-reject-appt="${escapeHtml(item.id)}" class="rounded-xl border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 font-bold px-4 py-2 text-xs">Tolak</button>
+        `;
+      }
+
+      document.getElementById("admin-appt-modal").classList.remove("hidden");
+    }
+
+    document.getElementById("close-admin-appt-modal")?.addEventListener("click", () => {
+      document.getElementById("admin-appt-modal").classList.add("hidden");
+    });
+
+    document.getElementById("my-appointments-list").addEventListener("click", (e) => {
+      const viewBtn = e.target.closest("[data-view-appt]");
+      if (viewBtn) openAdminAppointmentModal(viewBtn.dataset.viewAppt);
+    });
+
+    document.getElementById("admin-modal-actions")?.addEventListener("click", (e) => {
+      const approveBtn = e.target.closest("[data-approve-appt]");
+      if (approveBtn) {
+        const id = approveBtn.dataset.approveAppt;
+        const list = getUserAppointments().map((item) =>
+          item.id === id ? { ...item, status: "approved", approvedAt: new Date().toISOString() } : item
+        );
+        saveUserAppointments(list);
+        renderMyAppointments();
+        renderCalendar();
+        openAdminAppointmentModal(id);
+        showToast("Admin MANJAH: Janji temu disetujui & tampil di kalender.");
+        return;
+      }
+
+      const rejectBtn = e.target.closest("[data-reject-appt]");
+      if (rejectBtn) {
+        const id = rejectBtn.dataset.rejectAppt;
+        const list = getUserAppointments().map((item) =>
+          item.id === id ? { ...item, status: "rejected", rejectedAt: new Date().toISOString() } : item
+        );
+        saveUserAppointments(list);
+        renderMyAppointments();
+        renderCalendar();
+        openAdminAppointmentModal(id);
+        showToast("Admin MANJAH: Pengajuan janji temu ditolak.");
+      }
+    });
 
     function redirectToCekKode() {
       const code = (document.getElementById("booking-code-input")?.value || "").trim().toUpperCase();
@@ -1726,33 +1763,6 @@
         showToast(`ID ${idText} disalin.`);
       } catch (_) {
         showToast("Tap & tahan ID untuk menyalin.");
-      }
-    });
-
-    document.getElementById("my-appointments-list").addEventListener("click", (e) => {
-      const approveBtn = e.target.closest("[data-approve-appt]");
-      if (approveBtn) {
-        const id = approveBtn.dataset.approveAppt;
-        const list = getUserAppointments().map((item) =>
-          item.id === id ? { ...item, status: "approved", approvedAt: new Date().toISOString() } : item
-        );
-        saveUserAppointments(list);
-        renderMyAppointments();
-        renderCalendar();
-        showToast("Admin MANJAH: Janji temu disetujui & tampil di kalender.");
-        return;
-      }
-
-      const rejectBtn = e.target.closest("[data-reject-appt]");
-      if (rejectBtn) {
-        const id = rejectBtn.dataset.rejectAppt;
-        const list = getUserAppointments().map((item) =>
-          item.id === id ? { ...item, status: "rejected", rejectedAt: new Date().toISOString() } : item
-        );
-        saveUserAppointments(list);
-        renderMyAppointments();
-        renderCalendar();
-        showToast("Admin MANJAH: Pengajuan janji temu ditolak.");
       }
     });
 
