@@ -545,6 +545,10 @@
   <!-- Shared Nav Script -->
   <script src="../assets/manjah-nav.js"></script>
 
+  <!-- Motion -->
+  <link rel="stylesheet" href="../assets/manjah-motion.css" />
+  <script src="../assets/manjah-motion.js" defer></script>
+
   <!-- Auto-fix path logo & link nav di subfolder appointment -->
   <script>
     (function fixAppointmentNavPaths() {
@@ -897,6 +901,7 @@
 
       grid.innerHTML = html;
       renderSelectedDatePanel();
+      window.manjahMotionRefresh?.();
     }
 
     function renderSelectedDatePanel() {
@@ -1393,6 +1398,8 @@
           `;
         })
         .join("");
+
+        window.manjahMotionRefresh?.();
     }
 
     // Redirect otomatis ke cek-kode dengan membawa kode yang diinput
