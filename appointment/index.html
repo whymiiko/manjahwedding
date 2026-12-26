@@ -1459,17 +1459,19 @@
       const rejectBtn = e.target.closest("[data-reject-appt]");
       if (rejectBtn) {
         const id = rejectBtn.dataset.rejectAppt;
-        const list = getUserAppointments().map((item) =>
-          item.id === id ? { ...item, status: "rejected", rejectedAt: new Date().toISOString() } : item
-        );
-        saveUserAppointments(list);
-        renderMyAppointments();
-        renderCalendar();
-        openAdminAppointmentModal(id);
-        showToast("Admin MANJAH: Pengajuan janji temu ditolak.");
+        window.openManjahStatusConfirmModal({
+          action: "reject",
+          apptId: id,
+          onConfirm: () => {
+            saveUserAppointments(list);
+            renderMyAppointments();
+            renderCalendar();
+            openAdminAppointmentModal(id);
+            showToast("Admin MANJAH: Pengajuan janji temu ditolak.");
+          },
+        });
       }
-    });
-
+ 
     function redirectToCekKode() {
       const code = (document.getElementById("booking-code-input")?.value || "").trim().toUpperCase();
       if (!code) {

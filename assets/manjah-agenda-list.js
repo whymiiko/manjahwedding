@@ -101,6 +101,166 @@
     return { url, pin, cleanPlace: cleanPlace || raw.trim() };
   }
 
+  function ensureStatusConfirmModal() {
+    let modal = document.getElementById("manjah-status-confirm-modal");
+    if (modal) return modal;
+
+    modal = document.createElement("div");
+    modal.id = "manjah-status-confirm-modal";
+    modal.className =
+      "fixed inset-0 z-[130] hidden bg-plum-950/75 backdrop-blur-sm p-4 flex items-center justify-center";
+    modal.innerHTML = `
+      <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p id="manjah-confirm-kicker" class="text-[11px] font-extrabold uppercase tracking-widest text-rose-700">
+              Konfirmasi
+            </p>
+            <h3 id="manjah-confirm-title" class="font-serif text-xl font-bold text-plum-950">
+              Konfirmasi Status?
+            </h3>
+            <p id="manjah-confirm-id" class="font-mono text-xs text-gray-500 mt-0.5">-</p>
+          </div>
+          <button
+            type="button"
+            data-confirm-close
+            aria-label="Tutup modal"
+            class="h-8 w-8 rounded-full bg-plum-50 hover:bg-plum-100 text-plum-950 font-bold"
+          >
+            ✕
+          </button>
+        </div>
+
+        <p id="manjah-confirm-desc" class="text-xs text-gray-600 leading-relaxed"></p>
+
+        <div>
+          <label for="manjah-confirm-reason" id="manjah-confirm-label" class="block text-xs font-bold text-plum-950 mb-1">
+            Alasan (Opsional)
+          </label>
+          <input
+            id="manjah-confirm-reason"
+            type="text"
+            placeholder="Contoh: Penyesuaian jadwal keluarga / pindah tanggal"
+            class="w-full rounded-xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            data-confirm-close
+            class="min-h-[42px] rounded-xl border border-plum-200 px-4 py-2 text-xs font-bold text-plum-950 hover:bg-plum-50"
+          >
+            Kembali
+          </button>
+          <button
+            type="button"
+            id="manjah-confirm-submit"
+            class="min-h-[42px] rounded-xl bg-rose-700 hover:bg-rose-800 px-4 py-2 text-xs font-extrabold text-white"
+          >
+            Konfirmasi
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal || e.target.closest("[data-confirm-close]")) {
+        modal.classList.add("hidden");
+      }
+    });
+    return modal;
+  }
+
+  window.openManjahStatusConfirmModal = function openManjahStatusConfirmModal({
+    action = "reject",
+    apptId,
+    onConfirm,
+  }) {
+    if (!apptId) return;
+    const modal = ensureStatusConfirmModal();
+    const isCancel = action === "cancel";
+
+    modal.querySelector("#manjah-confirm-kicker").textContent = isCancel
+      ? "Konfirmasi Pembatalan"
+      : "Konfirmasi Penolakan";
+    modal.querySelector("#manjah-confirm-title").textContent = isCancel
+      ? "Batalkan Janji Temu?"
+      : "Tolak Janji Temu?";
+    modal.querySelector("#manjah-confirm-id").textContent = `Kode Agenda: ${apptId}`;
+    modal.querySelector("#manjah-confirm-desc").innerHTML = isCancel
+      ? 'Agenda akan ditandai <strong>Batal</strong> dan alasan akan tersimpan sebagai riwayat.'
+      : 'Pengajuan akan ditandai <strong>Ditolak</strong> dan alasan akan tersimpan sebagai riwayat.';
+    modal.querySelector("#manjah-confirm-label").textContent = isCancel
+      ? "Alasan Pembatalan (Opsional)"
+      : "Alasan Penolakan (Opsional)";
+
+    const input = modal.querySelector("#manjah-confirm-reason");
+    input.value = "";
+
+    const submitBtn = modal.querySelector("#manjah-confirm-submit");
+    submitBtn.textContent = isCancel ? "Ya, Batalkan Agenda" : "Ya, Tolak Agenda";
+
+    const freshSubmit = submitBtn.cloneNode(true);
+    submitBtn.replaceWith(freshSubmit);
+
+    freshSubmit.addEventListener("click", () => {
+      const reason = input.value.trim();
+      const nextStatus = isCancel ? "cancelled" : "rejected";
+      const stampKey = isCancel ? "cancelledAt" : "rejectedAt";
+      const reasonKey = isCancel ? "cancelReason" : "rejectReason";
+      const nowIso = new Date().toISOString();
+
+      const updated = readAllAppointments().map((item) =>
+        String(item.id) === String(apptId)
+          ? { ...item, status: nextStatus, [reasonKey]: reason, [stampKey]: nowIso }
+          : item
+      );
+      writeAllAppointments(updated);
+
+      modal.classList.add("hidden");
+      if (typeof onConfirm === "function") {
+        onConfirm({ id: apptId, status: nextStatus, reason });
+      }
+      document.dispatchEvent(
+        new CustomEvent("manjah:agenda-status-changed", {
+          detail: { id: apptId, status: nextStatus, reason },
+        })
+      );
+    });
+
+    modal.classList.remove("hidden");
+    input.focus();
+  };
+
+  // Delegasi global untuk tombol Batal (client) & Tolak (admin)
+  if (!window.__manjahStatusDelegationBound) {
+    window.__manjahStatusDelegationBound = true;
+    document.addEventListener("click", (e) => {
+      const cancelBtn = e.target.closest("[data-cancel-appt-id]");
+      if (cancelBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.openManjahStatusConfirmModal({
+          action: "cancel",
+          apptId: cancelBtn.dataset.cancelApptId,
+        });
+        return;
+      }
+
+      const rejectBtn = e.target.closest("[data-reject-appt]");
+      if (rejectBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.openManjahStatusConfirmModal({
+          action: "reject",
+          apptId: rejectBtn.dataset.rejectAppt,
+        });
+      }
+    });
+  }
+
   function getOrCreateState(el) {
     if (!stateMap.has(el)) {
       stateMap.set(el, {
@@ -308,15 +468,6 @@
     `;
   }
 
-  /**
-   * Render list agenda ke container target (sesuai cek-kode & appointment).
-   * @param {Object} opts
-   * @param {string|HTMLElement} opts.container - selector atau elemen DOM list
-   * @param {string} [opts.bookingCode=""] - filter kode booking
-   * @param {"client"|"admin"} [opts.mode="client"] - "client" (cek-kode) atau "admin" (appointment)
-   * @param {boolean} [opts.showStats=false] - update/tampilkan ringkasan Disetujui / Reschedule / Batal
-   * @param {Function} [opts.onView] - callback saat baris / ikon mata diklik: (item, status) => {}
-   */
   window.renderManjahAgendaList = function renderManjahAgendaList(opts = {}) {
     const el =
       typeof opts.container === "string"
@@ -373,23 +524,15 @@
         if (!idMatch && !codeMatch) return false;
       }
 
-      if (state.startDate && String(item.date || "") < state.startDate) {
-        return false;
-      }
-      if (state.endDate && String(item.date || "") > state.endDate) {
-        return false;
-      }
+      if (state.startDate && String(item.date || "") < state.startDate) return false;
+      if (state.endDate && String(item.date || "") > state.endDate) return false;
 
       if (state.modeFilter !== "all") {
-        if (String(item.mode || "").toLowerCase() !== state.modeFilter.toLowerCase()) {
-          return false;
-        }
+        if (String(item.mode || "").toLowerCase() !== state.modeFilter.toLowerCase()) return false;
       }
 
       if (state.statusFilter !== "all") {
-        if (normalizeStatus(item, mode) !== state.statusFilter) {
-          return false;
-        }
+        if (normalizeStatus(item, mode) !== state.statusFilter) return false;
       }
 
       return true;
@@ -460,7 +603,6 @@
       ${buildPaginationHtml(state.currentPage, totalPages, startIdx, endIdx, totalFiltered)}
     `;
 
-    // Bind Filter & Search
     const searchInput = el.querySelector('[data-manjah-filter="search"]');
     if (searchInput) {
       searchInput.addEventListener("input", (e) => {
@@ -472,9 +614,7 @@
         const refreshed = el.querySelector('[data-manjah-filter="search"]');
         if (refreshed) {
           refreshed.focus();
-          try {
-            refreshed.setSelectionRange(pos, pos);
-          } catch (_) {}
+          try { refreshed.setSelectionRange(pos, pos); } catch (_) {}
         }
       });
     }
@@ -484,11 +624,8 @@
       if (key === "search") return;
       node.addEventListener("change", (e) => {
         const val = e.target.value;
-        if (key === "pageSize") {
-          state.pageSize = val === "all" ? "all" : Number(val) || 5;
-        } else {
-          state[key] = val;
-        }
+        if (key === "pageSize") state.pageSize = val === "all" ? "all" : Number(val) || 5;
+        else state[key] = val;
         state.currentPage = 1;
         renderManjahAgendaList(opts);
       });
@@ -507,7 +644,6 @@
       });
     }
 
-    // Bind Pagination
     el.querySelectorAll("[data-manjah-page]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const targetPage = Number(btn.dataset.manjahPage);
@@ -517,7 +653,6 @@
       });
     });
 
-    // Bind Detail View
     const handleTrigger = (id) => {
       const found = ordered.find((x) => String(x.id) === String(id));
       if (!found) return;
@@ -543,9 +678,6 @@
     window.manjahMotionRefresh?.();
   };
 
-  /**
-   * Isi modal detail agenda (dipakai oleh #agenda-detail-modal di cek-kode & #admin-appt-modal di appointment).
-   */
   window.fillManjahAgendaModal = function fillManjahAgendaModal(opts = {}) {
     const item = opts.item;
     if (!item) return;
@@ -589,6 +721,8 @@
       `
       : "";
 
+    const reasonText = item.rejectReason || item.cancelReason || "";
+
     if (bodyEl) {
       bodyEl.innerHTML = `
         <dt class="col-span-4 font-bold text-[#2D051F]">Klien</dt>
@@ -609,8 +743,9 @@
         <dt class="col-span-4 font-bold text-[#2D051F]">Catatan</dt>
         <dd class="col-span-8 break-words">${escapeHtml(item.notes || "")}</dd>
         ${
-          mode === "client" && isRejectedOrCancelled && item.cancelReason
-            ? `<dt class="col-span-4 font-bold text-rose-800">Alasan Batal</dt><dd class="col-span-8 text-rose-700">${escapeHtml(item.cancelReason)}</dd>`
+          isRejectedOrCancelled && reasonText
+            ? `<dt class="col-span-4 font-bold text-rose-800">${st === "rejected" ? "Alasan Tolak" : "Alasan Batal"}</dt>
+               <dd class="col-span-8 text-rose-700">${escapeHtml(reasonText)}</dd>`
             : ""
         }
       `;
@@ -658,5 +793,6 @@
     getByCode: getAppointments,
     normalizeStatus,
     extractMeetingInfo,
+    openConfirmModal: window.openManjahStatusConfirmModal,
   };
 })();
