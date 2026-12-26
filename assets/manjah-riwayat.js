@@ -379,17 +379,26 @@
       window.openManjahConsultationTab();
       return;
     }
+    if (typeof window.setActiveTab === "function") {
+      window.setActiveTab("form");
+      const panel = document.getElementById("tab-panel-form");
+      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
     const tabBtn = document.querySelector(
-      '[data-tab="formulir-konsultasi"], [data-main-tab="formulir-konsultasi"], #tab-btn-formulir-konsultasi'
+      '#tab-btn-form, [role="tab"][data-tab="form"], [data-tab="formulir-konsultasi"], [data-main-tab="formulir-konsultasi"], #tab-btn-formulir-konsultasi'
     );
     if (tabBtn) {
       tabBtn.click();
       return;
     }
-    const formSection = document.querySelector("#tab-formulir-konsultasi, #formulir-konsultasi");
-    if (formSection) {
-      document.querySelectorAll('[id^="tab-"]').forEach((el) => el.classList.add("hidden"));
-      formSection.classList.remove("hidden");
+
+    const formPanel = document.querySelector("#tab-panel-form, #tab-formulir-konsultasi, #formulir-konsultasi");
+    if (formPanel) {
+      document.querySelectorAll('[role="tabpanel"], [id^="tab-panel-"], [id^="tab-"]').forEach((el) => el.classList.add("hidden"));
+      formPanel.classList.remove("hidden");
+      formPanel.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 
@@ -906,14 +915,12 @@
     const totalVendor = vendors.reduce((sum, v) => sum + Math.max(0, Number(v.amount || 0)), 0);
 
     container.innerHTML = `
-      <!-- Simple & Clean Journey Tracker Header -->
       <section class="sticky top-20 z-20 rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-4 sm:p-6 shadow-plum space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="space-y-2">
             <p class="text-[10px] font-extrabold uppercase tracking-widest text-gold">Anti-Drama Journey Tracker</p>
             <h2 class="font-serif text-xl sm:text-3xl font-bold">💍 ${escapeHtml(coupleLabel)}</h2>
 
-            <!-- Card/Blok Terpisah: Paket Layanan & Tanggal Hari-H -->
             <div class="flex flex-wrap items-center gap-2 pt-0.5">
               <div class="inline-flex items-center gap-2 rounded-xl bg-white/15 border border-gold/40 px-3 py-1.5 backdrop-blur-sm">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-gold">Paket Layanan</span>
@@ -963,7 +970,6 @@
         </div>
       </section>
 
-      <!-- Filter Tabs -->
       <div class="flex flex-wrap items-center gap-2 mt-4">
         ${[
           { key: "all", label: "Semua Aktivitas" },
@@ -976,7 +982,6 @@
         `).join("")}
       </div>
 
-      <!-- Modular Phase Timeline (Fase 1 -> Fase 6) -->
       <section class="rounded-3xl bg-white border border-plum-100 shadow-card p-5 sm:p-6 space-y-4 mt-3">
         ${basePhases.map((phase, idx) => {
           const filteredItems = phase.items.filter((it) => {
@@ -1027,7 +1032,6 @@
           `;
         }).join("")}
 
-        <!-- Transparansi Vendor -->
         <div class="space-y-2.5 pt-3 border-t border-plum-100">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
