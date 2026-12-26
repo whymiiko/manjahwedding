@@ -1,5 +1,6 @@
 (function initManjahAgendaList() {
   const STORE_USER_APPTS_KEY = "manjah_user_appointments_v1";
+  const stateMap = new WeakMap();
 
   function escapeHtml(str = "") {
     return String(str)
@@ -100,6 +101,213 @@
     return { url, pin, cleanPlace: cleanPlace || raw.trim() };
   }
 
+  function getOrCreateState(el) {
+    if (!stateMap.has(el)) {
+      stateMap.set(el, {
+        search: "",
+        startDate: "",
+        endDate: "",
+        modeFilter: "all",
+        statusFilter: "all",
+        pageSize: 5,
+        currentPage: 1,
+      });
+    }
+    return stateMap.get(el);
+  }
+
+  function getPageNumbers(current, total) {
+    if (total <= 5) {
+      return Array.from({ length: total }, (_, i) => i + 1);
+    }
+    const pages = [1];
+    if (current > 3) pages.push("...");
+    const start = Math.max(2, current - 1);
+    const end = Math.min(total - 1, current + 1);
+    for (let i = start; i <= end; i++) pages.push(i);
+    if (current < total - 2) pages.push("...");
+    pages.push(total);
+    return pages;
+  }
+
+  function buildControlsHtml(state, mode, totalAll, totalFiltered) {
+    const statusOptions =
+      mode === "admin"
+        ? [
+            { value: "all", label: "Semua Status" },
+            { value: "pending", label: "Menunggu" },
+            { value: "approved", label: "Disetujui" },
+            { value: "reschedule", label: "Reschedule" },
+            { value: "rejected", label: "Ditolak" },
+          ]
+        : [
+            { value: "all", label: "Semua Status" },
+            { value: "pending", label: "Menunggu" },
+            { value: "approved", label: "Disetujui" },
+            { value: "reschedule", label: "Reschedule" },
+            { value: "cancelled", label: "Batal" },
+          ];
+
+    const hasActiveFilter =
+      state.search !== "" ||
+      state.startDate !== "" ||
+      state.endDate !== "" ||
+      state.modeFilter !== "all" ||
+      state.statusFilter !== "all";
+
+    return `
+      <div class="rounded-2xl border border-plum-100 bg-plum-50/40 p-3 space-y-2.5 text-xs">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <input
+              type="search"
+              data-manjah-filter="search"
+              value="${escapeHtml(state.search)}"
+              placeholder="Cari ID Janji Temu / Kode Booking..."
+              class="w-full rounded-xl border border-plum-200 bg-white px-3 py-2 text-xs text-plum-950 focus:outline-none focus:ring-2 focus:ring-plum-800"
+            />
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="flex items-center gap-1.5 text-[11px] font-bold text-plum-900">
+              <span>Tampil:</span>
+              <select
+                data-manjah-filter="pageSize"
+                class="rounded-xl border border-plum-200 bg-white px-2.5 py-2 text-xs font-bold text-plum-950 focus:outline-none focus:ring-2 focus:ring-plum-800"
+              >
+                <option value="5" ${state.pageSize === 5 ? "selected" : ""}>5</option>
+                <option value="10" ${state.pageSize === 10 ? "selected" : ""}>10</option>
+                <option value="15" ${state.pageSize === 15 ? "selected" : ""}>15</option>
+                <option value="20" ${state.pageSize === 20 ? "selected" : ""}>20</option>
+                <option value="25" ${state.pageSize === 25 ? "selected" : ""}>25</option>
+                <option value="all" ${state.pageSize === "all" ? "selected" : ""}>Semua</option>
+              </select>
+            </label>
+            ${
+              hasActiveFilter
+                ? `<button
+                    type="button"
+                    data-manjah-reset-filter
+                    class="rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 font-bold px-3 py-2 text-[11px] transition-colors"
+                  >
+                    Reset
+                  </button>`
+                : ""
+            }
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-gray-500 mb-0.5">Dari Tanggal</label>
+            <input
+              type="date"
+              data-manjah-filter="startDate"
+              value="${escapeHtml(state.startDate)}"
+              class="w-full rounded-xl border border-plum-200 bg-white px-2.5 py-1.5 text-[11px] text-plum-950 focus:outline-none focus:ring-2 focus:ring-plum-800"
+            />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-gray-500 mb-0.5">Sampai Tanggal</label>
+            <input
+              type="date"
+              data-manjah-filter="endDate"
+              value="${escapeHtml(state.endDate)}"
+              class="w-full rounded-xl border border-plum-200 bg-white px-2.5 py-1.5 text-[11px] text-plum-950 focus:outline-none focus:ring-2 focus:ring-plum-800"
+            />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-gray-500 mb-0.5">Mode</label>
+            <select
+              data-manjah-filter="modeFilter"
+              class="w-full rounded-xl border border-plum-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-plum-950 focus:outline-none focus:ring-2 focus:ring-plum-800"
+            >
+              <option value="all" ${state.modeFilter === "all" ? "selected" : ""}>Semua Mode</option>
+              <option value="Online" ${state.modeFilter === "Online" ? "selected" : ""}>Online</option>
+              <option value="Offline" ${state.modeFilter === "Offline" ? "selected" : ""}>Offline</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-gray-500 mb-0.5">Status</label>
+            <select
+              data-manjah-filter="statusFilter"
+              class="w-full rounded-xl border border-plum-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-plum-950 focus:outline-none focus:ring-2 focus:ring-plum-800"
+            >
+              ${statusOptions
+                .map(
+                  (opt) =>
+                    `<option value="${opt.value}" ${state.statusFilter === opt.value ? "selected" : ""}>${opt.label}</option>`
+                )
+                .join("")}
+            </select>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-gray-500 flex items-center justify-between pt-0.5">
+          <span>Hasil: <strong class="text-plum-950">${totalFiltered}</strong> dari ${totalAll} data</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function buildPaginationHtml(currentPage, totalPages, startIdx, endIdx, totalFiltered) {
+    if (totalFiltered === 0) return "";
+    const pages = getPageNumbers(currentPage, totalPages);
+
+    return `
+      <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <p class="text-[11px] text-gray-600">
+          Menampilkan <strong class="text-plum-950">${startIdx + 1}–${endIdx}</strong> dari <strong class="text-plum-950">${totalFiltered}</strong> agenda
+        </p>
+
+        ${
+          totalPages > 1
+            ? `
+              <div class="flex flex-wrap items-center gap-1">
+                <button
+                  type="button"
+                  data-manjah-page="${currentPage - 1}"
+                  ${currentPage <= 1 ? "disabled" : ""}
+                  class="rounded-xl border border-plum-200 bg-white hover:bg-plum-50 disabled:opacity-40 disabled:cursor-not-allowed px-2.5 py-1.5 text-[11px] font-bold text-plum-950 transition-colors"
+                >
+                  ‹ Prev
+                </button>
+                ${pages
+                  .map((p) => {
+                    if (p === "...") {
+                      return `<span class="px-1.5 text-gray-400">...</span>`;
+                    }
+                    const isActive = p === currentPage;
+                    return `
+                      <button
+                        type="button"
+                        data-manjah-page="${p}"
+                        class="min-w-[30px] rounded-xl border px-2 py-1.5 text-[11px] font-extrabold transition-colors ${
+                          isActive
+                            ? "border-plum-950 bg-plum-950 text-gold"
+                            : "border-plum-200 bg-white hover:bg-plum-50 text-plum-950"
+                        }"
+                      >
+                        ${p}
+                      </button>
+                    `;
+                  })
+                  .join("")}
+                <button
+                  type="button"
+                  data-manjah-page="${currentPage + 1}"
+                  ${currentPage >= totalPages ? "disabled" : ""}
+                  class="rounded-xl border border-plum-200 bg-white hover:bg-plum-50 disabled:opacity-40 disabled:cursor-not-allowed px-2.5 py-1.5 text-[11px] font-bold text-plum-950 transition-colors"
+                >
+                  Next ›
+                </button>
+              </div>
+            `
+            : ""
+        }
+      </div>
+    `;
+  }
+
   /**
    * Render list agenda ke container target (sesuai cek-kode & appointment).
    * @param {Object} opts
@@ -118,6 +326,7 @@
 
     const mode = opts.mode === "admin" ? "admin" : "client";
     const list = getAppointments(opts.bookingCode || "");
+    const state = getOrCreateState(el);
 
     if (opts.showStats) {
       let approvedCount = 0;
@@ -155,47 +364,160 @@
     }
 
     const ordered = list.slice().reverse();
-    el.innerHTML = ordered
-      .map((item) => {
-        const st = normalizeStatus(item, mode);
-        const meta = getBadgeMeta(st, mode);
-        const isCancelled = st === "cancelled";
+    const query = state.search.trim().toLowerCase();
 
-        return `
-          <div
-            role="button"
-            tabindex="0"
-            data-manjah-view-agenda="${escapeHtml(item.id)}"
-            class="rounded-2xl border ${meta.rowCls} px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors"
-          >
-            <div class="min-w-0 flex-1 grid grid-cols-2 sm:grid-cols-4 items-center gap-x-2 gap-y-1">
-              <span class="font-mono font-extrabold text-plum-950 truncate ${isCancelled ? "line-through text-rose-900" : ""}">
-                ${escapeHtml(item.id || "-")}
-              </span>
-              <span class="text-gray-700 font-mono text-[11px]">${escapeHtml(item.date || "-")}</span>
-              <span class="text-gray-600 text-[11px]">${escapeHtml(item.mode || "-")}</span>
-              <span class="justify-self-start sm:justify-self-end rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${meta.cls}">
-                ${escapeHtml(meta.label)}
-              </span>
-            </div>
+    const filtered = ordered.filter((item) => {
+      if (query) {
+        const idMatch = String(item.id || "").toLowerCase().includes(query);
+        const codeMatch = String(item.bookingCode || "").toLowerCase().includes(query);
+        if (!idMatch && !codeMatch) return false;
+      }
 
-            <button
-              type="button"
-              data-manjah-view-agenda="${escapeHtml(item.id)}"
-              title="Lihat Detail"
-              aria-label="Lihat Detail ${escapeHtml(item.id)}"
-              class="h-9 w-9 rounded-xl border border-plum-200 bg-plum-50/70 hover:bg-plum-950 hover:text-gold text-plum-950 flex items-center justify-center shrink-0 transition-colors"
-            >
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            </button>
-          </div>
-        `;
-      })
-      .join("");
+      if (state.startDate && String(item.date || "") < state.startDate) {
+        return false;
+      }
+      if (state.endDate && String(item.date || "") > state.endDate) {
+        return false;
+      }
 
+      if (state.modeFilter !== "all") {
+        if (String(item.mode || "").toLowerCase() !== state.modeFilter.toLowerCase()) {
+          return false;
+        }
+      }
+
+      if (state.statusFilter !== "all") {
+        if (normalizeStatus(item, mode) !== state.statusFilter) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+
+    const totalFiltered = filtered.length;
+    const isShowAll = state.pageSize === "all";
+    const pageSizeNum = isShowAll ? Math.max(1, totalFiltered) : Number(state.pageSize) || 5;
+    const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSizeNum));
+    if (state.currentPage > totalPages) state.currentPage = totalPages;
+    if (state.currentPage < 1) state.currentPage = 1;
+
+    const startIdx = isShowAll ? 0 : (state.currentPage - 1) * pageSizeNum;
+    const endIdx = Math.min(startIdx + pageSizeNum, totalFiltered);
+    const pagedItems = filtered.slice(startIdx, endIdx);
+
+    const rowsHtml = pagedItems.length
+      ? pagedItems
+          .map((item) => {
+            const st = normalizeStatus(item, mode);
+            const meta = getBadgeMeta(st, mode);
+            const isCancelled = st === "cancelled";
+
+            return `
+              <div
+                role="button"
+                tabindex="0"
+                data-manjah-view-agenda="${escapeHtml(item.id)}"
+                class="rounded-2xl border ${meta.rowCls} px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors"
+              >
+                <div class="min-w-0 flex-1 grid grid-cols-2 sm:grid-cols-4 items-center gap-x-2 gap-y-1">
+                  <span class="font-mono font-extrabold text-plum-950 truncate ${isCancelled ? "line-through text-rose-900" : ""}">
+                    ${escapeHtml(item.id || "-")}
+                  </span>
+                  <span class="text-gray-700 font-mono text-[11px]">${escapeHtml(item.date || "-")}</span>
+                  <span class="text-gray-600 text-[11px]">${escapeHtml(item.mode || "-")}</span>
+                  <span class="justify-self-start sm:justify-self-end rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${meta.cls}">
+                    ${escapeHtml(meta.label)}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  data-manjah-view-agenda="${escapeHtml(item.id)}"
+                  title="Lihat Detail"
+                  aria-label="Lihat Detail ${escapeHtml(item.id)}"
+                  class="h-9 w-9 rounded-xl border border-plum-200 bg-plum-50/70 hover:bg-plum-950 hover:text-gold text-plum-950 flex items-center justify-center shrink-0 transition-colors"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+            `;
+          })
+          .join("")
+      : `
+        <div class="rounded-2xl border border-dashed border-plum-200 bg-white p-5 text-center space-y-1">
+          <p class="font-bold text-plum-950 text-xs">Tidak ada agenda yang cocok dengan filter.</p>
+          <p class="text-[11px] text-gray-500">Coba ubah kata kunci pencarian atau klik <strong>Reset</strong>.</p>
+        </div>
+      `;
+
+    el.innerHTML = `
+      ${buildControlsHtml(state, mode, ordered.length, totalFiltered)}
+      <div class="space-y-2.5">${rowsHtml}</div>
+      ${buildPaginationHtml(state.currentPage, totalPages, startIdx, endIdx, totalFiltered)}
+    `;
+
+    // Bind Filter & Search
+    const searchInput = el.querySelector('[data-manjah-filter="search"]');
+    if (searchInput) {
+      searchInput.addEventListener("input", (e) => {
+        const val = e.target.value;
+        const pos = e.target.selectionStart;
+        state.search = val;
+        state.currentPage = 1;
+        renderManjahAgendaList(opts);
+        const refreshed = el.querySelector('[data-manjah-filter="search"]');
+        if (refreshed) {
+          refreshed.focus();
+          try {
+            refreshed.setSelectionRange(pos, pos);
+          } catch (_) {}
+        }
+      });
+    }
+
+    el.querySelectorAll("[data-manjah-filter]").forEach((node) => {
+      const key = node.dataset.manjahFilter;
+      if (key === "search") return;
+      node.addEventListener("change", (e) => {
+        const val = e.target.value;
+        if (key === "pageSize") {
+          state.pageSize = val === "all" ? "all" : Number(val) || 5;
+        } else {
+          state[key] = val;
+        }
+        state.currentPage = 1;
+        renderManjahAgendaList(opts);
+      });
+    });
+
+    const resetBtn = el.querySelector("[data-manjah-reset-filter]");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.search = "";
+        state.startDate = "";
+        state.endDate = "";
+        state.modeFilter = "all";
+        state.statusFilter = "all";
+        state.currentPage = 1;
+        renderManjahAgendaList(opts);
+      });
+    }
+
+    // Bind Pagination
+    el.querySelectorAll("[data-manjah-page]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetPage = Number(btn.dataset.manjahPage);
+        if (!Number.isFinite(targetPage) || targetPage < 1 || targetPage > totalPages) return;
+        state.currentPage = targetPage;
+        renderManjahAgendaList(opts);
+      });
+    });
+
+    // Bind Detail View
     const handleTrigger = (id) => {
       const found = ordered.find((x) => String(x.id) === String(id));
       if (!found) return;
