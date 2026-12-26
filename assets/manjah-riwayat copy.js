@@ -180,6 +180,7 @@
   };
 
   const filterStateMap = new WeakMap();
+  let pendingConfirmAction = null;
 
   function escapeHtml(str = "") {
     return String(str)
@@ -249,6 +250,40 @@
   }
 
   function ensureModalsExist() {
+    // 1. Pop-up Konfirmasi Aksi (User & Admin)
+    if (!document.getElementById("riwayat-confirm-modal")) {
+      const c = document.createElement("div");
+      c.id = "riwayat-confirm-modal";
+      c.className = "fixed inset-0 z-[140] hidden bg-plum-950/75 backdrop-blur-sm p-3 sm:p-5 flex items-center justify-center";
+      c.innerHTML = `
+        <div class="w-full max-w-md rounded-3xl bg-white p-5 sm:p-6 shadow-2xl space-y-4">
+          <div class="space-y-1.5">
+            <p id="riwayat-confirm-badge" class="inline-block rounded-full bg-amber-100 text-amber-900 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">Konfirmasi</p>
+            <h3 id="riwayat-confirm-title" class="font-serif text-xl font-bold text-plum-950">Yakin lanjutkan tindakan ini?</h3>
+            <p id="riwayat-confirm-desc" class="text-xs sm:text-sm text-gray-600 leading-relaxed">-</p>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-plum-100">
+            <button id="riwayat-confirm-cancel" type="button" class="rounded-xl border border-plum-200 bg-plum-50 hover:bg-plum-100 text-plum-950 text-xs font-bold px-4 py-2">Batal</button>
+            <button id="riwayat-confirm-ok" type="button" class="rounded-xl bg-plum-950 hover:bg-plum-800 text-gold text-xs font-extrabold px-4 py-2">Ya, Lanjutkan</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(c);
+
+      const closeConfirm = () => {
+        c.classList.add("hidden");
+        pendingConfirmAction = null;
+      };
+      c.addEventListener("click", (e) => { if (e.target === c) closeConfirm(); });
+      c.querySelector("#riwayat-confirm-cancel").addEventListener("click", closeConfirm);
+      c.querySelector("#riwayat-confirm-ok").addEventListener("click", () => {
+        const fn = pendingConfirmAction;
+        closeConfirm();
+        if (typeof fn === "function") fn();
+      });
+    }
+
+    // 2. WA Picker Modal
     if (!document.getElementById("riwayat-wa-picker-modal")) {
       const waModal = document.createElement("div");
       waModal.id = "riwayat-wa-picker-modal";
@@ -271,6 +306,7 @@
       waModal.querySelector("#close-riwayat-wa-modal").addEventListener("click", () => waModal.classList.add("hidden"));
     }
 
+    // 3. Detail Modal
     if (!document.getElementById("riwayat-detail-modal")) {
       const m = document.createElement("div");
       m.id = "riwayat-detail-modal";
@@ -297,6 +333,7 @@
       });
     }
 
+    // 4. Document Preview Modal
     if (!document.getElementById("doc-preview-modal")) {
       const d = document.createElement("div");
       d.id = "doc-preview-modal";
@@ -320,6 +357,19 @@
       d.addEventListener("click", (e) => { if (e.target === d) d.classList.add("hidden"); });
       d.querySelector("#close-doc-modal").addEventListener("click", () => d.classList.add("hidden"));
     }
+  }
+
+  function openConfirmModal({ badge = "Konfirmasi", title = "Konfirmasi Tindakan", desc = "", okLabel = "Ya, Lanjutkan", okClass = "bg-plum-950 hover:bg-plum-800 text-gold", onConfirm }) {
+    ensureModalsExist();
+    const modal = document.getElementById("riwayat-confirm-modal");
+    document.getElementById("riwayat-confirm-badge").textContent = badge;
+    document.getElementById("riwayat-confirm-title").textContent = title;
+    document.getElementById("riwayat-confirm-desc").textContent = desc;
+    const okBtn = document.getElementById("riwayat-confirm-ok");
+    okBtn.textContent = okLabel;
+    okBtn.className = `rounded-xl text-xs font-extrabold px-4 py-2 ${okClass}`;
+    pendingConfirmAction = onConfirm;
+    modal.classList.remove("hidden");
   }
 
   window.openManjahRiwayatWaPicker = function openManjahRiwayatWaPicker({ code = "", topic = "Konsultasi" } = {}) {
@@ -414,6 +464,9 @@
 
     ensureModalsExist();
 
+    // Tentukan role: tombol admin hanya muncul jika opts.isAdmin === true atau opts.role === "admin"
+    const isAdmin = Boolean(opts.isAdmin || opts.role === "admin");
+
     const code = String(opts.bookingCode || "").trim().toUpperCase();
     const record = readBookingsDb()[code];
     if (!record) {
@@ -427,11 +480,11 @@
     const countdownLabel = getCountdownLabel(record);
     const history = record.history || {};
     const dealProses = Boolean(record.dealProses || history.dealProsesAt);
-    const sopIdx = Number.isInteger(history.sopStepIndex) ? history.sopStepIndex : (dealProses ? 0 : -1);
+    const completedIds = new Set(Array.isArray(history.completedStepIds) ? history.completedStepIds : []);
 
     const basePhases = JSON.parse(JSON.stringify(PHASES_BY_SERVICE[serviceName] || PHASES_BY_SERVICE["Wedding Planner"]));
 
-    // Sisipkan Janji Temu aktif (bukan batal/ditolak) ke Fase 4 (Koordinasi Teknis)
+    // Sisipkan Janji Temu aktif ke Fase 4
     const activeAppts = readAppointmentsByCode(code).filter((a) => {
       const s = String(a.status || "").toLowerCase();
       return !["cancelled", "canceled", "rejected", "batal", "ditolak"].includes(s);
@@ -456,7 +509,14 @@
       });
     }
 
-    // Hitung status & progres
+    const statusBadge = (it) => {
+      if (it.status === "done") return { label: "Selesai", cls: "bg-emerald-100 text-emerald-800" };
+      if (it.needsApproval) return { label: "Butuh Persetujuan Anda", cls: "bg-amber-100 text-amber-900 border border-amber-300" };
+      if (it.actorType === "team") return { label: "Diproses Tim", cls: "bg-plum-950 text-gold" };
+      return { label: "Menunggu Jadwal", cls: "bg-gray-100 text-gray-600" };
+    };
+
+    // Hitung status & progres berdasarkan step yang selesai (0% -> 100%)
     let totalItems = 0;
     let doneItems = 0;
     const entriesMap = {};
@@ -465,8 +525,16 @@
       if (phase.skipped) return;
       phase.items.forEach((it, iIdx) => {
         totalItems += 1;
-        if (dealProses && pIdx === 0 && iIdx === 2) it.status = "done";
-        if (dealProses && pIdx >= 3 && pIdx - 3 < sopIdx && it.status === "upcoming") it.status = "done";
+        if (completedIds.has(it.id)) {
+          it.status = "done";
+          it.needsApproval = false;
+        } else if (dealProses && pIdx === 0 && iIdx === 2) {
+          it.status = "done";
+          it.needsApproval = false;
+        }
+        const meta = statusBadge(it);
+        it.statusLabel = meta.label;
+        it.badgeCls = meta.cls;
         if (it.status === "done") doneItems += 1;
         entriesMap[it.id] = it;
       });
@@ -475,79 +543,79 @@
 
     const progressPct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
 
-    const statusBadge = (it) => {
-      if (it.status === "done") return { label: "Selesai", cls: "bg-emerald-100 text-emerald-800" };
-      if (it.needsApproval) return { label: "Butuh Persetujuan Anda", cls: "bg-amber-100 text-amber-900 border border-amber-300" };
-      if (it.actorType === "team") return { label: "Diproses Tim", cls: "bg-plum-950 text-gold" };
-      return { label: "Menunggu Penjadwalan", cls: "bg-gray-100 text-gray-600" };
-    };
-
     const vendors = VENDOR_TEMPLATES_BY_SERVICE[serviceName] || VENDOR_TEMPLATES_BY_SERVICE["Wedding Planner"];
     const totalVendor = vendors.reduce((sum, v) => sum + v.amount, 0);
 
     container.innerHTML = `
-      <!-- Sticky Summary Card -->
-      <section class="sticky top-20 z-20 rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-4 sm:p-5 shadow-plum space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
+      <!-- Simple & Clean Journey Tracker Header -->
+      <section class="sticky top-20 z-20 rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-4 sm:p-6 shadow-plum space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1">
             <p class="text-[10px] font-extrabold uppercase tracking-widest text-gold">Anti-Drama Journey Tracker</p>
-            <h2 class="font-serif text-lg sm:text-2xl font-bold">💍 ${escapeHtml(coupleLabel)} • Paket ${escapeHtml(serviceName)}</h2>
+            <h2 class="font-serif text-xl sm:text-3xl font-bold">💍 ${escapeHtml(coupleLabel)}</h2>
+            <p class="text-xs text-plum-100/85">${escapeHtml(serviceName)} • ${escapeHtml(countdownLabel)}</p>
           </div>
           <div class="flex items-center gap-2">
-            <span class="rounded-full bg-white/10 border border-gold/40 px-3 py-1 text-xs font-extrabold text-gold">${escapeHtml(countdownLabel)}</span>
-            <button type="button" data-riwayat-open-wa class="rounded-xl bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-xs px-3 py-1.5">
+            ${
+              dealProses
+                ? `<span class="rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 px-3 py-1 text-[11px] font-extrabold">✓ Aktif</span>`
+                : `<span class="rounded-full bg-white/10 border border-gold/40 text-gold px-3 py-1 text-[11px] font-extrabold">Tahap Konsultasi</span>`
+            }
+            <button type="button" data-riwayat-open-wa class="rounded-xl bg-gold hover:bg-gold-light text-plum-950 font-extrabold text-xs px-3.5 py-1.5">
               Chat PIC WA
             </button>
           </div>
         </div>
 
-        <div class="space-y-1">
-          <div class="flex items-center justify-between text-[11px] text-plum-100">
-            <span>Progress: <strong class="text-white">${progressPct}% Selesai</strong> (${doneItems}/${totalItems} langkah)</span>
-            <label class="flex items-center gap-1.5">
-              <span class="text-gold font-bold">Paket:</span>
-              <select id="admin-service-select" class="rounded-lg bg-white text-plum-950 font-bold text-[11px] px-2 py-1">
-                ${Object.keys(PHASES_BY_SERVICE).map((srv) => `<option value="${escapeHtml(srv)}" ${srv === serviceName ? "selected" : ""}>${escapeHtml(srv)}</option>`).join("")}
-              </select>
-            </label>
-          </div>
-          <div class="h-2 w-full rounded-full bg-white/15 overflow-hidden">
-            <div class="h-full bg-gold transition-all" style="width:${progressPct}%"></div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div class="flex flex-wrap gap-1.5 text-xs">
-            ${[
-              { key: "all", label: "Semua" },
-              { key: "action", label: "Menunggu Aksi Anda" },
-              { key: "docs", label: "Dokumen" },
-            ].map((t) => `
-              <button type="button" data-riwayat-filter="${t.key}" class="rounded-xl px-3 py-1.5 text-[11px] font-extrabold transition-colors ${filterState.tab === t.key ? "bg-gold text-plum-950" : "bg-white/10 text-white hover:bg-white/20"}">
-                ${t.label}
-              </button>
-            `).join("")}
-          </div>
-
-          <div class="flex gap-2">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-plum-100">
+            <span>Progress: <strong class="text-white">${progressPct}% Selesai</strong> (${doneItems} dari ${totalItems} langkah)</span>
             ${
-              !dealProses
-                ? `<button type="button" data-riwayat-deal-btn class="rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-[11px] px-3 py-1.5">✓ Deal Proses (Token 1 Thn)</button>`
-                : `<button type="button" data-riwayat-next-step class="rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-[11px] px-3 py-1.5">Lanjut Fase SOP →</button>`
+              isAdmin
+                ? `
+                  <div class="flex items-center gap-2">
+                    <select id="admin-service-select" class="rounded-lg bg-white text-plum-950 font-bold text-[11px] px-2 py-1">
+                      ${Object.keys(PHASES_BY_SERVICE).map((srv) => `<option value="${escapeHtml(srv)}" ${srv === serviceName ? "selected" : ""}>${escapeHtml(srv)}</option>`).join("")}
+                    </select>
+                    ${
+                      !dealProses
+                        ? `<button type="button" data-riwayat-deal-btn class="rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-[11px] px-2.5 py-1">✓ Deal Proses</button>`
+                        : ""
+                    }
+                  </div>
+                `
+                : ""
             }
+          </div>
+          <div class="h-2.5 w-full rounded-full bg-white/15 overflow-hidden">
+            <div class="h-full bg-gold transition-all duration-500" style="width:${progressPct}%"></div>
           </div>
         </div>
       </section>
 
+      <!-- Filter Tabs di luar card utama agar bersih -->
+      <div class="flex flex-wrap items-center gap-2 mt-4">
+        ${[
+          { key: "all", label: "Semua Aktivitas" },
+          { key: "action", label: "Menunggu Aksi Anda" },
+          { key: "docs", label: "Dokumen" },
+        ].map((t) => `
+          <button type="button" data-riwayat-filter="${t.key}" class="rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition-colors ${filterState.tab === t.key ? "bg-plum-950 text-gold" : "bg-plum-50 text-plum-900 border border-plum-200 hover:bg-plum-100"}">
+            ${t.label}
+          </button>
+        `).join("")}
+      </div>
+
       <!-- Modular Phase Timeline (Fase 1 -> Fase 6) -->
-      <section class="rounded-3xl bg-white border border-plum-100 shadow-card p-5 sm:p-6 space-y-4 mt-4">
+      <section class="rounded-3xl bg-white border border-plum-100 shadow-card p-5 sm:p-6 space-y-4 mt-3">
         ${basePhases.map((phase, idx) => {
           const filteredItems = phase.items.filter((it) => {
-            if (filterState.tab === "action") return it.needsApproval;
+            if (filterState.tab === "action") return it.needsApproval && it.status !== "done";
             if (filterState.tab === "docs") return Boolean(it.file);
             return true;
           });
 
+          const phaseDoneCount = phase.items.filter((x) => x.status === "done").length;
           const isCollapsedDefault = !phase.skipped && idx >= 2 && filteredItems.every((x) => x.status === "upcoming");
 
           if (filterState.tab !== "all" && !filteredItems.length) return "";
@@ -559,7 +627,9 @@
                   <span class="rounded-full bg-plum-950 text-gold px-2.5 py-0.5 text-[10px] font-extrabold">${escapeHtml(phase.phase)}</span>
                   <h3 class="font-serif text-base sm:text-lg font-bold text-plum-950">${escapeHtml(phase.title)}</h3>
                 </div>
-                <span class="text-[11px] font-bold ${phase.skipped ? "text-gray-400" : "text-plum-800"}">${escapeHtml(phase.owner)}</span>
+                <span class="text-[11px] font-bold ${phase.skipped ? "text-gray-400" : "text-plum-800"}">
+                  ${phase.skipped ? escapeHtml(phase.owner) : `${phaseDoneCount}/${phase.items.length} Selesai`}
+                </span>
               </summary>
 
               <div class="mt-3 space-y-2">
@@ -569,7 +639,7 @@
                     : filteredItems.map((it) => {
                         const meta = statusBadge(it);
                         return `
-                          <div data-riwayat-open="${escapeHtml(it.id)}" class="rounded-2xl border ${it.needsApproval ? "border-amber-300 bg-amber-50/70" : "border-plum-100 bg-white"} px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer hover:border-plum-800 transition-colors">
+                          <div data-riwayat-open="${escapeHtml(it.id)}" class="rounded-2xl border ${it.needsApproval && it.status !== "done" ? "border-amber-300 bg-amber-50/70" : "border-plum-100 bg-white"} px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer hover:border-plum-800 transition-colors">
                             <div class="min-w-0 space-y-0.5">
                               <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-mono text-[11px] text-gray-500">${escapeHtml(it.dateLabel)}</span>
@@ -580,8 +650,13 @@
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
                               ${
-                                it.needsApproval
-                                  ? `<button type="button" data-riwayat-approve="${escapeHtml(it.id)}" class="rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-extrabold px-2.5 py-1.5">Tinjau &amp; Setujui</button>`
+                                it.status !== "done" && it.needsApproval
+                                  ? `<button type="button" data-riwayat-complete="${escapeHtml(it.id)}" data-riwayat-title="${escapeHtml(it.title)}" class="rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-extrabold px-2.5 py-1.5">Tinjau &amp; Setujui</button>`
+                                  : ""
+                              }
+                              ${
+                                isAdmin && it.status !== "done" && !it.needsApproval
+                                  ? `<button type="button" data-riwayat-complete="${escapeHtml(it.id)}" data-riwayat-title="${escapeHtml(it.title)}" class="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold px-2.5 py-1.5">✓ Tandai Selesai</button>`
                                   : ""
                               }
                               ${
@@ -635,27 +710,44 @@
       });
     });
 
-    container.querySelectorAll("[data-riwayat-approve]").forEach((btn) => {
+    // Konfirmasi Pop-up untuk setiap penyelesaian step (Klien / Admin)
+    container.querySelectorAll("[data-riwayat-complete]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        const currentDb = readBookingsDb();
-        const rec = currentDb[code];
-        if (!rec) return;
-        const now = new Date();
-        const oneYearLater = new Date(now);
-        oneYearLater.setFullYear(oneYearLater.getFullYear() + 1);
-        rec.dealProses = true;
-        rec.expiresAt = oneYearLater.toISOString();
-        rec.history = { ...(rec.history || {}), dealProsesAt: now.toISOString(), sopStepIndex: Math.max(0, sopIdx) };
-        currentDb[code] = rec;
-        writeBookingsDb(currentDb);
-        window.renderManjahRiwayatTab(opts);
+        const stepId = btn.dataset.riwayatComplete;
+        const stepTitle = btn.dataset.riwayatTitle || "tahapan ini";
+        openConfirmModal({
+          badge: isAdmin ? "Aksi Admin MANJAH" : "Persetujuan Klien",
+          title: isAdmin ? "Tandai Langkah Selesai?" : "Setujui Tahapan Ini?",
+          desc: `Apakah Anda yakin ingin menandai "${stepTitle}" sebagai SELESAI? Progress journey tracker akan diperbarui otomatis.`,
+          okLabel: "Ya, Selesaikan",
+          okClass: "bg-emerald-600 hover:bg-emerald-700 text-white",
+          onConfirm: () => {
+            const currentDb = readBookingsDb();
+            const rec = currentDb[code];
+            if (!rec) return;
+            const prevIds = Array.isArray(rec.history?.completedStepIds) ? rec.history.completedStepIds : [];
+            const nextIds = Array.from(new Set([...prevIds, stepId]));
+            rec.history = { ...(rec.history || {}), completedStepIds: nextIds };
+            if (stepId === "p1-3") {
+              const now = new Date();
+              const oneYearLater = new Date(now);
+              oneYearLater.setFullYear(oneYearLater.getFullYear() + 1);
+              rec.dealProses = true;
+              rec.expiresAt = oneYearLater.toISOString();
+              rec.history.dealProsesAt = now.toISOString();
+            }
+            currentDb[code] = rec;
+            writeBookingsDb(currentDb);
+            window.renderManjahRiwayatTab(opts);
+          },
+        });
       });
     });
 
     container.querySelectorAll("[data-riwayat-open]").forEach((node) => {
       node.addEventListener("click", (e) => {
-        if (e.target.closest("[data-preview-doc], [data-riwayat-approve]")) return;
+        if (e.target.closest("[data-preview-doc], [data-riwayat-complete]")) return;
         const entry = window.__manjahRiwayatEntries?.[node.dataset.riwayatOpen];
         if (entry) openRiwayatDetailModal(entry, code);
       });
@@ -668,37 +760,48 @@
       });
     });
 
+    // Khusus Admin: Konfirmasi Ganti Paket
     container.querySelector("#admin-service-select")?.addEventListener("change", (e) => {
-      const currentDb = readBookingsDb();
-      if (!currentDb[code]) return;
-      currentDb[code].adminService = e.target.value;
-      writeBookingsDb(currentDb);
-      window.renderManjahRiwayatTab(opts);
+      const nextService = e.target.value;
+      e.target.value = serviceName; // kembalikan sementara sampai dikonfirmasi
+      openConfirmModal({
+        badge: "Aksi Admin MANJAH",
+        title: "Ubah Paket Layanan?",
+        desc: `Yakin ingin mengubah paket ${coupleLabel} dari "${serviceName}" menjadi "${nextService}"? Daftar fase akan menyesuaikan.`,
+        okLabel: "Ya, Ubah Paket",
+        onConfirm: () => {
+          const currentDb = readBookingsDb();
+          if (!currentDb[code]) return;
+          currentDb[code].adminService = nextService;
+          writeBookingsDb(currentDb);
+          window.renderManjahRiwayatTab(opts);
+        },
+      });
     });
 
+    // Khusus Admin: Konfirmasi Deal Proses
     container.querySelector("[data-riwayat-deal-btn]")?.addEventListener("click", () => {
-      const currentDb = readBookingsDb();
-      const rec = currentDb[code];
-      if (!rec) return;
-      const now = new Date();
-      const oneYearLater = new Date(now);
-      oneYearLater.setFullYear(oneYearLater.getFullYear() + 1);
-      rec.dealProses = true;
-      rec.expiresAt = oneYearLater.toISOString();
-      rec.history = { ...(rec.history || {}), dealProsesAt: now.toISOString(), sopStepIndex: 0 };
-      currentDb[code] = rec;
-      writeBookingsDb(currentDb);
-      window.renderManjahRiwayatTab(opts);
-    });
-
-    container.querySelector("[data-riwayat-next-step]")?.addEventListener("click", () => {
-      const currentDb = readBookingsDb();
-      const rec = currentDb[code];
-      if (!rec) return;
-      rec.history = { ...(rec.history || {}), sopStepIndex: sopIdx + 1 };
-      currentDb[code] = rec;
-      writeBookingsDb(currentDb);
-      window.renderManjahRiwayatTab(opts);
+      openConfirmModal({
+        badge: "Aksi Admin MANJAH",
+        title: "Aktifkan Deal Proses?",
+        desc: `Apakah Anda yakin ingin mengaktifkan status Deal Proses (token berlaku 1 tahun) untuk ${coupleLabel}?`,
+        okLabel: "Ya, Aktifkan",
+        okClass: "bg-emerald-600 hover:bg-emerald-700 text-white",
+        onConfirm: () => {
+          const currentDb = readBookingsDb();
+          const rec = currentDb[code];
+          if (!rec) return;
+          const now = new Date();
+          const oneYearLater = new Date(now);
+          oneYearLater.setFullYear(oneYearLater.getFullYear() + 1);
+          rec.dealProses = true;
+          rec.expiresAt = oneYearLater.toISOString();
+          rec.history = { ...(rec.history || {}), dealProsesAt: now.toISOString() };
+          currentDb[code] = rec;
+          writeBookingsDb(currentDb);
+          window.renderManjahRiwayatTab(opts);
+        },
+      });
     });
   };
 })();

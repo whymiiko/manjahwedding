@@ -15,8 +15,8 @@
         title: "Konsultasi & Deal",
         owner: "Admin MANJAH & Klien",
         items: [
-          { id: "p1-1", title: "Submit Formulir Konsultasi", pic: "Anda & Pasangan", actorType: "client", needsApproval: false, status: "done", dateLabel: "26 Des 2026", desc: "Data kebutuhan pernikahan & estimasi paket terkirim.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Form Konsultasi" },
-          { id: "p1-2", title: "Eskalasi Form ke Partner", pic: "Tim Admin MANJAH", actorType: "team", needsApproval: false, status: "done", dateLabel: "26 Des 2026", desc: "Brief diteruskan ke Partner Konsultasi MANJAH.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Log Eskalasi" },
+          { id: "p1-1", title: "Submit Formulir Konsultasi", pic: "Anda & Pasangan", actorType: "client", needsApproval: false, status: "done", dateLabel: "26 Des 2026 • 10:00", desc: "Data kebutuhan pernikahan & estimasi paket terkirim.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Form Konsultasi" },
+          { id: "p1-2", title: "Eskalasi Form ke Partner", pic: "Tim Admin MANJAH", actorType: "team", needsApproval: false, status: "done", dateLabel: "26 Des 2026 • 13:30", desc: "Brief diteruskan ke Partner Konsultasi MANJAH.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Log Eskalasi" },
           { id: "p1-3", title: "Kontrak Kerja & Konfirmasi DP", pic: "Kak Rara (Lead Planner)", actorType: "client", needsApproval: true, status: "pending_client", dateLabel: "Menunggu", desc: "Tinjau MOU & DP untuk mengaktifkan token booking 1 tahun.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Kontrak & MOU" },
         ],
       },
@@ -25,8 +25,8 @@
         title: "Konsep & Budgeting",
         owner: "Planner & Klien",
         items: [
-          { id: "p2-1", title: "Kick-off Meeting & Alokasi Budget", pic: "Kak Rara (Lead Planner)", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "H-90", desc: "Penyusunan timeline persiapan dan pembagian anggaran.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Brief & Budget" },
-          { id: "p2-2", title: "Moodboard & Kurasi Vendor Utama", pic: "Tim Kreatif MANJAH", actorType: "client", needsApproval: true, status: "upcoming", dateLabel: "H-75", desc: "Persetujuan arah visual, venue, catering, dan dekorasi.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Moodboard" },
+          { id: "p2-1", title: "Kick-off Meeting & Alokasi Budget", pic: "Kak Rara (Lead Planner)", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "H-90 • TBD", desc: "Penyusunan timeline persiapan dan pembagian anggaran.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Brief & Budget" },
+          { id: "p2-2", title: "Moodboard & Kurasi Vendor Utama", pic: "Tim Kreatif MANJAH", actorType: "client", needsApproval: true, status: "upcoming", dateLabel: "H-75 • TBD", desc: "Persetujuan arah visual, venue, catering, dan dekorasi.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Moodboard" },
         ],
       },
       {
@@ -34,7 +34,7 @@
         title: "Administrasi & KUA",
         owner: "Klien & Keluarga",
         items: [
-          { id: "p3-1", title: "Berkas Nikah, Test Food & Fitting", pic: "Anda & Pasangan", actorType: "client", needsApproval: false, status: "upcoming", dateLabel: "H-45", desc: "Kelengkapan administrasi KUA/Catatan Sipil, menu, dan busana.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Checklist Berkas" },
+          { id: "p3-1", title: "Berkas Nikah, Test Food & Fitting", pic: "Anda & Pasangan", actorType: "client", needsApproval: false, status: "upcoming", dateLabel: "H-45 • TBD", desc: "Kelengkapan administrasi KUA/Catatan Sipil, menu, dan busana.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Checklist Berkas" },
         ],
       },
       {
@@ -42,7 +42,7 @@
         title: "Koordinasi Teknis",
         owner: "MANJAH & Vendor",
         items: [
-          { id: "p4-1", title: "Pra-TM, TM Vendor & TM Keluarga", pic: "Tim Operasional MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "H-14", desc: "Sinkronisasi rundown, loading venue, sound, dan PIC keluarga.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Rundown TM" },
+          { id: "p4-1", title: "Pra-TM, TM Vendor & TM Keluarga", pic: "Tim Operasional MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "H-14 • TBD", desc: "Sinkronisasi rundown, loading venue, sound, dan PIC keluarga.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Rundown TM" },
         ],
       },
       {
@@ -50,7 +50,7 @@
         title: "Hari-H (Execution)",
         owner: "Full Crew MANJAH WO",
         items: [
-          { id: "p5-1", title: "Ceklis Crew & Rundown Live", pic: "Full Crew MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "Hari-H", desc: "Pengawalan penuh prosesi akad/resepsi hingga selesai.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Rundown Hari-H" },
+          { id: "p5-1", title: "Ceklis Crew & Rundown Live", pic: "Full Crew MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "Hari-H • 05:00", desc: "Pengawalan penuh prosesi akad/resepsi hingga selesai.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Rundown Hari-H" },
         ],
       },
       {
@@ -58,7 +58,7 @@
         title: "Wrap Up & Selesai",
         owner: "Admin MANJAH",
         items: [
-          { id: "p6-1", title: "Serah Terima, Pelunasan & Review", pic: "Admin MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "Selesai", desc: "Berita acara closing, rekap vendor, dan evaluasi.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Berita Acara" },
+          { id: "p6-1", title: "Serah Terima, Pelunasan & Review", pic: "Admin MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "Selesai • TBD", desc: "Berita acara closing, rekap vendor, dan evaluasi.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Berita Acara" },
         ],
       },
     ],
@@ -68,7 +68,7 @@
         title: "Konsultasi & Deal (H-30)",
         owner: "Admin MANJAH & Klien",
         items: [
-          { id: "w1-1", title: "Submit Form, Eskalasi & Kontrak/DP", pic: "Admin MANJAH", actorType: "team", needsApproval: false, status: "done", dateLabel: "26 Des 2026", desc: "Kontrak WOTD & DP terkonfirmasi.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Kontrak WOTD" },
+          { id: "w1-1", title: "Submit Form, Eskalasi & Kontrak/DP", pic: "Admin MANJAH", actorType: "team", needsApproval: false, status: "done", dateLabel: "26 Des 2026 • 10:00", desc: "Kontrak WOTD & DP terkonfirmasi.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Kontrak WOTD" },
         ],
       },
       {
@@ -83,7 +83,7 @@
         title: "Administrasi & KUA",
         owner: "Opsional / Ceklis Mandiri",
         items: [
-          { id: "w3-1", title: "Rekap Kontrak Vendor & Berkas", pic: "Anda & Pasangan", actorType: "client", needsApproval: false, status: "upcoming", dateLabel: "H-21", desc: "Ceklis mandiri vendor yang sudah dipilih klien.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Rekap Vendor" },
+          { id: "w3-1", title: "Rekap Kontrak Vendor & Berkas", pic: "Anda & Pasangan", actorType: "client", needsApproval: false, status: "upcoming", dateLabel: "H-21 • TBD", desc: "Ceklis mandiri vendor yang sudah dipilih klien.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Rekap Vendor" },
         ],
       },
       {
@@ -91,7 +91,7 @@
         title: "Koordinasi Teknis",
         owner: "Tim WO & Vendor",
         items: [
-          { id: "w4-1", title: "Handover Vendor, Pra-TM & TM", pic: "PIC Lapangan MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "H-10", desc: "Finalisasi rundown, HT, dan teknis lapangan.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Final TM" },
+          { id: "w4-1", title: "Handover Vendor, Pra-TM & TM", pic: "PIC Lapangan MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "H-10 • TBD", desc: "Finalisasi rundown, HT, dan teknis lapangan.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Final TM" },
         ],
       },
       {
@@ -99,7 +99,7 @@
         title: "Hari-H (Execution)",
         owner: "Full Crew MANJAH WO",
         items: [
-          { id: "w5-1", title: "Ceklis Crew & Rundown Live", pic: "Full Crew MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "Hari-H", desc: "Eksekusi timeline hari pernikahan.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Log Hari-H" },
+          { id: "w5-1", title: "Ceklis Crew & Rundown Live", pic: "Full Crew MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "Hari-H • 05:00", desc: "Eksekusi timeline hari pernikahan.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Log Hari-H" },
         ],
       },
       {
@@ -107,7 +107,7 @@
         title: "Wrap Up & Selesai",
         owner: "Admin MANJAH",
         items: [
-          { id: "w6-1", title: "Serah Terima, Pelunasan & Review", pic: "Admin MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "Selesai", desc: "Handover laporan akhir acara.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Handover" },
+          { id: "w6-1", title: "Serah Terima, Pelunasan & Review", pic: "Admin MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "Selesai • TBD", desc: "Handover laporan akhir acara.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Handover" },
         ],
       },
     ],
@@ -117,7 +117,7 @@
         title: "Konsultasi & Deal",
         owner: "Admin MANJAH & Klien",
         items: [
-          { id: "e1-1", title: "Submit Form, Eskalasi & MOU/DP", pic: "Admin MANJAH", actorType: "team", needsApproval: false, status: "done", dateLabel: "26 Des 2026", desc: "Jadwal lamaran & DP terkonfirmasi.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • MOU Lamaran" },
+          { id: "e1-1", title: "Submit Form, Eskalasi & MOU/DP", pic: "Admin MANJAH", actorType: "team", needsApproval: false, status: "done", dateLabel: "26 Des 2026 • 10:00", desc: "Jadwal lamaran & DP terkonfirmasi.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • MOU Lamaran" },
         ],
       },
       {
@@ -125,7 +125,7 @@
         title: "Konsep & Budgeting",
         owner: "Planner & Klien",
         items: [
-          { id: "e2-1", title: "Konsep Dekor & Hantaran", pic: "Planner MANJAH", actorType: "client", needsApproval: true, status: "upcoming", dateLabel: "H-30", desc: "Persetujuan tema, seserahan, dan dokumentasi.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Proposal Lamaran" },
+          { id: "e2-1", title: "Konsep Dekor & Hantaran", pic: "Planner MANJAH", actorType: "client", needsApproval: true, status: "upcoming", dateLabel: "H-30 • TBD", desc: "Persetujuan tema, seserahan, dan dokumentasi.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Proposal Lamaran" },
         ],
       },
       {
@@ -140,7 +140,7 @@
         title: "Koordinasi Teknis",
         owner: "MANJAH & Keluarga",
         items: [
-          { id: "e4-1", title: "TM Keluarga & MC Lamaran", pic: "Tim WO MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "H-7", desc: "Koordinasi susunan acara & PIC keluarga.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Rundown Lamaran" },
+          { id: "e4-1", title: "TM Keluarga & MC Lamaran", pic: "Tim WO MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "H-7 • TBD", desc: "Koordinasi susunan acara & PIC keluarga.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Rundown Lamaran" },
         ],
       },
       {
@@ -148,7 +148,7 @@
         title: "Hari-H (Execution)",
         owner: "Crew MANJAH",
         items: [
-          { id: "e5-1", title: "Ceklis Crew & Rundown Live", pic: "Crew MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "Hari-H", desc: "Koordinasi prosesi lamaran hingga ramah tamah.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Berita Acara" },
+          { id: "e5-1", title: "Ceklis Crew & Rundown Live", pic: "Crew MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "Hari-H • 08:00", desc: "Koordinasi prosesi lamaran hingga ramah tamah.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Berita Acara" },
         ],
       },
       {
@@ -156,26 +156,127 @@
         title: "Wrap Up & Selesai",
         owner: "Admin MANJAH",
         items: [
-          { id: "e6-1", title: "Serah Terima & Review", pic: "Admin MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "Selesai", desc: "Penutupan acara lamaran.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Closing" },
+          { id: "e6-1", title: "Serah Terima & Review", pic: "Admin MANJAH", actorType: "team", needsApproval: false, status: "upcoming", dateLabel: "Selesai • TBD", desc: "Penutupan acara lamaran.", file: DEFAULT_EVIDENCE_DOC, fileLabel: "PDF • Closing" },
         ],
       },
     ],
   };
 
+  // Daftar Vendor dengan penanda isPartner (true = Rekanan MANJAH, false = Non-Rekanan)
   const VENDOR_TEMPLATES_BY_SERVICE = {
     "Wedding Planner": [
-      { name: "Venue & Gedung", role: "Lokasi Acara", amount: 25000000, status: "Lunas", file: DEFAULT_EVIDENCE_DOC },
-      { name: "Catering Utama", role: "Konsumsi Tamu", amount: 35000000, status: "Termin 2", file: DEFAULT_EVIDENCE_DOC },
-      { name: "Dekorasi Pelaminan", role: "Styling & Bunga", amount: 18000000, status: "Lunas", file: DEFAULT_EVIDENCE_DOC },
-      { name: "Dokumentasi Foto & Video", role: "Liputan", amount: 10000000, status: "DP", file: DEFAULT_EVIDENCE_DOC },
+      {
+        id: "vnd-venue-1",
+        name: "Venue & Gedung",
+        role: "Lokasi Acara",
+        amount: 25000000,
+        status: "Lunas",
+        file: DEFAULT_EVIDENCE_DOC,
+        isPartner: true,
+        location: "Balai Kartini, Jakarta Selatan",
+        instagram: "@balaikartini.official",
+        rating: "4.9",
+        tier: "Platinum Partner",
+        desc: "Venue ikonik berkapasitas besar dengan akses loading mudah, parkir luas, dan dukungan tata suara standar acara pernikahan nasional maupun internasional.",
+        highlights: ["Kapasitas 1.500 tamu", "Area Parkir Luas", "Ruang Rias VIP"],
+        profileUrl: "../vendor-profiling/index.html",
+      },
+      {
+        id: "vnd-catering-1",
+        name: "Catering Utama",
+        role: "Konsumsi Tamu",
+        amount: 35000000,
+        status: "Term 1",
+        file: DEFAULT_EVIDENCE_DOC,
+        isPartner: true,
+        location: "Jl. Kemang Raya No. 18, Jakarta",
+        instagram: "@manjah.catering",
+        rating: "4.8",
+        tier: "Gold Partner",
+        desc: "Layanan katering buffet dan pondokan dengan standar higienis tinggi serta opsi menu Nusantara, Asian, dan Western yang dapat disesuaikan.",
+        highlights: ["Food Tasting Gratis", "Standar Halal", "Saji Tepat Waktu"],
+        profileUrl: "../vendor-profiling/index.html",
+      },
+      {
+        id: "vnd-dekor-1",
+        name: "Dekorasi Pelaminan",
+        role: "Styling & Bunga",
+        amount: 0,
+        status: "Belum Bayar",
+        file: "",
+        isPartner: false,
+        location: "Gedung Menara Hijau Lt. 3, Pancoran",
+        instagram: "@senjadekor.id",
+      },
+      {
+        id: "vnd-dok-1",
+        name: "Dokumentasi Foto & Video",
+        role: "Liputan",
+        amount: 10000000,
+        status: "DP",
+        file: DEFAULT_EVIDENCE_DOC,
+        isPartner: false,
+        location: "Ruko Cibubur Times Square Blok B2",
+        instagram: "@kisahkita.lens",
+      },
     ],
     "Wedding On The Day": [
-      { name: "Koordinasi Crew WO Hari-H", role: "Operasional", amount: 5000000, status: "Lunas", file: DEFAULT_EVIDENCE_DOC },
-      { name: "Sound & HT Komunikasi", role: "Teknis", amount: 1500000, status: "Lunas", file: DEFAULT_EVIDENCE_DOC },
+      {
+        id: "vnd-wo-1",
+        name: "Koordinasi Crew WO Hari-H",
+        role: "Operasional",
+        amount: 5000000,
+        status: "Lunas",
+        file: DEFAULT_EVIDENCE_DOC,
+        isPartner: true,
+        location: "HQ MANJAH, Depok",
+        instagram: "@manjah.wo",
+        rating: "5.0",
+        tier: "Official Internal",
+        desc: "Tim koordinator lapangan profesional lintas divisi yang bekerja dengan SOP Anti-Drama Club dari persiapan pagi hingga acara usai.",
+        highlights: ["Time-blocking Ketat", "Crew HT Lengkap", "Cue Card MC"],
+        profileUrl: "../vendor-profiling/index.html",
+      },
+      {
+        id: "vnd-sound-1",
+        name: "Sound & HT Komunikasi",
+        role: "Teknis",
+        amount: 0,
+        status: "Menunggu",
+        file: "",
+        isPartner: false,
+        location: "Gudang Teknis Jl. Margonda, Depok",
+        instagram: "@suarapro.event",
+      },
     ],
     "Engagement Planner": [
-      { name: "Dekorasi Lamaran", role: "Backdrop & Seserahan", amount: 6500000, status: "Lunas", file: DEFAULT_EVIDENCE_DOC },
-      { name: "Dokumentasi Lamaran", role: "Foto", amount: 3500000, status: "DP", file: DEFAULT_EVIDENCE_DOC },
+      {
+        id: "vnd-eng-dekor",
+        name: "Dekorasi Lamaran",
+        role: "Backdrop & Seserahan",
+        amount: 6500000,
+        status: "Lunas",
+        file: DEFAULT_EVIDENCE_DOC,
+        isPartner: true,
+        location: "Studio Dekor, Bintaro",
+        instagram: "@tunasdekor.id",
+        rating: "4.9",
+        tier: "Silver Partner",
+        desc: "Spesialis backdrop lamaran minimalis dan modern lengkap dengan tataan kotak seserahan akrilik yang elegan.",
+        highlights: ["Custom Warna", "Hias Seserahan", "Bongkar Pasang Cepat"],
+        profileUrl: "../vendor-profiling/index.html",
+      },
+      {
+        id: "vnd-eng-dok",
+        name: "Dokumentasi Lamaran",
+        role: "Foto",
+        amount: 3500000,
+        status: "DP",
+        file: DEFAULT_EVIDENCE_DOC,
+        isPartner: false,
+        location: "Gedung Graha Pratama, Jakarta Selatan",
+        instagram: "@ceritalamaran.pic",
+      },
     ],
   };
 
@@ -194,11 +295,30 @@
     return "Rp " + Math.max(0, Number(n || 0)).toLocaleString("id-ID");
   }
 
-  function formatShortDateId(isoOrDate) {
+  function formatShortDateId(isoOrDate, timeSlot = "") {
     if (!isoOrDate) return "-";
     const d = new Date(isoOrDate);
     if (Number.isNaN(d.getTime())) return String(isoOrDate);
-    return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+    const datePart = d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+    return timeSlot ? `${datePart} • ${timeSlot}` : datePart;
+  }
+
+  function getPaymentStatusMeta(rawStatus, amount) {
+    const s = String(rawStatus || "").trim().toLowerCase();
+    const numericAmount = Number(amount || 0);
+    if (s === "lunas" || s === "paid") {
+      return { label: "Lunas", cls: "bg-emerald-100 text-emerald-800 border border-emerald-200", displayAmount: formatRp(numericAmount) };
+    }
+    if (s === "dp") {
+      return { label: "DP", cls: "bg-blue-100 text-blue-800 border border-blue-200", displayAmount: formatRp(numericAmount) };
+    }
+    if (s === "term 1" || s === "termin 1" || s === "termin 2") {
+      return { label: s === "termin 2" ? "Term 2" : "Term 1", cls: "bg-amber-100 text-amber-800 border border-amber-300", displayAmount: formatRp(numericAmount) };
+    }
+    if (s === "belum bayar" || s === "unpaid") {
+      return { label: "Belum Bayar", cls: "bg-red-100 text-red-800 border border-red-200", displayAmount: "Rp 0" };
+    }
+    return { label: rawStatus || "Menunggu", cls: "bg-red-100 text-red-800 border border-red-200", displayAmount: numericAmount > 0 ? formatRp(numericAmount) : "Rp 0" };
   }
 
   function readBookingsDb() {
@@ -247,6 +367,21 @@
     if (diffDays > 0) return `H-${diffDays} Menuju Hari Bahagia`;
     if (diffDays === 0) return "Hari Ini Hari Bahagia!";
     return `Selesai (${Math.abs(diffDays)} hari lalu)`;
+  }
+
+  // Mencoba mengambil data profil vendor dari global vendor-profiling/index jika tersedia
+  function resolveVendorProfileData(vendor) {
+    if (!vendor) return null;
+    const globalList = window.MANJAH_VENDOR_PROFILES || window.VENDOR_PROFILES || [];
+    if (Array.isArray(globalList) && globalList.length) {
+      const matched = globalList.find(
+        (p) =>
+          (vendor.id && String(p.id) === String(vendor.id)) ||
+          String(p.name || "").toLowerCase() === String(vendor.name || "").toLowerCase()
+      );
+      if (matched) return { ...vendor, ...matched, isPartner: true };
+    }
+    return vendor;
   }
 
   function ensureModalsExist() {
@@ -306,7 +441,7 @@
       waModal.querySelector("#close-riwayat-wa-modal").addEventListener("click", () => waModal.classList.add("hidden"));
     }
 
-    // 3. Detail Modal
+    // 3. Detail Kegiatan Modal (Dokumen/PDF hanya muncul di sini)
     if (!document.getElementById("riwayat-detail-modal")) {
       const m = document.createElement("div");
       m.id = "riwayat-detail-modal";
@@ -333,7 +468,30 @@
       });
     }
 
-    // 4. Document Preview Modal
+    // 4. Detail Vendor Modal (Rekanan MANJAH vs Non-Rekanan)
+    if (!document.getElementById("riwayat-vendor-modal")) {
+      const vm = document.createElement("div");
+      vm.id = "riwayat-vendor-modal";
+      vm.className = "fixed inset-0 z-[120] hidden bg-plum-950/75 backdrop-blur-sm p-3 sm:p-5 flex items-end sm:items-center justify-center";
+      vm.innerHTML = `
+        <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div class="flex items-start justify-between gap-3 border-b border-plum-100 pb-3.5">
+            <div id="riwayat-vendor-modal-header" class="space-y-1"></div>
+            <button id="close-riwayat-vendor-modal" type="button" class="h-9 w-9 rounded-full bg-plum-50 hover:bg-plum-100 text-plum-950 font-bold shrink-0">✕</button>
+          </div>
+          <div id="riwayat-vendor-modal-body" class="space-y-3 text-xs sm:text-sm text-gray-700"></div>
+        </div>
+      `;
+      document.body.appendChild(vm);
+      vm.addEventListener("click", (e) => { if (e.target === vm) vm.classList.add("hidden"); });
+      vm.querySelector("#close-riwayat-vendor-modal").addEventListener("click", () => vm.classList.add("hidden"));
+      vm.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-preview-doc]");
+        if (btn) openDocPreview(btn.dataset.previewTitle, btn.dataset.previewDoc);
+      });
+    }
+
+    // 5. Document Preview Modal
     if (!document.getElementById("doc-preview-modal")) {
       const d = document.createElement("div");
       d.id = "doc-preview-modal";
@@ -422,7 +580,7 @@
     modal.classList.remove("hidden");
   }
 
-  function openRiwayatDetailModal(entry, code) {
+  function openRiwayatDetailModal(entry, code, opts, isAdmin) {
     ensureModalsExist();
     const modal = document.getElementById("riwayat-detail-modal");
     const badge = document.getElementById("riwayat-modal-status");
@@ -432,14 +590,27 @@
     document.getElementById("riwayat-modal-title").textContent = entry.title;
     document.getElementById("riwayat-modal-meta").textContent = `${entry.dateLabel} • PIC: ${entry.pic}`;
 
+    const canClientApprove = entry.status !== "done" && entry.needsApproval;
+    const canAdminComplete = isAdmin && entry.status !== "done" && !entry.needsApproval;
+
     document.getElementById("riwayat-modal-body").innerHTML = `
       <div class="rounded-2xl bg-plum-50/60 border border-plum-100 p-4 space-y-2">
         <p class="text-gray-700 leading-relaxed">${escapeHtml(entry.desc || "-")}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 pt-1">
         ${
+          canClientApprove
+            ? `<button type="button" id="modal-complete-step-btn" class="rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold px-3.5 py-2">Tinjau &amp; Setujui</button>`
+            : ""
+        }
+        ${
+          canAdminComplete
+            ? `<button type="button" id="modal-complete-step-btn" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2">✓ Tandai Selesai</button>`
+            : ""
+        }
+        ${
           entry.file
-            ? `<button type="button" data-preview-doc="${escapeHtml(entry.file)}" data-preview-title="${escapeHtml(entry.fileLabel || entry.title)}" class="rounded-xl bg-plum-950 hover:bg-plum-800 text-white text-xs font-bold px-3.5 py-2">${escapeHtml(entry.fileLabel || "Lihat Dokumen")}</button>`
+            ? `<button type="button" data-preview-doc="${escapeHtml(entry.file)}" data-preview-title="${escapeHtml(entry.fileLabel || entry.title)}" class="rounded-xl bg-plum-950 hover:bg-plum-800 text-white text-xs font-bold px-3.5 py-2">${escapeHtml(entry.fileLabel || "Lihat Dokumen PDF")}</button>`
             : ""
         }
         <button type="button" data-riwayat-wa-trigger="${escapeHtml(entry.title)}" class="rounded-xl border border-plum-200 bg-plum-50 hover:bg-plum-100 text-plum-950 text-xs font-bold px-3.5 py-2">
@@ -448,11 +619,143 @@
       </div>
     `;
 
+    modal.querySelector("#modal-complete-step-btn")?.addEventListener("click", () => {
+      modal.classList.add("hidden");
+      triggerCompleteStepConfirm(entry.id, entry.title, code, opts, isAdmin);
+    });
+
     modal.querySelector("[data-riwayat-wa-trigger]")?.addEventListener("click", () => {
       window.openManjahRiwayatWaPicker({ code, topic: entry.title });
     });
 
     modal.classList.remove("hidden");
+  }
+
+  function openVendorDetailModal(rawVendor) {
+    ensureModalsExist();
+    const v = resolveVendorProfileData(rawVendor);
+    const payMeta = getPaymentStatusMeta(v.status, v.amount);
+    const igHandle = String(v.instagram || "").replace(/^@/, "");
+    const igUrl = igHandle ? `https://instagram.com/${encodeURIComponent(igHandle)}` : "#";
+
+    const modal = document.getElementById("riwayat-vendor-modal");
+    const header = document.getElementById("riwayat-vendor-modal-header");
+    const body = document.getElementById("riwayat-vendor-modal-body");
+
+    if (v.isPartner) {
+      // Format Rekanan MANJAH (mirip pop-up vendor-profiling/index)
+      header.innerHTML = `
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="inline-block rounded-full bg-plum-950 text-gold px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">★ Rekanan MANJAH</span>
+          ${v.tier ? `<span class="inline-block rounded-full bg-gold/20 text-plum-950 px-2.5 py-0.5 text-[10px] font-extrabold">${escapeHtml(v.tier)}</span>` : ""}
+          <span class="inline-block rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${payMeta.cls}">${escapeHtml(payMeta.label)}</span>
+        </div>
+        <h3 class="font-serif text-xl sm:text-2xl font-bold text-plum-950 mt-1">${escapeHtml(v.name)}</h3>
+        <p class="text-xs text-gray-500">${escapeHtml(v.role)} ${v.rating ? `• ⭐ ${escapeHtml(v.rating)}/5.0` : ""}</p>
+      `;
+
+      body.innerHTML = `
+        <div class="rounded-2xl bg-plum-50/60 border border-plum-100 p-4 space-y-2.5">
+          <p class="text-gray-700 leading-relaxed">${escapeHtml(v.desc || "Vendor resmi terkurasi dalam ekosistem MANJAH.")}</p>
+          ${
+            Array.isArray(v.highlights) && v.highlights.length
+              ? `<div class="flex flex-wrap gap-1.5 pt-1">${v.highlights.map((h) => `<span class="rounded-full bg-white border border-plum-200 px-2.5 py-0.5 text-[10px] font-bold text-plum-900">✓ ${escapeHtml(h)}</span>`).join("")}</div>`
+              : ""
+          }
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="rounded-xl border border-plum-100 p-3">
+            <p class="text-[10px] font-bold uppercase text-gray-400">Lokasi / Gedung Office</p>
+            <p class="font-semibold text-plum-950 mt-0.5">${escapeHtml(v.location || "-")}</p>
+          </div>
+          <div class="rounded-xl border border-plum-100 p-3">
+            <p class="text-[10px] font-bold uppercase text-gray-400">Instagram</p>
+            ${igHandle ? `<a href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-plum-800 hover:underline mt-0.5 inline-block">@${escapeHtml(igHandle)} ↗</a>` : `<p class="text-gray-500 mt-0.5">-</p>`}
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-plum-100 bg-gray-50 p-3 flex items-center justify-between gap-2">
+          <span class="text-xs text-gray-600 font-semibold">Nominal Pembayaran</span>
+          <span class="font-mono text-sm font-extrabold text-plum-950">${escapeHtml(payMeta.displayAmount)}</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          ${
+            v.file
+              ? `<button type="button" data-preview-doc="${escapeHtml(v.file)}" data-preview-title="PDF • Bukti Bayar ${escapeHtml(v.name)}" class="rounded-xl bg-plum-950 hover:bg-plum-800 text-gold text-xs font-extrabold px-3.5 py-2">Lihat Bukti Bayar PDF</button>`
+              : ""
+          }
+          ${
+            v.profileUrl
+              ? `<a href="${escapeHtml(v.profileUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-plum-200 bg-plum-50 hover:bg-plum-100 text-plum-950 text-xs font-bold px-3.5 py-2">Buka Vendor Profiling ↗</a>`
+              : ""
+          }
+        </div>
+      `;
+    } else {
+      // Format Non-Rekanan (Cukup Nama, Lokasi/Gedung Office, Instagram)
+      header.innerHTML = `
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="inline-block rounded-full bg-gray-100 text-gray-600 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">Vendor Non-Rekanan</span>
+          <span class="inline-block rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${payMeta.cls}">${escapeHtml(payMeta.label)}</span>
+        </div>
+        <h3 class="font-serif text-xl sm:text-2xl font-bold text-plum-950 mt-1">${escapeHtml(v.name)}</h3>
+      `;
+
+      body.innerHTML = `
+        <div class="rounded-2xl border border-plum-100 bg-plum-50/40 p-4 space-y-3 text-xs sm:text-sm">
+          <div>
+            <p class="text-[10px] font-bold uppercase text-gray-400">Nama Vendor</p>
+            <p class="font-bold text-plum-950">${escapeHtml(v.name)}</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase text-gray-400">Lokasi (Gedung / Office)</p>
+            <p class="font-semibold text-plum-950">${escapeHtml(v.location || "-")}</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase text-gray-400">Instagram</p>
+            ${igHandle ? `<a href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-plum-800 hover:underline inline-block">@${escapeHtml(igHandle)} ↗</a>` : `<p class="text-gray-500">-</p>`}
+          </div>
+        </div>
+        ${
+          v.file
+            ? `<div class="pt-1"><button type="button" data-preview-doc="${escapeHtml(v.file)}" data-preview-title="PDF • Bukti Bayar ${escapeHtml(v.name)}" class="rounded-xl bg-plum-950 hover:bg-plum-800 text-gold text-xs font-extrabold px-3.5 py-2">Lihat Bukti Bayar PDF</button></div>`
+            : ""
+        }
+      `;
+    }
+
+    modal.classList.remove("hidden");
+  }
+
+  function triggerCompleteStepConfirm(stepId, stepTitle, code, opts, isAdmin) {
+    openConfirmModal({
+      badge: isAdmin ? "Aksi Admin MANJAH" : "Persetujuan Klien",
+      title: isAdmin ? "Tandai Langkah Selesai?" : "Setujui Tahapan Ini?",
+      desc: `Apakah Anda yakin ingin menandai "${stepTitle}" sebagai SELESAI? Progress journey tracker akan diperbarui otomatis.`,
+      okLabel: "Ya, Selesaikan",
+      okClass: "bg-emerald-600 hover:bg-emerald-700 text-white",
+      onConfirm: () => {
+        const currentDb = readBookingsDb();
+        const rec = currentDb[code];
+        if (!rec) return;
+        const prevIds = Array.isArray(rec.history?.completedStepIds) ? rec.history.completedStepIds : [];
+        const nextIds = Array.from(new Set([...prevIds, stepId]));
+        rec.history = { ...(rec.history || {}), completedStepIds: nextIds };
+        if (stepId === "p1-3") {
+          const now = new Date();
+          const oneYearLater = new Date(now);
+          oneYearLater.setFullYear(oneYearLater.getFullYear() + 1);
+          rec.dealProses = true;
+          rec.expiresAt = oneYearLater.toISOString();
+          rec.history.dealProsesAt = now.toISOString();
+        }
+        currentDb[code] = rec;
+        writeBookingsDb(currentDb);
+        window.renderManjahRiwayatTab(opts);
+      },
+    });
   }
 
   window.renderManjahRiwayatTab = function renderManjahRiwayatTab(opts = {}) {
@@ -464,9 +767,7 @@
 
     ensureModalsExist();
 
-    // Tentukan role: tombol admin hanya muncul jika opts.isAdmin === true atau opts.role === "admin"
     const isAdmin = Boolean(opts.isAdmin || opts.role === "admin");
-
     const code = String(opts.bookingCode || "").trim().toUpperCase();
     const record = readBookingsDb()[code];
     if (!record) {
@@ -501,7 +802,7 @@
           actorType: "client",
           needsApproval: !isApproved,
           status: isApproved ? "done" : "pending_client",
-          dateLabel: formatShortDateId(a.date),
+          dateLabel: formatShortDateId(a.date, a.timeSlot || ""),
           desc: a.notes || a.locationSummary || `Slot: ${a.timeSlot || "-"}`,
           file: isApproved ? DEFAULT_EVIDENCE_DOC : "",
           fileLabel: "PDF • Berita Acara",
@@ -516,7 +817,6 @@
       return { label: "Menunggu Jadwal", cls: "bg-gray-100 text-gray-600" };
     };
 
-    // Hitung status & progres berdasarkan step yang selesai (0% -> 100%)
     let totalItems = 0;
     let doneItems = 0;
     const entriesMap = {};
@@ -543,8 +843,12 @@
 
     const progressPct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
 
-    const vendors = VENDOR_TEMPLATES_BY_SERVICE[serviceName] || VENDOR_TEMPLATES_BY_SERVICE["Wedding Planner"];
-    const totalVendor = vendors.reduce((sum, v) => sum + v.amount, 0);
+    const vendors = Array.isArray(record.vendors) && record.vendors.length
+      ? record.vendors
+      : (VENDOR_TEMPLATES_BY_SERVICE[serviceName] || VENDOR_TEMPLATES_BY_SERVICE["Wedding Planner"]);
+    window.__manjahRiwayatVendors = vendors;
+
+    const totalVendor = vendors.reduce((sum, v) => sum + Math.max(0, Number(v.amount || 0)), 0);
 
     container.innerHTML = `
       <!-- Simple & Clean Journey Tracker Header -->
@@ -593,7 +897,7 @@
         </div>
       </section>
 
-      <!-- Filter Tabs di luar card utama agar bersih -->
+      <!-- Filter Tabs -->
       <div class="flex flex-wrap items-center gap-2 mt-4">
         ${[
           { key: "all", label: "Semua Aktivitas" },
@@ -639,31 +943,14 @@
                     : filteredItems.map((it) => {
                         const meta = statusBadge(it);
                         return `
-                          <div data-riwayat-open="${escapeHtml(it.id)}" class="rounded-2xl border ${it.needsApproval && it.status !== "done" ? "border-amber-300 bg-amber-50/70" : "border-plum-100 bg-white"} px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer hover:border-plum-800 transition-colors">
+                          <div data-riwayat-open="${escapeHtml(it.id)}" class="rounded-2xl border ${it.needsApproval && it.status !== "done" ? "border-amber-300 bg-amber-50/70" : "border-plum-100 bg-white"} px-4 py-3 flex items-center justify-between gap-3 cursor-pointer hover:border-plum-800 transition-colors">
                             <div class="min-w-0 space-y-0.5">
-                              <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-mono text-[11px] text-gray-500">${escapeHtml(it.dateLabel)}</span>
-                                <span class="text-xs sm:text-sm font-bold text-plum-950">${escapeHtml(it.title)}</span>
-                                <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ${meta.cls}">${escapeHtml(meta.label)}</span>
-                              </div>
+                              <p class="font-mono text-[11px] text-gray-500">${escapeHtml(it.dateLabel)}</p>
+                              <p class="text-xs sm:text-sm font-bold text-plum-950 truncate">${escapeHtml(it.title)}</p>
                               <p class="text-[11px] text-gray-500">PIC: <strong class="text-plum-900">${escapeHtml(it.pic)}</strong></p>
                             </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                              ${
-                                it.status !== "done" && it.needsApproval
-                                  ? `<button type="button" data-riwayat-complete="${escapeHtml(it.id)}" data-riwayat-title="${escapeHtml(it.title)}" class="rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-extrabold px-2.5 py-1.5">Tinjau &amp; Setujui</button>`
-                                  : ""
-                              }
-                              ${
-                                isAdmin && it.status !== "done" && !it.needsApproval
-                                  ? `<button type="button" data-riwayat-complete="${escapeHtml(it.id)}" data-riwayat-title="${escapeHtml(it.title)}" class="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold px-2.5 py-1.5">✓ Tandai Selesai</button>`
-                                  : ""
-                              }
-                              ${
-                                it.file
-                                  ? `<button type="button" data-preview-doc="${escapeHtml(it.file)}" data-preview-title="${escapeHtml(it.fileLabel || it.title)}" title="${escapeHtml(it.fileLabel)}" class="rounded-lg border border-plum-200 bg-plum-50 hover:bg-plum-100 text-plum-950 text-[10px] font-extrabold px-2.5 py-1.5">${escapeHtml(it.fileLabel)}</button>`
-                                  : ""
-                              }
+                            <div class="shrink-0 flex items-center justify-end">
+                              <span class="rounded-full px-3 py-1 text-[10px] font-extrabold whitespace-nowrap ${meta.cls}">${escapeHtml(meta.label)}</span>
                             </div>
                           </div>
                         `;
@@ -681,18 +968,21 @@
               <h3 class="font-serif text-lg font-bold text-plum-950">Transparansi Pembayaran Vendor</h3>
               <p class="text-xs text-gray-500">${vendors.length} vendor • Total: <strong class="text-plum-950">${escapeHtml(formatRp(totalVendor))}</strong></p>
             </div>
-            <span class="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold">Bukti Resmi</span>
+            <span class="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold">Klik kartu untuk detail</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            ${vendors.map((v) => `
-              <div class="rounded-2xl border border-plum-100 bg-plum-50/40 p-3.5 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <p class="text-xs font-extrabold text-plum-950 truncate">${escapeHtml(v.name)}</p>
-                  <p class="text-[11px] text-gray-500">${escapeHtml(v.role)} • <span class="font-mono font-bold text-plum-800">${escapeHtml(formatRp(v.amount))}</span></p>
+            ${vendors.map((v, vIdx) => {
+              const payMeta = getPaymentStatusMeta(v.status, v.amount);
+              return `
+                <div data-riwayat-vendor-idx="${vIdx}" class="rounded-2xl border border-plum-100 bg-plum-50/40 hover:bg-plum-50 hover:border-plum-800 p-3.5 flex items-center justify-between gap-3 cursor-pointer transition-colors">
+                  <div class="min-w-0 space-y-0.5">
+                    <p class="text-xs sm:text-sm font-extrabold text-plum-950 truncate">${escapeHtml(v.name)}</p>
+                    <p class="text-[11px] text-gray-500 truncate">${escapeHtml(v.role)} • <span class="font-mono font-bold text-plum-800">${escapeHtml(payMeta.displayAmount)}</span></p>
+                  </div>
+                  <span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold whitespace-nowrap shrink-0 ${payMeta.cls}">${escapeHtml(payMeta.label)}</span>
                 </div>
-                <button type="button" data-preview-doc="${escapeHtml(v.file)}" data-preview-title="PDF • Bukti Bayar ${escapeHtml(v.name)}" class="rounded-lg bg-plum-950 text-gold text-[10px] font-extrabold px-2.5 py-1.5 shrink-0">PDF • Bukti</button>
-              </div>
-            `).join("")}
+              `;
+            }).join("")}
           </div>
         </div>
       </section>
@@ -710,60 +1000,25 @@
       });
     });
 
-    // Konfirmasi Pop-up untuk setiap penyelesaian step (Klien / Admin)
-    container.querySelectorAll("[data-riwayat-complete]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const stepId = btn.dataset.riwayatComplete;
-        const stepTitle = btn.dataset.riwayatTitle || "tahapan ini";
-        openConfirmModal({
-          badge: isAdmin ? "Aksi Admin MANJAH" : "Persetujuan Klien",
-          title: isAdmin ? "Tandai Langkah Selesai?" : "Setujui Tahapan Ini?",
-          desc: `Apakah Anda yakin ingin menandai "${stepTitle}" sebagai SELESAI? Progress journey tracker akan diperbarui otomatis.`,
-          okLabel: "Ya, Selesaikan",
-          okClass: "bg-emerald-600 hover:bg-emerald-700 text-white",
-          onConfirm: () => {
-            const currentDb = readBookingsDb();
-            const rec = currentDb[code];
-            if (!rec) return;
-            const prevIds = Array.isArray(rec.history?.completedStepIds) ? rec.history.completedStepIds : [];
-            const nextIds = Array.from(new Set([...prevIds, stepId]));
-            rec.history = { ...(rec.history || {}), completedStepIds: nextIds };
-            if (stepId === "p1-3") {
-              const now = new Date();
-              const oneYearLater = new Date(now);
-              oneYearLater.setFullYear(oneYearLater.getFullYear() + 1);
-              rec.dealProses = true;
-              rec.expiresAt = oneYearLater.toISOString();
-              rec.history.dealProsesAt = now.toISOString();
-            }
-            currentDb[code] = rec;
-            writeBookingsDb(currentDb);
-            window.renderManjahRiwayatTab(opts);
-          },
-        });
-      });
-    });
-
     container.querySelectorAll("[data-riwayat-open]").forEach((node) => {
-      node.addEventListener("click", (e) => {
-        if (e.target.closest("[data-preview-doc], [data-riwayat-complete]")) return;
+      node.addEventListener("click", () => {
         const entry = window.__manjahRiwayatEntries?.[node.dataset.riwayatOpen];
-        if (entry) openRiwayatDetailModal(entry, code);
+        if (entry) openRiwayatDetailModal(entry, code, opts, isAdmin);
       });
     });
 
-    container.querySelectorAll("[data-preview-doc]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openDocPreview(btn.dataset.previewTitle, btn.dataset.previewDoc);
+    container.querySelectorAll("[data-riwayat-vendor-idx]").forEach((node) => {
+      node.addEventListener("click", () => {
+        const idx = Number(node.dataset.riwayatVendorIdx);
+        const vendor = window.__manjahRiwayatVendors?.[idx];
+        if (vendor) openVendorDetailModal(vendor);
       });
     });
 
     // Khusus Admin: Konfirmasi Ganti Paket
     container.querySelector("#admin-service-select")?.addEventListener("change", (e) => {
       const nextService = e.target.value;
-      e.target.value = serviceName; // kembalikan sementara sampai dikonfirmasi
+      e.target.value = serviceName;
       openConfirmModal({
         badge: "Aksi Admin MANJAH",
         title: "Ubah Paket Layanan?",
