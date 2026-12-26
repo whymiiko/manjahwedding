@@ -204,7 +204,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-plum-100 pb-4">
           <div>
             <p class="text-[11px] font-extrabold uppercase tracking-wider text-plum-800">Kalender Jadwal</p>
-            <h2 class="font-serif text-xl sm:text-2xl font-bold text-plum-950">Agenda / Janji Temu MANJAH</h2>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-plum-950">Janji Temu MANJAH</h2>
           </div>
           <div id="appt-actions" class="flex flex-wrap gap-2"></div>
         </div>
@@ -402,27 +402,6 @@
       return readAllAppointments().filter((item) => String(item.bookingCode || "").toUpperCase() === code);
     }
 
-    function normalizeApptStatus(a) {
-      const s = String(a?.status || "").toLowerCase();
-      if (s === "rejected" || s === "cancelled" || s === "canceled" || s === "batal") return "cancelled";
-      if (s === "reschedule" || s === "rescheduled" || a?.rescheduledAt) return "reschedule";
-      if (s === "approved") return "approved";
-      return "pending";
-    }
-
-    function getStatusBadge(status) {
-      if (status === "cancelled") {
-        return `<span class="rounded-full bg-rose-600 text-white px-2.5 py-0.5 text-[10px] font-extrabold">Batal</span>`;
-      }
-      if (status === "reschedule") {
-        return `<span class="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-[10px] font-extrabold">Reschedule</span>`;
-      }
-      if (status === "approved") {
-        return `<span class="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold">Disetujui</span>`;
-      }
-      return `<span class="rounded-full bg-[#2D051F] text-[#D4AF37] border border-[#D4AF37]/60 px-2.5 py-0.5 text-[10px] font-extrabold">Menunggu</span>`;
-    }
-
     function renderReadonlyField(label, value, extraClass = "") {
       const display = value !== undefined && value !== null && String(value).trim() !== ""
         ? escapeHtml(String(value))
@@ -590,56 +569,8 @@
       `;
     }
 
-    function extractMeetingInfo(text = "") {
-      const raw = String(text || "");
-      const meetMatch = raw.match(/https?:\/\/meet\.google\.com\/[a-z0-9-]+/i);
-      const anyUrlMatch = raw.match(/https?:\/\/[^\s)]+/i);
-      const url = meetMatch ? meetMatch[0] : (anyUrlMatch ? anyUrlMatch[0] : "");
-      const pinMatch = raw.match(/PIN:\s*([0-9\s#]+)/i);
-      const pin = pinMatch ? pinMatch[1].trim() : "";
-      const cleanPlace = raw
-        .replace(/Google Meet joining info[\s\S]*$/i, "")
-        .replace(/Video call link:[\s\S]*$/i, "")
-        .trim();
-      return { url, pin, cleanPlace: cleanPlace || raw.trim() };
-    }
-
-    function formatCalendarDate(dateStr = "") {
-      if (!dateStr) return { day: "--", month: "---", full: "-" };
-      const parsed = new Date(dateStr);
-      if (Number.isNaN(parsed.getTime())) {
-        return { day: dateStr, month: "JADWAL", full: dateStr };
-      }
-      return {
-        day: parsed.toLocaleDateString("id-ID", { day: "2-digit" }),
-        month: parsed.toLocaleDateString("id-ID", { month: "short" }).toUpperCase(),
-        full: parsed.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
-      };
-    }
-
     function renderAgendaSection(code) {
-      const appts = getAppointmentsForCode(code);
-      document.getElementById("agenda-count-badge").textContent = String(appts.length);
-
-      let approvedCount = 0;
-      let rescheduleCount = 0;
-      let cancelledCount = 0;
-
-      appts.forEach((a) => {
-        const st = normalizeApptStatus(a);
-        if (st === "cancelled") cancelledCount += 1;
-        else if (st === "reschedule") rescheduleCount += 1;
-        else if (st === "approved") approvedCount += 1;
-      });
-
-      document.getElementById("count-approved").textContent = String(approvedCount);
-      document.getElementById("count-reschedule").textContent = String(rescheduleCount);
-      document.getElementById("count-cancelled").textContent = String(cancelledCount);
-
-      const actionsEl = document.getElementById("appt-actions");
-      const boxEl = document.getElementById("appt-preview-box");
-
-      actionsEl.innerHTML = `
+      document.getElementById("appt-actions").innerHTML = `
         <a
           href="../appointment/index.html#kode=${encodeURIComponent(code)}"
           class="min-h-[42px] inline-flex items-center rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 transition-colors"
@@ -648,58 +579,13 @@
         </a>
       `;
 
-      if (!appts.length) {
-        boxEl.innerHTML = `
-          <div class="rounded-2xl border border-dashed border-plum-200 bg-plum-50/40 p-5 text-center space-y-1.5">
-            <p class="font-bold text-plum-950">Belum ada agenda janji temu untuk kode ini.</p>
-            <p class="text-xs text-gray-600">Klik <strong>Ajukan Janji Temu</strong> untuk memilih tanggal dan slot jam.</p>
-          </div>
-        `;
-        return;
-      }
-
-      boxEl.innerHTML = appts
-        .slice()
-        .reverse()
-        .map((a) => {
-          const st = normalizeApptStatus(a);
-          const isCancelled = st === "cancelled";
-          const rowCls = isCancelled
-            ? "border-rose-300 bg-rose-50/70"
-            : "border-plum-100 bg-white hover:border-plum-800 hover:bg-plum-50/40";
-
-          return `
-            <div
-              role="button"
-              tabindex="0"
-              data-view-agenda="${escapeHtml(a.id)}"
-              class="rounded-2xl border ${rowCls} px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors"
-            >
-              <div class="min-w-0 flex-1 grid grid-cols-2 sm:grid-cols-4 items-center gap-x-2 gap-y-1">
-                <span class="font-mono font-extrabold text-plum-950 truncate ${isCancelled ? "line-through text-rose-900" : ""}">
-                  ${escapeHtml(a.id || "-")}
-                </span>
-                <span class="text-gray-700 font-mono text-[11px]">${escapeHtml(a.date || "-")}</span>
-                <span class="text-gray-600 text-[11px]">${escapeHtml(a.mode || "-")}</span>
-                <span class="justify-self-start sm:justify-self-end">${getStatusBadge(st)}</span>
-              </div>
-
-              <button
-                type="button"
-                data-view-agenda="${escapeHtml(a.id)}"
-                title="Lihat Detail"
-                aria-label="Lihat Detail ${escapeHtml(a.id)}"
-                class="h-9 w-9 rounded-xl border border-plum-200 bg-plum-50/70 hover:bg-plum-950 hover:text-gold text-plum-950 flex items-center justify-center shrink-0 transition-colors"
-              >
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-              </button>
-            </div>
-          `;
-        })
-        .join("");
+      window.renderManjahAgendaList({
+        container: "#appt-preview-box",
+        bookingCode: code,
+        mode: "client",
+        showStats: true,
+        onView: (item) => openAgendaDetailModal(item.id),
+      });
     }
 
     function showExpired(reason, autoRedirect = true) {
@@ -767,98 +653,23 @@
     const agendaDetailModal = document.getElementById("agenda-detail-modal");
 
     function openAgendaDetailModal(apptId) {
-      const code = currentActiveCode;
-      const a = getAppointmentsForCode(code).find((item) => String(item.id) === String(apptId));
+      const a = getAppointmentsForCode(currentActiveCode).find((item) => String(item.id) === String(apptId));
       if (!a) return;
 
-      const st = normalizeApptStatus(a);
-      const isCancelled = st === "cancelled";
-      const locRaw = a.locationSummary || a.location || "-";
-      const info = extractMeetingInfo(locRaw);
-      const meetUrl = a.meetLink || a.meetingUrl || info.url;
-
-      const badge = document.getElementById("agenda-modal-status");
-      badge.textContent =
-        st === "cancelled" ? "Batal" :
-        st === "reschedule" ? "Reschedule" :
-        st === "approved" ? "Disetujui" : "Menunggu";
-
-      badge.className =
-        st === "cancelled"
-          ? "inline-block rounded-full bg-rose-600 text-white px-2.5 py-0.5 text-[10px] font-extrabold"
-          : st === "reschedule"
-            ? "inline-block rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-[10px] font-extrabold"
-            : st === "approved"
-              ? "inline-block rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold"
-              : "inline-block rounded-full bg-[#2D051F] text-[#D4AF37] border border-[#D4AF37]/60 px-2.5 py-0.5 text-[10px] font-extrabold";
-
-      const titleLabel = a.customActivity ? `${a.category}: ${a.customActivity}` : a.category;
-      document.getElementById("agenda-modal-title").textContent = titleLabel || "Janji Temu";
-      document.getElementById("agenda-modal-id").textContent = `ID: ${a.id}`;
-
-      const linkRowHtml = meetUrl
-        ? `
-          <dt class="col-span-4 font-bold text-[#2D051F]">Link</dt>
-          <dd class="col-span-8">
-            ${
-              isCancelled
-                ? `<span class="text-gray-400 cursor-not-allowed select-none break-all" aria-disabled="true">${escapeHtml(meetUrl)}</span>`
-                : `<a href="${escapeHtml(meetUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#540D3A] underline hover:text-[#2D051F] break-all">Buka Meeting ↗</a>`
-            }
-            ${info.pin ? `<span class="text-gray-500 ml-1.5">(PIN: ${escapeHtml(info.pin)})</span>` : ""}
-          </dd>
-        `
-        : "";
-
-      document.getElementById("agenda-modal-body").innerHTML = `
-        <dt class="col-span-4 font-bold text-[#2D051F]">Klien</dt>
-        <dd class="col-span-8">${escapeHtml(a.clientName || "-")}</dd>
-        <dt class="col-span-4 font-bold text-[#2D051F]">Tanggal</dt>
-        <dd class="col-span-8 font-mono">${escapeHtml(a.date || "-")}</dd>
-        <dt class="col-span-4 font-bold text-[#2D051F]">Jam</dt>
-        <dd class="col-span-8 font-mono tabular-nums">${escapeHtml(a.timeSlot || "-")}</dd>
-        <dt class="col-span-4 font-bold text-[#2D051F]">Mode</dt>
-        <dd class="col-span-8">${escapeHtml(a.mode || "-")}</dd>
-        <dt class="col-span-4 font-bold text-[#2D051F]">Lokasi</dt>
-        <dd class="col-span-8 break-words">${escapeHtml(info.cleanPlace)}</dd>
-        ${linkRowHtml}
-        <dt class="col-span-4 font-bold text-[#2D051F]">Kontak</dt>
-        <dd class="col-span-8">${escapeHtml(a.phone || "-")}</dd>
-        <dt class="col-span-4 font-bold text-[#2D051F]">Email</dt>
-        <dd class="col-span-8 break-all">${escapeHtml(a.email || "-")}</dd>
-        <dt class="col-span-4 font-bold text-[#2D051F]">Catatan</dt>
-        <dd class="col-span-8 break-words">${escapeHtml(a.notes || "")}</dd>
-        ${
-          isCancelled && a.cancelReason
-            ? `<dt class="col-span-4 font-bold text-rose-800">Alasan Batal</dt><dd class="col-span-8 text-rose-700">${escapeHtml(a.cancelReason)}</dd>`
-            : ""
-        }
-      `;
-
-      const actionsEl = document.getElementById("agenda-modal-actions");
-      if (isCancelled) {
-        actionsEl.innerHTML = `<span class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-extrabold text-rose-700 cursor-not-allowed select-none" aria-disabled="true">Batal (View Only)</span>`;
-      } else {
-        actionsEl.innerHTML = `
-          <a
-            href="../appointment/index.html?reschedule=${encodeURIComponent(a.id)}#kode=${encodeURIComponent(code)}"
-            class="rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold px-4 py-2 transition-colors"
-          >
-            Reschedule
-          </a>
-          <button
-            type="button"
-            data-cancel-appt-id="${escapeHtml(a.id)}"
-            class="rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-bold px-4 py-2 transition-colors"
-          >
-            Batal
-          </button>
-        `;
-      }
+      window.fillManjahAgendaModal({
+        item: a,
+        mode: "client",
+        bookingCode: currentActiveCode,
+        statusSelector: "#agenda-modal-status",
+        titleSelector: "#agenda-modal-title",
+        idSelector: "#agenda-modal-id",
+        bodySelector: "#agenda-modal-body",
+        actionsSelector: "#agenda-modal-actions",
+      });
 
       agendaDetailModal.classList.remove("hidden");
     }
-    
+
     function closeAgendaDetailModal() {
       agendaDetailModal.classList.add("hidden");
     }
@@ -866,19 +677,6 @@
     document.getElementById("close-agenda-detail-modal").addEventListener("click", closeAgendaDetailModal);
     agendaDetailModal.addEventListener("click", (e) => {
       if (e.target === agendaDetailModal) closeAgendaDetailModal();
-    });
-
-    const agendaBoxEl = document.getElementById("appt-preview-box");
-    agendaBoxEl.addEventListener("click", (e) => {
-      const target = e.target.closest("[data-view-agenda]");
-      if (target) openAgendaDetailModal(target.dataset.viewAgenda);
-    });
-    agendaBoxEl.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      const target = e.target.closest("[data-view-agenda]");
-      if (!target) return;
-      e.preventDefault();
-      openAgendaDetailModal(target.dataset.viewAgenda);
     });
 
     // Modal Pembatalan Agenda

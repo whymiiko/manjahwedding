@@ -76,7 +76,7 @@
       <div class="space-y-1">
         <h1 class="font-serif text-2xl sm:text-4xl font-bold leading-tight">Cek Kode Booking</h1>
         <p class="text-xs sm:text-sm text-plum-100/90 max-w-2xl">
-          Masukkan kode booking aktif lalu pindah tab antara <strong>Formulir Konsultasi</strong> dan <strong>Agenda</strong> tanpa scroll panjang.
+          <strong>Masukkan kode booking aktif</strong> lalu gunakan fitur yang tersedia.
         </p>
       </div>
 
@@ -134,7 +134,7 @@
       <div
         role="tablist"
         aria-label="Navigasi Detail Booking"
-        class="sticky top-16 md:top-20 z-20 grid grid-cols-2 gap-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-plum-100 p-1.5 shadow-card"
+        class="sticky top-16 md:top-20 z-20 grid grid-cols-3 gap-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-plum-100 p-1.5 shadow-card"
       >
         <button
           id="tab-btn-form"
@@ -161,6 +161,9 @@
           <span id="agenda-count-badge" class="rounded-full bg-plum-100 text-plum-950 text-[10px] font-extrabold px-2 py-0.5 tabular-nums">
             0
           </span>
+        </button>
+        <button id="tab-btn-riwayat" type="button" role="tab" aria-selected="false" aria-controls="tab-panel-riwayat" data-tab="riwayat" class="min-h-[46px] rounded-xl px-2 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all text-plum-900 hover:bg-plum-50">
+          <span>Riwayat</span>
         </button>
       </div>
 
@@ -208,7 +211,7 @@
           </div>
           <div id="appt-actions" class="flex flex-wrap gap-2"></div>
         </div>
-
+        
         <!-- Ringkasan Status Agenda -->
         <div id="agenda-status-summary" class="grid grid-cols-3 gap-2.5">
           <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 flex items-center justify-between">
@@ -227,9 +230,17 @@
 
         <div id="appt-preview-box" class="space-y-3 text-sm"></div>
       </div>
+
+      <!-- TAB 3: Riwayat -->
+        <div
+          id="tab-panel-riwayat"
+          role="tabpanel"
+          aria-labelledby="tab-btn-riwayat"
+          class="hidden space-y-4"
+        ></div>
     </section>
   </main>
-
+  
   <!-- Modal Detail Agenda -->
   <div id="agenda-detail-modal" class="fixed inset-0 z-[110] hidden bg-plum-950/75 backdrop-blur-sm p-3 sm:p-5 flex items-end sm:items-center justify-center">
     <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -292,6 +303,9 @@
   <!-- Daftar Agenda -->
   <script src="../assets/manjah-agenda-list.js"></script>
 
+  <!-- Riwayat -->
+  <script src="../assets/manjah-riwayat.js"></script>
+
   <script>
     const STORE_BOOKINGS_KEY = "manjah_bookings_v1";
     const STORE_USER_APPTS_KEY = "manjah_user_appointments_v1";
@@ -302,8 +316,12 @@
     let pendingCancelApptId = null;
     let currentActiveCode = "";
     let currentTab = (() => {
-      try { return sessionStorage.getItem(STORE_ACTIVE_TAB_KEY) === "agenda" ? "agenda" : "form"; }
-      catch (_) { return "form"; }
+      try {
+        const saved = sessionStorage.getItem(STORE_ACTIVE_TAB_KEY);
+        return ["form", "agenda", "riwayat"].includes(saved) ? saved : "form";
+      } catch (_) {
+        return "form";
+      }
     })();
 
     const PAX_PRICES = {
@@ -342,28 +360,30 @@
     }
 
     function setActiveTab(tabName) {
-      currentTab = tabName === "agenda" ? "agenda" : "form";
+      const valid = ["form", "agenda", "riwayat"];
+      currentTab = valid.includes(tabName) ? tabName : "form";
       try { sessionStorage.setItem(STORE_ACTIVE_TAB_KEY, currentTab); } catch (_) {}
 
-      const isAgenda = currentTab === "agenda";
-      const btnForm = document.getElementById("tab-btn-form");
-      const btnAgenda = document.getElementById("tab-btn-agenda");
-      const panelForm = document.getElementById("tab-panel-form");
-      const panelAgenda = document.getElementById("tab-panel-agenda");
+      const activeCls = "min-h-[46px] rounded-xl px-2 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all bg-plum-950 text-white shadow-sm";
+      const idleCls = "min-h-[46px] rounded-xl px-2 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all text-plum-900 hover:bg-plum-50";
 
-      btnForm.setAttribute("aria-selected", String(!isAgenda));
-      btnAgenda.setAttribute("aria-selected", String(isAgenda));
+      valid.forEach((t) => {
+        const isOn = currentTab === t;
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`tab-panel-${t}`);
+        if (btn) {
+          btn.setAttribute("aria-selected", String(isOn));
+          btn.className = isOn ? activeCls : idleCls;
+        }
+        if (panel) panel.classList.toggle("hidden", !isOn);
+      });
 
-      btnForm.className = !isAgenda
-        ? "min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-plum-950 text-white shadow-sm"
-        : "min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all text-plum-900 hover:bg-plum-50";
-
-      btnAgenda.className = isAgenda
-        ? "min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-plum-950 text-white shadow-sm"
-        : "min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all text-plum-900 hover:bg-plum-50";
-
-      panelForm.classList.toggle("hidden", isAgenda);
-      panelAgenda.classList.toggle("hidden", !isAgenda);
+      if (currentTab === "riwayat" && currentActiveCode && window.renderManjahRiwayatTab) {
+        window.renderManjahRiwayatTab({
+          container: "#tab-panel-riwayat",
+          bookingCode: currentActiveCode,
+        });
+      }
     }
 
     function getBookingRecord(code) {
@@ -625,6 +645,14 @@
 
       document.getElementById("form-preview-sheet").innerHTML = renderManjahFormSheet(record, code);
       renderAgendaSection(code);
+
+      if (currentTab !== "riwayat" && window.renderManjahRiwayatTab) {
+        window.renderManjahRiwayatTab({
+          container: "#tab-panel-riwayat",
+          bookingCode: code,
+        });
+      }
+
       setActiveTab(currentTab);
     }
 
