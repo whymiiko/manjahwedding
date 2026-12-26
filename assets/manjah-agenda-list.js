@@ -156,7 +156,7 @@
       state.statusFilter !== "all";
 
     return `
-      <div class="rounded-2xl border border-plum-100 bg-plum-50/40 p-3 space-y-2.5 text-xs">
+      <div class="rounded-2xl border border-gold/40 bg-plum-950 text-gold p-3.5 space-y-2.5 text-xs shadow-card">
         <div class="flex flex-col sm:flex-row gap-2">
           <div class="relative flex-1">
             <input
@@ -164,15 +164,15 @@
               data-manjah-filter="search"
               value="${escapeHtml(state.search)}"
               placeholder="Cari ID Janji Temu / Kode Booking..."
-              class="w-full rounded-xl border border-plum-200 bg-white px-3 py-2 text-xs text-plum-950 focus:outline-none focus:ring-2 focus:ring-plum-800"
+              class="w-full rounded-xl border border-gold/40 bg-white px-3 py-2 text-xs font-medium text-plum-950 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gold"
             />
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <label class="flex items-center gap-1.5 text-[11px] font-bold text-plum-900">
+            <label class="flex items-center gap-1.5 text-[11px] font-bold text-gold">
               <span>Tampil:</span>
               <select
                 data-manjah-filter="pageSize"
-                class="rounded-xl border border-plum-200 bg-white px-2.5 py-2 text-xs font-bold text-plum-950 focus:outline-none focus:ring-2 focus:ring-plum-800"
+                class="rounded-xl border border-gold/40 bg-white px-2.5 py-2 text-xs font-bold text-plum-950 focus:outline-none focus:ring-2 focus:ring-gold"
               >
                 <option value="5" ${state.pageSize === 5 ? "selected" : ""}>5</option>
                 <option value="10" ${state.pageSize === 10 ? "selected" : ""}>10</option>
@@ -187,7 +187,7 @@
                 ? `<button
                     type="button"
                     data-manjah-reset-filter
-                    class="rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 font-bold px-3 py-2 text-[11px] transition-colors"
+                    class="rounded-xl border border-gold bg-gold hover:bg-gold-light text-plum-950 font-extrabold px-3 py-2 text-[11px] transition-colors"
                   >
                     Reset
                   </button>`
@@ -198,28 +198,28 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div>
-            <label class="block text-[10px] font-bold text-gray-500 mb-0.5">Dari Tanggal</label>
+            <label class="block text-[10px] font-bold text-gold/90 mb-0.5">Dari Tanggal</label>
             <input
               type="date"
               data-manjah-filter="startDate"
               value="${escapeHtml(state.startDate)}"
-              class="w-full rounded-xl border border-plum-200 bg-white px-2.5 py-1.5 text-[11px] text-plum-950 focus:outline-none focus:ring-2 focus:ring-plum-800"
+              class="w-full rounded-xl border border-gold/40 bg-white px-2.5 py-1.5 text-[11px] text-plum-950 focus:outline-none focus:ring-2 focus:ring-gold"
             />
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-gray-500 mb-0.5">Sampai Tanggal</label>
+            <label class="block text-[10px] font-bold text-gold/90 mb-0.5">Sampai Tanggal</label>
             <input
               type="date"
               data-manjah-filter="endDate"
               value="${escapeHtml(state.endDate)}"
-              class="w-full rounded-xl border border-plum-200 bg-white px-2.5 py-1.5 text-[11px] text-plum-950 focus:outline-none focus:ring-2 focus:ring-plum-800"
+              class="w-full rounded-xl border border-gold/40 bg-white px-2.5 py-1.5 text-[11px] text-plum-950 focus:outline-none focus:ring-2 focus:ring-gold"
             />
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-gray-500 mb-0.5">Mode</label>
+            <label class="block text-[10px] font-bold text-gold/90 mb-0.5">Mode</label>
             <select
               data-manjah-filter="modeFilter"
-              class="w-full rounded-xl border border-plum-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-plum-950 focus:outline-none focus:ring-2 focus:ring-plum-800"
+              class="w-full rounded-xl border border-gold/40 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-plum-950 focus:outline-none focus:ring-2 focus:ring-gold"
             >
               <option value="all" ${state.modeFilter === "all" ? "selected" : ""}>Semua Mode</option>
               <option value="Online" ${state.modeFilter === "Online" ? "selected" : ""}>Online</option>
@@ -227,10 +227,10 @@
             </select>
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-gray-500 mb-0.5">Status</label>
+            <label class="block text-[10px] font-bold text-gold/90 mb-0.5">Status</label>
             <select
               data-manjah-filter="statusFilter"
-              class="w-full rounded-xl border border-plum-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-plum-950 focus:outline-none focus:ring-2 focus:ring-plum-800"
+              class="w-full rounded-xl border border-gold/40 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-plum-950 focus:outline-none focus:ring-2 focus:ring-gold"
             >
               ${statusOptions
                 .map(
@@ -242,8 +242,8 @@
           </div>
         </div>
 
-        <div class="text-[11px] text-gray-500 flex items-center justify-between pt-0.5">
-          <span>Hasil: <strong class="text-plum-950">${totalFiltered}</strong> dari ${totalAll} data</span>
+        <div class="text-[11px] text-gold/85 flex items-center justify-between pt-0.5">
+          <span>Hasil: <strong class="text-white">${totalFiltered}</strong> dari ${totalAll} data</span>
         </div>
       </div>
     `;
