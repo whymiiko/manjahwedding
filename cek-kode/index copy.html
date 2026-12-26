@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2D051F" />
+  <title>Cek Kode Booking — MANJAH Wedding Organizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            plum: {
+              950: '#2D051F',
+              900: '#3B0828',
+              800: '#540D3A',
+              700: '#6B134B',
+              100: '#F8ECF3',
+              50: '#FDF2F8',
+            },
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#E6CA67',
+            },
+            ink: '#1F2937',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            plum: '0 20px 45px -15px rgba(59, 8, 40, 0.25)',
+            card: '0 10px 30px -12px rgba(31, 41, 55, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .safe-pb {
+      padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) {
+      .safe-pb {
+        padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+      }
+    }
+  </style>
+</head>
+<body
+  data-nav-mode="default"
+  data-active-nav="formulir"
+  class="bg-plum-50/40 text-ink font-sans antialiased selection:bg-plum-800 selection:text-white overflow-x-hidden safe-pb"
+>
+  <div id="manjah-header-mount"></div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5">
+    <!-- Header & Input Kode -->
+    <section class="rounded-3xl bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 text-white p-5 sm:p-7 shadow-plum space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="inline-flex items-center rounded-full bg-white/10 border border-white/20 px-3 py-1 text-[11px] font-semibold text-gold">
+          MANJAH Booking Portal
+        </span>
+        <span id="active-code-pill" class="hidden rounded-full bg-emerald-400/20 border border-emerald-300/40 px-3 py-1 text-[11px] font-mono font-bold text-emerald-200">
+          -
+        </span>
+      </div>
+
+      <div class="space-y-1">
+        <h1 class="font-serif text-2xl sm:text-4xl font-bold leading-tight">Cek Kode Booking</h1>
+        <p class="text-xs sm:text-sm text-plum-100/90 max-w-2xl">
+          Masukkan kode booking aktif lalu pindah tab antara <strong>Formulir Konsultasi</strong> dan <strong>Agenda</strong> tanpa scroll panjang.
+        </p>
+      </div>
+
+      <form id="check-code-form" class="flex flex-col sm:flex-row gap-2.5">
+        <input
+          id="code-input"
+          type="text"
+          required
+          autocomplete="off"
+          autocapitalize="characters"
+          placeholder="Contoh: MNJ-2TSEPB"
+          class="flex-1 min-h-[48px] rounded-2xl bg-white text-plum-950 px-4 py-3 text-sm sm:text-base font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-gold"
+        />
+        <button
+          type="submit"
+          class="min-h-[48px] rounded-2xl bg-gold hover:bg-gold-light active:scale-[0.99] text-plum-950 font-extrabold text-sm px-6 py-3 transition-all shrink-0"
+        >
+          Cek Kode Booking
+        </button>
+      </form>
+
+      <div id="code-feedback" class="text-xs text-plum-100/85">
+        Belum ada kode yang dicek.
+      </div>
+    </section>
+
+    <!-- Status Kadaluarsa / Tidak Ditemukan -->
+    <section id="expired-panel" class="hidden rounded-3xl bg-white border-2 border-rose-200 shadow-card p-5 sm:p-7 space-y-4">
+      <div class="inline-flex items-center rounded-full bg-rose-100 text-rose-800 px-3 py-1 text-xs font-extrabold">
+        Kode Kadaluarsa / Tidak Aktif
+      </div>
+      <h2 class="font-serif text-xl sm:text-2xl font-bold text-plum-950">Kode Booking Tidak Dapat Digunakan</h2>
+      <p id="expired-reason" class="text-sm text-gray-600">
+        Kode booking sudah kadaluarsa atau tidak ditemukan. Silakan isi Formulir MANJAH kembali untuk menerbitkan kode baru sebelum mengajukan janji temu.
+      </p>
+      <div class="flex flex-wrap gap-2.5 pt-1">
+        <a
+          href="../form-manjah/index.html"
+          class="min-h-[44px] inline-flex items-center rounded-2xl bg-plum-950 hover:bg-plum-800 text-white text-sm font-bold px-5 py-2.5 transition-colors"
+        >
+          Isi Form MANJAH Sekarang →
+        </a>
+        <button
+          id="btn-auto-redirect-form"
+          type="button"
+          class="min-h-[44px] rounded-2xl border border-plum-200 text-plum-900 hover:bg-plum-50 text-sm font-bold px-4 py-2.5 transition-colors"
+        >
+          Batal Auto-Redirect
+        </button>
+      </div>
+    </section>
+
+    <!-- Panel Aktif: Switcher Tab -->
+    <section id="active-panel" class="hidden space-y-4">
+      <div
+        role="tablist"
+        aria-label="Navigasi Detail Booking"
+        class="sticky top-16 md:top-20 z-20 grid grid-cols-2 gap-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-plum-100 p-1.5 shadow-card"
+      >
+        <button
+          id="tab-btn-form"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="tab-panel-form"
+          data-tab="form"
+          class="min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-plum-950 text-white shadow-sm"
+        >
+          <span>Formulir Konsultasi</span>
+        </button>
+
+        <button
+          id="tab-btn-agenda"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-panel-agenda"
+          data-tab="agenda"
+          class="min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all text-plum-900 hover:bg-plum-50"
+        >
+          <span>Agenda</span>
+          <span id="agenda-count-badge" class="rounded-full bg-plum-100 text-plum-950 text-[10px] font-extrabold px-2 py-0.5 tabular-nums">
+            0
+          </span>
+        </button>
+      </div>
+
+      <!-- TAB 1: Formulir Konsultasi Lengkap (Card 01 - Card 05 + Rincian Paket) -->
+      <div
+        id="tab-panel-form"
+        role="tabpanel"
+        aria-labelledby="tab-btn-form"
+        class="rounded-3xl bg-white border border-plum-100 shadow-card p-5 sm:p-6 space-y-5"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-plum-100 pb-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-0.5">
+                Kode Aktif: <span id="active-code-badge" class="font-mono ml-1">-</span>
+              </span>
+              <span id="active-expiry-text" class="text-[11px] text-gray-500">-</span>
+            </div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-plum-950">Formulir Konsultasi MANJAH</h2>
+          </div>
+
+          <a
+            id="btn-edit-form"
+            href="../form-manjah/index.html"
+            class="min-h-[42px] inline-flex items-center justify-center rounded-xl bg-plum-950 hover:bg-plum-800 text-white text-xs font-bold px-4 py-2.5 transition-colors shrink-0"
+          >
+            ✎ Edit Formulir
+          </a>
+        </div>
+
+        <div id="form-preview-sheet" class="space-y-4 text-sm"></div>
+      </div>
+
+      <!-- TAB 2: Agenda / Janji Temu MANJAH -->
+      <div
+        id="tab-panel-agenda"
+        role="tabpanel"
+        aria-labelledby="tab-btn-agenda"
+        class="hidden rounded-3xl bg-white border border-plum-100 shadow-card p-5 sm:p-6 space-y-4"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-plum-100 pb-4">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-plum-800">Kalender Jadwal</p>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-plum-950">Agenda / Janji Temu MANJAH</h2>
+          </div>
+          <div id="appt-actions" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Ringkasan Status Agenda -->
+        <div id="agenda-status-summary" class="grid grid-cols-3 gap-2.5">
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-900">Disetujui</span>
+            <span id="count-approved" class="font-mono text-base font-extrabold text-emerald-800 tabular-nums">0</span>
+          </div>
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-900">Reschedule</span>
+            <span id="count-reschedule" class="font-mono text-base font-extrabold text-amber-800 tabular-nums">0</span>
+          </div>
+          <div class="rounded-2xl border border-rose-200 bg-rose-50/70 px-3.5 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-bold text-rose-900">Batal</span>
+            <span id="count-cancelled" class="font-mono text-base font-extrabold text-rose-800 tabular-nums">0</span>
+          </div>
+        </div>
+
+        <div id="appt-preview-box" class="space-y-3 text-sm"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Detail Agenda -->
+  <div id="agenda-detail-modal" class="fixed inset-0 z-[110] hidden bg-plum-950/75 backdrop-blur-sm p-3 sm:p-5 flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-plum-100 pb-3.5">
+        <div>
+          <span id="agenda-modal-status" class="inline-block rounded-full bg-plum-950 text-gold border border-gold/60 px-2.5 py-0.5 text-[10px] font-extrabold">Menunggu</span>
+          <h3 id="agenda-modal-title" class="font-serif text-xl sm:text-2xl font-bold text-plum-950 mt-2">-</h3>
+          <p id="agenda-modal-id" class="font-mono text-xs text-gray-500 mt-0.5">-</p>
+        </div>
+        <button id="close-agenda-detail-modal" type="button" aria-label="Tutup modal detail" class="h-9 w-9 rounded-full bg-plum-50 hover:bg-plum-100 text-plum-950 font-bold shrink-0">✕</button>
+      </div>
+
+      <dl id="agenda-modal-body" class="grid grid-cols-12 gap-y-2.5 gap-x-3 text-xs sm:text-sm text-gray-700"></dl>
+
+      <div id="agenda-modal-actions" class="flex flex-wrap items-center justify-start gap-2 pt-3 border-t border-plum-100"></div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Pembatalan Agenda -->
+  <div id="cancel-appt-modal" class="fixed inset-0 z-[120] hidden bg-plum-950/75 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-widest text-rose-700">Konfirmasi Pembatalan</p>
+          <h3 class="font-serif text-xl font-bold text-plum-950">Batalkan Janji Temu?</h3>
+          <p id="cancel-appt-id-label" class="font-mono text-xs text-gray-500 mt-0.5">-</p>
+        </div>
+        <button id="close-cancel-modal" type="button" class="h-8 w-8 rounded-full bg-plum-50 text-plum-950 font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-gray-600 leading-relaxed">
+        Agenda akan tetap tersimpan di daftar dengan status <strong>Batal</strong> sebagai riwayat.
+      </p>
+
+      <div>
+        <label for="cancel-reason-input" class="block text-xs font-bold text-plum-950 mb-1">Alasan Pembatalan (Opsional)</label>
+        <input
+          id="cancel-reason-input"
+          type="text"
+          placeholder="Contoh: Penyesuaian jadwal keluarga / pindah tanggal"
+          class="w-full rounded-xl border border-plum-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-plum-800"
+        />
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="abort-cancel-appt-btn" type="button" class="min-h-[42px] rounded-xl border border-plum-200 px-4 py-2 text-xs font-bold text-plum-950 hover:bg-plum-50">
+          Kembali
+        </button>
+        <button id="confirm-cancel-appt-btn" type="button" class="min-h-[42px] rounded-xl bg-rose-700 hover:bg-rose-800 px-4 py-2 text-xs font-extrabold text-white">
+          Ya, Batalkan Agenda
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav Mount -->
+  <div id="manjah-bottom-nav-mount"></div>
+  <script src="../assets/manjah-nav.js"></script>
+
+  <!-- Daftar Agenda -->
+  <script src="../assets/manjah-agenda-list.js"></script>
+
+  <script>
+    const STORE_BOOKINGS_KEY = "manjah_bookings_v1";
+    const STORE_USER_APPTS_KEY = "manjah_user_appointments_v1";
+    const STORE_ACTIVE_CODE_KEY = "manjah_active_booking_code";
+    const STORE_ACTIVE_TAB_KEY = "manjah_check_active_tab";
+
+    let redirectTimer = null;
+    let pendingCancelApptId = null;
+    let currentActiveCode = "";
+    let currentTab = (() => {
+      try { return sessionStorage.getItem(STORE_ACTIVE_TAB_KEY) === "agenda" ? "agenda" : "form"; }
+      catch (_) { return "form"; }
+    })();
+
+    const PAX_PRICES = {
+      "Intimate (200 Pax)": 45000000,
+      "Classic (400 Pax)": 72000000,
+      "Favorite & Medium (500 Pax)": 88500000,
+      "Elegance (600 Pax)": 95000000,
+      "Royal (800 Pax)": 115000000,
+      "Grand & Royal (1000 Pax)": 135500000,
+    };
+
+    const ADDON_PRICES = {
+      "Live Band Akustik": 4500000,
+      "Photobooth Unlimited": 3500000,
+      "Konten Kreator & Reels": 5000000,
+      "Extra Crew WO": 3000000,
+    };
+
+    const SERVICE_PRICES = {
+      "Wedding Planner": 20000000,
+      "Wedding On The Day": 5000000,
+      "Engagement Planner": 20000000,
+      "All in Wedding": 80000000,
+    };
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatRp(n) {
+      return "Rp " + Math.max(0, Number(n || 0)).toLocaleString("id-ID");
+    }
+
+    function setActiveTab(tabName) {
+      currentTab = tabName === "agenda" ? "agenda" : "form";
+      try { sessionStorage.setItem(STORE_ACTIVE_TAB_KEY, currentTab); } catch (_) {}
+
+      const isAgenda = currentTab === "agenda";
+      const btnForm = document.getElementById("tab-btn-form");
+      const btnAgenda = document.getElementById("tab-btn-agenda");
+      const panelForm = document.getElementById("tab-panel-form");
+      const panelAgenda = document.getElementById("tab-panel-agenda");
+
+      btnForm.setAttribute("aria-selected", String(!isAgenda));
+      btnAgenda.setAttribute("aria-selected", String(isAgenda));
+
+      btnForm.className = !isAgenda
+        ? "min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-plum-950 text-white shadow-sm"
+        : "min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all text-plum-900 hover:bg-plum-50";
+
+      btnAgenda.className = isAgenda
+        ? "min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-plum-950 text-white shadow-sm"
+        : "min-h-[46px] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all text-plum-900 hover:bg-plum-50";
+
+      panelForm.classList.toggle("hidden", isAgenda);
+      panelAgenda.classList.toggle("hidden", !isAgenda);
+    }
+
+    function getBookingRecord(code) {
+      try {
+        const db = JSON.parse(localStorage.getItem(STORE_BOOKINGS_KEY) || "{}");
+        return db[code] || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function isBookingExpired(record) {
+      if (!record) return true;
+      const exp = record.expiresAt || record.expiredAt;
+      if (!exp) return false;
+      const ts = typeof exp === "number" ? exp : Date.parse(exp);
+      return Number.isFinite(ts) && Date.now() > ts;
+    }
+
+    function readAllAppointments() {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORE_USER_APPTS_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeAllAppointments(list) {
+      try {
+        localStorage.setItem(STORE_USER_APPTS_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function getAppointmentsForCode(code) {
+      return readAllAppointments().filter((item) => String(item.bookingCode || "").toUpperCase() === code);
+    }
+
+    function normalizeApptStatus(a) {
+      const s = String(a?.status || "").toLowerCase();
+      if (s === "rejected" || s === "cancelled" || s === "canceled" || s === "batal") return "cancelled";
+      if (s === "reschedule" || s === "rescheduled" || a?.rescheduledAt) return "reschedule";
+      if (s === "approved") return "approved";
+      return "pending";
+    }
+
+    function getStatusBadge(status) {
+      if (status === "cancelled") {
+        return `<span class="rounded-full bg-rose-600 text-white px-2.5 py-0.5 text-[10px] font-extrabold">Batal</span>`;
+      }
+      if (status === "reschedule") {
+        return `<span class="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-[10px] font-extrabold">Reschedule</span>`;
+      }
+      if (status === "approved") {
+        return `<span class="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold">Disetujui</span>`;
+      }
+      return `<span class="rounded-full bg-[#2D051F] text-[#D4AF37] border border-[#D4AF37]/60 px-2.5 py-0.5 text-[10px] font-extrabold">Menunggu</span>`;
+    }
+
+    function renderReadonlyField(label, value, extraClass = "") {
+      const display = value !== undefined && value !== null && String(value).trim() !== ""
+        ? escapeHtml(String(value))
+        : '<span class="text-gray-400 italic">-</span>';
+      return `
+        <div class="${extraClass}">
+          <div class="text-[11px] font-bold text-plum-950 mb-1">${escapeHtml(label)}</div>
+          <div class="w-full rounded-xl border border-plum-200 bg-plum-50/50 px-3.5 py-2.5 text-sm font-medium text-plum-950 break-words">
+            ${display}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPricingBreakdown(record) {
+      const wp = record.weddingPax || {};
+      const data = record.data || {};
+      const paxName = wp.paxName || data.weddingPax || "";
+      const paxBase = Number(wp.paxBase ?? PAX_PRICES[paxName] ?? 0);
+
+      const rawAddons = Array.isArray(wp.addons) ? wp.addons : [];
+      const addons = rawAddons.map((a) => {
+        if (typeof a === "object" && a !== null) {
+          return { name: a.name || "", price: Number(a.price ?? ADDON_PRICES[a.name] ?? 0) };
+        }
+        return { name: String(a), price: Number(ADDON_PRICES[String(a)] ?? 0) };
+      }).filter((a) => a.name);
+
+      const addonsSubtotal = Number(wp.addonsSubtotal ?? addons.reduce((s, a) => s + a.price, 0));
+      const serviceName = wp.serviceName ?? data.weddingService ?? "";
+      const serviceSubtotal = Number(wp.serviceSubtotal ?? (serviceName ? (SERVICE_PRICES[serviceName] || 0) : 0));
+      const total = Number(wp.total ?? (paxBase + addonsSubtotal + serviceSubtotal));
+
+      return { paxName, paxBase, addons, addonsSubtotal, serviceName, serviceSubtotal, total };
+    }
+
+    function renderManjahFormSheet(record, code) {
+      const data = record.data || record;
+      const receiver = record.bookingReceiver || {};
+      const cpw = data.cpw || {};
+      const cpp = data.cpp || {};
+      const ev = record.event || {};
+      const pricing = buildPricingBreakdown(record);
+
+      const bookingName = receiver.name || data.bookingName || "";
+      const bookingWa = receiver.wa || data.bookingWa || "";
+      const bookingEmail = receiver.email || data.bookingEmail || "";
+
+      const eventDate = ev.date || data.eventDate || "";
+      const eventCity = ev.city || data.eventCity || "";
+      const eventTheme = ev.theme || data.weddingTheme || "";
+      const venueSummary = ev.venueSummary || ev.venueOption || "-";
+      const cateringSummary = ev.cateringSummary || ev.cateringOption || "-";
+      const notes = ev.notes || data.notes || "";
+
+      const addonsRows = pricing.addons.length
+        ? pricing.addons
+            .map(
+              (a) => `
+                <div class="flex items-center justify-between gap-2 py-1.5 px-3 rounded-xl bg-white border border-plum-100 text-xs">
+                  <span class="font-semibold text-plum-950">${escapeHtml(a.name)}</span>
+                  <span class="font-mono font-bold text-plum-800">+${escapeHtml(formatRp(a.price))}</span>
+                </div>
+              `
+            )
+            .join("")
+        : `<p class="text-xs text-gray-500 italic">Tidak ada add-on dipilih.</p>`;
+
+      return `
+        <section class="rounded-2xl border border-plum-100 bg-white p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">Card 01</span>
+              <h3 class="font-serif text-lg font-bold text-plum-950">Data Penerima Kode Booking</h3>
+            </div>
+            <span class="font-mono text-xs font-bold text-plum-900 bg-plum-50 border border-plum-200 rounded-full px-3 py-1">${escapeHtml(code)}</span>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3">
+            ${renderReadonlyField("Nama Penerima", bookingName)}
+            ${renderReadonlyField("Nomor WA", bookingWa)}
+            ${renderReadonlyField("Email", bookingEmail)}
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-plum-100 bg-white p-4 sm:p-5 space-y-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">Card 02</span>
+            <h3 class="font-serif text-lg font-bold text-plum-950">Identitas, Kontak &amp; IG CPW / CPP</h3>
+          </div>
+          <div class="rounded-2xl bg-plum-50/50 border border-plum-100 p-3.5 space-y-2.5">
+            <p class="text-xs font-extrabold text-plum-950">CPW (Wanita)</p>
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              ${renderReadonlyField("Nama Lengkap CPW", cpw.full)}
+              ${renderReadonlyField("Panggilan CPW", cpw.nick)}
+            </div>
+            <div class="grid sm:grid-cols-3 gap-2.5">
+              ${renderReadonlyField("WA CPW", cpw.wa)}
+              ${renderReadonlyField("Email CPW", cpw.email)}
+              ${renderReadonlyField("Instagram CPW", cpw.ig)}
+            </div>
+          </div>
+          <div class="rounded-2xl bg-plum-50/50 border border-plum-100 p-3.5 space-y-2.5">
+            <p class="text-xs font-extrabold text-plum-950">CPP (Pria)</p>
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              ${renderReadonlyField("Nama Lengkap CPP", cpp.full)}
+              ${renderReadonlyField("Panggilan CPP", cpp.nick)}
+            </div>
+            <div class="grid sm:grid-cols-3 gap-2.5">
+              ${renderReadonlyField("WA CPP", cpp.wa)}
+              ${renderReadonlyField("Email CPP", cpp.email)}
+              ${renderReadonlyField("Instagram CPP", cpp.ig)}
+            </div>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-plum-100 bg-white p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">Card 03 &amp; 04</span>
+              <h3 class="font-serif text-lg font-bold text-plum-950">Rincian Paket, Add-On &amp; Service</h3>
+            </div>
+            <span class="rounded-full bg-plum-950 text-gold px-3.5 py-1 text-xs font-extrabold tabular-nums">
+              Total: ${escapeHtml(formatRp(pricing.total))}
+            </span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            ${renderReadonlyField("Paket Kapasitas Tamu (Pax)", pricing.paxName ? `${pricing.paxName} — ${formatRp(pricing.paxBase)}` : "")}
+            ${renderReadonlyField("Wedding Service", pricing.serviceName ? `${pricing.serviceName} — ${formatRp(pricing.serviceSubtotal)}` : "Tidak dipilih")}
+          </div>
+
+          <div class="rounded-2xl bg-plum-50/50 border border-plum-100 p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs font-extrabold text-plum-950">
+              <span>Add-On Dipilih</span>
+              <span class="font-mono text-plum-800">${escapeHtml(formatRp(pricing.addonsSubtotal))}</span>
+            </div>
+            <div class="space-y-1.5">${addonsRows}</div>
+          </div>
+
+          <div class="rounded-2xl bg-plum-950 text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-xs text-plum-100/85">
+              <div>Pax: <strong class="text-white">${escapeHtml(formatRp(pricing.paxBase))}</strong> + Add-On: <strong class="text-white">${escapeHtml(formatRp(pricing.addonsSubtotal))}</strong> + Service: <strong class="text-white">${escapeHtml(formatRp(pricing.serviceSubtotal))}</strong></div>
+              <div class="text-[11px] text-plum-100/65 mt-0.5">Belum termasuk biaya venue terpisah (jika ada).</div>
+            </div>
+            <div class="font-serif text-xl font-bold text-gold tabular-nums shrink-0">${escapeHtml(formatRp(pricing.total))}</div>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-plum-100 bg-white p-4 sm:p-5 space-y-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-plum-800">Card 05</span>
+            <h3 class="font-serif text-lg font-bold text-plum-950">Acara, Venue, Catering &amp; Catatan</h3>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3">
+            ${renderReadonlyField("Tanggal Acara", eventDate)}
+            ${renderReadonlyField("Kota / Area", eventCity)}
+            ${renderReadonlyField("Tema Impian", eventTheme)}
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            ${renderReadonlyField("Pilihan Venue", venueSummary)}
+            ${renderReadonlyField("Pilihan Catering", cateringSummary)}
+          </div>
+          ${renderReadonlyField("Catatan Acara", notes)}
+        </section>
+      `;
+    }
+
+    function extractMeetingInfo(text = "") {
+      const raw = String(text || "");
+      const meetMatch = raw.match(/https?:\/\/meet\.google\.com\/[a-z0-9-]+/i);
+      const anyUrlMatch = raw.match(/https?:\/\/[^\s)]+/i);
+      const url = meetMatch ? meetMatch[0] : (anyUrlMatch ? anyUrlMatch[0] : "");
+      const pinMatch = raw.match(/PIN:\s*([0-9\s#]+)/i);
+      const pin = pinMatch ? pinMatch[1].trim() : "";
+      const cleanPlace = raw
+        .replace(/Google Meet joining info[\s\S]*$/i, "")
+        .replace(/Video call link:[\s\S]*$/i, "")
+        .trim();
+      return { url, pin, cleanPlace: cleanPlace || raw.trim() };
+    }
+
+    function formatCalendarDate(dateStr = "") {
+      if (!dateStr) return { day: "--", month: "---", full: "-" };
+      const parsed = new Date(dateStr);
+      if (Number.isNaN(parsed.getTime())) {
+        return { day: dateStr, month: "JADWAL", full: dateStr };
+      }
+      return {
+        day: parsed.toLocaleDateString("id-ID", { day: "2-digit" }),
+        month: parsed.toLocaleDateString("id-ID", { month: "short" }).toUpperCase(),
+        full: parsed.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
+      };
+    }
+
+    function renderAgendaSection(code) {
+      const appts = getAppointmentsForCode(code);
+      document.getElementById("agenda-count-badge").textContent = String(appts.length);
+
+      let approvedCount = 0;
+      let rescheduleCount = 0;
+      let cancelledCount = 0;
+
+      appts.forEach((a) => {
+        const st = normalizeApptStatus(a);
+        if (st === "cancelled") cancelledCount += 1;
+        else if (st === "reschedule") rescheduleCount += 1;
+        else if (st === "approved") approvedCount += 1;
+      });
+
+      document.getElementById("count-approved").textContent = String(approvedCount);
+      document.getElementById("count-reschedule").textContent = String(rescheduleCount);
+      document.getElementById("count-cancelled").textContent = String(cancelledCount);
+
+      const actionsEl = document.getElementById("appt-actions");
+      const boxEl = document.getElementById("appt-preview-box");
+
+      actionsEl.innerHTML = `
+        <a
+          href="../appointment/index.html#kode=${encodeURIComponent(code)}"
+          class="min-h-[42px] inline-flex items-center rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 transition-colors"
+        >
+          + Ajukan Janji Temu
+        </a>
+      `;
+
+      if (!appts.length) {
+        boxEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-plum-200 bg-plum-50/40 p-5 text-center space-y-1.5">
+            <p class="font-bold text-plum-950">Belum ada agenda janji temu untuk kode ini.</p>
+            <p class="text-xs text-gray-600">Klik <strong>Ajukan Janji Temu</strong> untuk memilih tanggal dan slot jam.</p>
+          </div>
+        `;
+        return;
+      }
+
+      boxEl.innerHTML = appts
+        .slice()
+        .reverse()
+        .map((a) => {
+          const st = normalizeApptStatus(a);
+          const isCancelled = st === "cancelled";
+          const rowCls = isCancelled
+            ? "border-rose-300 bg-rose-50/70"
+            : "border-plum-100 bg-white hover:border-plum-800 hover:bg-plum-50/40";
+
+          return `
+            <div
+              role="button"
+              tabindex="0"
+              data-view-agenda="${escapeHtml(a.id)}"
+              class="rounded-2xl border ${rowCls} px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors"
+            >
+              <div class="min-w-0 flex-1 grid grid-cols-2 sm:grid-cols-4 items-center gap-x-2 gap-y-1">
+                <span class="font-mono font-extrabold text-plum-950 truncate ${isCancelled ? "line-through text-rose-900" : ""}">
+                  ${escapeHtml(a.id || "-")}
+                </span>
+                <span class="text-gray-700 font-mono text-[11px]">${escapeHtml(a.date || "-")}</span>
+                <span class="text-gray-600 text-[11px]">${escapeHtml(a.mode || "-")}</span>
+                <span class="justify-self-start sm:justify-self-end">${getStatusBadge(st)}</span>
+              </div>
+
+              <button
+                type="button"
+                data-view-agenda="${escapeHtml(a.id)}"
+                title="Lihat Detail"
+                aria-label="Lihat Detail ${escapeHtml(a.id)}"
+                class="h-9 w-9 rounded-xl border border-plum-200 bg-plum-50/70 hover:bg-plum-950 hover:text-gold text-plum-950 flex items-center justify-center shrink-0 transition-colors"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function showExpired(reason, autoRedirect = true) {
+      clearTimeout(redirectTimer);
+      try { sessionStorage.removeItem(STORE_ACTIVE_CODE_KEY); } catch (_) {}
+      document.getElementById("active-code-pill").classList.add("hidden");
+      document.getElementById("active-panel").classList.add("hidden");
+      document.getElementById("expired-panel").classList.remove("hidden");
+      document.getElementById("expired-reason").textContent = reason;
+
+      if (autoRedirect) {
+        redirectTimer = setTimeout(() => {
+          window.location.href = "../form-manjah/index.html";
+        }, 3500);
+      }
+    }
+
+    function renderActiveCode(code, record) {
+      clearTimeout(redirectTimer);
+      currentActiveCode = code;
+      try { sessionStorage.setItem(STORE_ACTIVE_CODE_KEY, code); } catch (_) {}
+
+      document.getElementById("expired-panel").classList.add("hidden");
+      document.getElementById("active-panel").classList.remove("hidden");
+
+      const pill = document.getElementById("active-code-pill");
+      pill.textContent = code;
+      pill.classList.remove("hidden");
+
+      document.getElementById("active-code-badge").textContent = code;
+      document.getElementById("btn-edit-form").href = `../form-manjah/index.html#kode=${encodeURIComponent(code)}`;
+
+      const exp = record.expiresAt || record.expiredAt;
+      document.getElementById("active-expiry-text").textContent = exp
+        ? `Berlaku s/d ${new Date(exp).toLocaleString("id-ID")}`
+        : "Status: Aktif";
+
+      document.getElementById("form-preview-sheet").innerHTML = renderManjahFormSheet(record, code);
+      renderAgendaSection(code);
+      setActiveTab(currentTab);
+    }
+
+    function runCheck(rawCode, autoRedirect = true) {
+      const code = String(rawCode || "").trim().toUpperCase();
+      const feedback = document.getElementById("code-feedback");
+      if (!code) return;
+
+      const record = getBookingRecord(code);
+      if (!record) {
+        feedback.textContent = `Kode ${code} tidak ditemukan. Mengarahkan ke Form MANJAH...`;
+        showExpired(`Kode booking ${code} tidak ditemukan di penyimpanan.`, autoRedirect);
+        return;
+      }
+
+      if (isBookingExpired(record)) {
+        feedback.textContent = `Kode ${code} sudah kadaluarsa. Mengarahkan ke Form MANJAH...`;
+        showExpired(`Kode booking ${code} sudah melewati masa berlaku.`, autoRedirect);
+        return;
+      }
+
+      feedback.textContent = `Kode ${code} aktif. Gunakan tab di bawah untuk berpindah tampilan.`;
+      renderActiveCode(code, record);
+    }
+
+    const agendaDetailModal = document.getElementById("agenda-detail-modal");
+
+    function openAgendaDetailModal(apptId) {
+      const code = currentActiveCode;
+      const a = getAppointmentsForCode(code).find((item) => String(item.id) === String(apptId));
+      if (!a) return;
+
+      const st = normalizeApptStatus(a);
+      const isCancelled = st === "cancelled";
+      const locRaw = a.locationSummary || a.location || "-";
+      const info = extractMeetingInfo(locRaw);
+      const meetUrl = a.meetLink || a.meetingUrl || info.url;
+
+      const badge = document.getElementById("agenda-modal-status");
+      badge.textContent =
+        st === "cancelled" ? "Batal" :
+        st === "reschedule" ? "Reschedule" :
+        st === "approved" ? "Disetujui" : "Menunggu";
+
+      badge.className =
+        st === "cancelled"
+          ? "inline-block rounded-full bg-rose-600 text-white px-2.5 py-0.5 text-[10px] font-extrabold"
+          : st === "reschedule"
+            ? "inline-block rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-[10px] font-extrabold"
+            : st === "approved"
+              ? "inline-block rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold"
+              : "inline-block rounded-full bg-[#2D051F] text-[#D4AF37] border border-[#D4AF37]/60 px-2.5 py-0.5 text-[10px] font-extrabold";
+
+      const titleLabel = a.customActivity ? `${a.category}: ${a.customActivity}` : a.category;
+      document.getElementById("agenda-modal-title").textContent = titleLabel || "Janji Temu";
+      document.getElementById("agenda-modal-id").textContent = `ID: ${a.id}`;
+
+      const linkRowHtml = meetUrl
+        ? `
+          <dt class="col-span-4 font-bold text-[#2D051F]">Link</dt>
+          <dd class="col-span-8">
+            ${
+              isCancelled
+                ? `<span class="text-gray-400 cursor-not-allowed select-none break-all" aria-disabled="true">${escapeHtml(meetUrl)}</span>`
+                : `<a href="${escapeHtml(meetUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#540D3A] underline hover:text-[#2D051F] break-all">Buka Meeting ↗</a>`
+            }
+            ${info.pin ? `<span class="text-gray-500 ml-1.5">(PIN: ${escapeHtml(info.pin)})</span>` : ""}
+          </dd>
+        `
+        : "";
+
+      document.getElementById("agenda-modal-body").innerHTML = `
+        <dt class="col-span-4 font-bold text-[#2D051F]">Klien</dt>
+        <dd class="col-span-8">${escapeHtml(a.clientName || "-")}</dd>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Tanggal</dt>
+        <dd class="col-span-8 font-mono">${escapeHtml(a.date || "-")}</dd>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Jam</dt>
+        <dd class="col-span-8 font-mono tabular-nums">${escapeHtml(a.timeSlot || "-")}</dd>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Mode</dt>
+        <dd class="col-span-8">${escapeHtml(a.mode || "-")}</dd>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Lokasi</dt>
+        <dd class="col-span-8 break-words">${escapeHtml(info.cleanPlace)}</dd>
+        ${linkRowHtml}
+        <dt class="col-span-4 font-bold text-[#2D051F]">Kontak</dt>
+        <dd class="col-span-8">${escapeHtml(a.phone || "-")}</dd>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Email</dt>
+        <dd class="col-span-8 break-all">${escapeHtml(a.email || "-")}</dd>
+        <dt class="col-span-4 font-bold text-[#2D051F]">Catatan</dt>
+        <dd class="col-span-8 break-words">${escapeHtml(a.notes || "")}</dd>
+        ${
+          isCancelled && a.cancelReason
+            ? `<dt class="col-span-4 font-bold text-rose-800">Alasan Batal</dt><dd class="col-span-8 text-rose-700">${escapeHtml(a.cancelReason)}</dd>`
+            : ""
+        }
+      `;
+
+      const actionsEl = document.getElementById("agenda-modal-actions");
+      if (isCancelled) {
+        actionsEl.innerHTML = `<span class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-extrabold text-rose-700 cursor-not-allowed select-none" aria-disabled="true">Batal (View Only)</span>`;
+      } else {
+        actionsEl.innerHTML = `
+          <a
+            href="../appointment/index.html?reschedule=${encodeURIComponent(a.id)}#kode=${encodeURIComponent(code)}"
+            class="rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold px-4 py-2 transition-colors"
+          >
+            Reschedule
+          </a>
+          <button
+            type="button"
+            data-cancel-appt-id="${escapeHtml(a.id)}"
+            class="rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-bold px-4 py-2 transition-colors"
+          >
+            Batal
+          </button>
+        `;
+      }
+
+      agendaDetailModal.classList.remove("hidden");
+    }
+    
+    function closeAgendaDetailModal() {
+      agendaDetailModal.classList.add("hidden");
+    }
+
+    document.getElementById("close-agenda-detail-modal").addEventListener("click", closeAgendaDetailModal);
+    agendaDetailModal.addEventListener("click", (e) => {
+      if (e.target === agendaDetailModal) closeAgendaDetailModal();
+    });
+
+    const agendaBoxEl = document.getElementById("appt-preview-box");
+    agendaBoxEl.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-view-agenda]");
+      if (target) openAgendaDetailModal(target.dataset.viewAgenda);
+    });
+    agendaBoxEl.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const target = e.target.closest("[data-view-agenda]");
+      if (!target) return;
+      e.preventDefault();
+      openAgendaDetailModal(target.dataset.viewAgenda);
+    });
+
+    // Modal Pembatalan Agenda
+    const cancelModal = document.getElementById("cancel-appt-modal");
+    const cancelReasonInput = document.getElementById("cancel-reason-input");
+    const cancelIdLabel = document.getElementById("cancel-appt-id-label");
+
+    function openCancelModal(apptId) {
+      pendingCancelApptId = apptId;
+      cancelIdLabel.textContent = `Kode Agenda: ${apptId}`;
+      cancelReasonInput.value = "";
+      cancelModal.classList.remove("hidden");
+      cancelReasonInput.focus();
+    }
+
+    function closeCancelModal() {
+      pendingCancelApptId = null;
+      cancelModal.classList.add("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cancel-appt-id]");
+      if (btn) {
+        openCancelModal(btn.dataset.cancelApptId);
+      }
+    });
+
+    document.getElementById("close-cancel-modal").addEventListener("click", closeCancelModal);
+    document.getElementById("abort-cancel-appt-btn").addEventListener("click", closeCancelModal);
+    cancelModal.addEventListener("click", (e) => {
+      if (e.target === cancelModal) closeCancelModal();
+    });
+
+    document.getElementById("confirm-cancel-appt-btn").addEventListener("click", () => {
+      if (!pendingCancelApptId) return;
+      const all = readAllAppointments();
+      const idx = all.findIndex((item) => String(item.id) === String(pendingCancelApptId));
+      if (idx !== -1) {
+        all[idx] = {
+          ...all[idx],
+          status: "cancelled",
+          cancelReason: cancelReasonInput.value.trim(),
+          cancelledAt: new Date().toISOString(),
+        };
+        writeAllAppointments(all);
+      }
+      closeCancelModal();
+      closeAgendaDetailModal();
+      if (currentActiveCode) renderAgendaSection(currentActiveCode);
+    });
+
+    document.querySelectorAll('[role="tab"][data-tab]').forEach((btn) => {
+      btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+    });
+
+    document.getElementById("check-code-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runCheck(document.getElementById("code-input").value, true);
+    });
+
+    document.getElementById("btn-auto-redirect-form").addEventListener("click", () => {
+      clearTimeout(redirectTimer);
+      document.getElementById("expired-reason").textContent += " (Auto-redirect dibatalkan.)";
+    });
+
+    const hashCode = (window.location.hash.match(/kode=([A-Z0-9-]+)/i) || [])[1];
+    const queryCode = new URLSearchParams(window.location.search).get("kode");
+    const savedCode = (() => {
+      try { return sessionStorage.getItem(STORE_ACTIVE_CODE_KEY); } catch (_) { return ""; }
+    })();
+    const initial = (hashCode || queryCode || savedCode || "").toUpperCase();
+    if (initial) {
+      document.getElementById("code-input").value = initial;
+      runCheck(initial, false);
+    }
+  </script>
+</body>
+</html>
