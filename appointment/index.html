@@ -1463,7 +1463,6 @@
           action: "reject",
           apptId: id,
           onConfirm: () => {
-            saveUserAppointments(list);
             renderMyAppointments();
             renderCalendar();
             openAdminAppointmentModal(id);
@@ -1471,7 +1470,8 @@
           },
         });
       }
- 
+    });
+    
     function redirectToCekKode() {
       const code = (document.getElementById("booking-code-input")?.value || "").trim().toUpperCase();
       if (!code) {
